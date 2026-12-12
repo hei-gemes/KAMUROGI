@@ -1,0 +1,79 @@
+/* 対戦画面とカード */
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 0 0 1px #0a0f24}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px;flex:none}
+.bar.hit{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-right:auto;white-space:nowrap;overflow:hidden}
+.seal{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:400 20px/1 "Yuji Syuku",serif;color:#fff;background:var(--fuji);flex:none}
+.bar.p .seal{background:var(--shu)}
+.st{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--dim)}
+.dots{display:flex;gap:3px}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--shu)}
+.bar.e .dots i{background:var(--fuji)}
+.dots i.off{background:transparent!important;box-shadow:inset 0 0 0 1.5px #5d6590}
+.bugs{display:flex;gap:5px;padding:0 2px}
+.bugs i{width:9px;height:9px;transform:rotate(45deg);background:var(--wa)}
+.bugs i.off{background:transparent;box-shadow:inset 0 0 0 1.5px #5d6590}
+.ic{min-width:44px;height:34px;padding:0 10px;border-radius:17px;border:1.5px solid #5a6597;background:transparent;color:var(--txt);font-weight:700;font-size:13px;cursor:pointer;flex:none}
+.fld{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 12px;min-height:116px}
+.fld.e{background:linear-gradient(#0f1630d9,#0f163040)}
+.empty{color:#7880ad;font-size:13px}
+.mid{position:relative;flex:none;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 12px;text-align:center}
+.mid::before{content:"";position:absolute;left:0;right:0;top:50%;height:9px;margin-top:-5px;background:repeating-linear-gradient(115deg,#dccb9f 0 7px,#a98f5d 7px 10px);border-radius:5px;box-shadow:0 3px 0 #0006}
+.mid::after{content:"";position:absolute;left:0;right:0;top:calc(50% + 3px);height:34px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='34'%3E%3Cpath d='M3 0h8v9H7v8h7v8H8v9H1v-9h5v-8H3z' fill='%23f3ebd9' opacity='.9'/%3E%3C/svg%3E") 9% 0/16px 34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='34'%3E%3Cpath d='M3 0h8v9H7v8h7v8H8v9H1v-9h5v-8H3z' fill='%23f3ebd9' opacity='.9'/%3E%3C/svg%3E") 91% 0/16px 34px no-repeat}
+.msg{position:relative;z-index:1;background:var(--deep);border:1px solid var(--edge);border-radius:16px;padding:3px 14px;font-size:14px;max-width:92%}
+.prm{position:relative;z-index:1;font-size:14px;font-weight:700;color:var(--shu2);background:#0f1630e6;border-radius:12px;padding:1px 10px}
+.pend{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.pend .lbl{font-size:13px;font-weight:700;background:var(--deep);border:1px solid var(--edge);padding:2px 10px;border-radius:10px;white-space:nowrap}
+.ban{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);font:400 60px/1 "Yuji Syuku",serif;color:var(--wa);text-shadow:0 0 30px var(--shu),0 3px 0 #000;white-space:nowrap;animation:pop .5s ease-out}
+.hand{flex:none;display:flex;justify-content:center;gap:5px;padding:8px 12px 14px;min-height:118px;background:linear-gradient(#0f163000,#0f1630)}
+.cd{position:relative;flex:none;width:min(72px,calc((min(100vw,480px) - 48px)/5));aspect-ratio:5/7;border-radius:7px;background:var(--wa);color:var(--ink);border:1px solid #cdbd97;box-shadow:0 3px 0 #a8976f,0 6px 12px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 2px 4px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .18s,box-shadow .18s}
+.cd::after{content:"";position:absolute;inset:3px;border:1px solid #e3432a80;border-radius:5px;pointer-events:none}
+.pw{position:absolute;top:-6px;left:-6px;z-index:1;width:23px;height:23px;border-radius:50%;background:var(--shu);color:#fff;font:700 14px/23px "Zen Maru Gothic",sans-serif;text-align:center;box-shadow:0 1px 0 #8f2516}
+.pw.up{box-shadow:0 0 0 2px var(--wa),0 0 0 4px var(--shu)}
+.tg{position:absolute;top:5px;right:5px;width:16px;font:700 10px/15px "Zen Maru Gothic",sans-serif;text-decoration:none;text-align:center;color:var(--shu);border:1px solid var(--shu);border-radius:3px;background:#fff8}
+.em{font-style:normal;font:400 28px/1.05 "Yuji Syuku","Hiragino Mincho ProN",serif}
+.kw{display:flex;gap:2px;min-height:15px}
+.kw em{font-style:normal;font-size:10px;line-height:15px;width:15px;text-align:center;background:var(--bg);color:var(--wa);border-radius:3px;font-weight:700}
+.nm{font-size:11px;line-height:1.2;font-weight:700;white-space:nowrap;overflow:hidden;max-width:100%;letter-spacing:-.05em}
+.cd.ex{transform:rotate(-7deg);filter:saturate(.45) brightness(.88)}
+.exs{position:absolute;left:50%;bottom:22%;transform:translateX(-50%) rotate(-12deg);font:700 11px/1.3 "Zen Maru Gothic",sans-serif;text-decoration:none;color:var(--shu);border:1.5px solid var(--shu);border-radius:4px;padding:0 3px;background:#f3ebd9ee;white-space:nowrap}
+.cd.sel{transform:translateY(-9px);box-shadow:0 0 0 3px var(--wa),0 12px 18px #000a}
+.cd.cand{box-shadow:0 0 0 3px var(--shu),0 0 18px var(--shu);animation:breathe 1.1s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 3px var(--shu2),0 0 4px var(--shu)}}
+.cd.atk{transform:translateY(-14px) scale(1.07);box-shadow:0 0 0 3px var(--wa),0 14px 20px #000b}
+.fld.e .cd.atk{transform:translateY(14px) scale(1.07)}
+.cd.fresh{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.5);opacity:.2}}
+.cd.big{width:112px;padding-top:22px;gap:5px}
+.cd.big .pw{width:34px;height:34px;font-size:19px;line-height:34px;top:-8px;left:-8px}
+.cd.big .em{font-size:52px}
+.cd.big .kw em{font-size:13px;width:21px;line-height:21px}
+.cd.big .nm{font-size:14px;letter-spacing:0}
+.cd.big .tg{font-size:12px;width:20px;line-height:19px;top:7px;right:7px}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#0d1330f7;border-top:2px solid var(--shu);border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;align-items:flex-start;transform:translateY(105%);transition:transform .2s;visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.sheet .cd{cursor:default}
+.sx{flex:1}
+.sx h3{margin:0;font:400 26px/1.1 "Yuji Syuku",serif}
+.sp{margin:4px 0 6px;color:var(--dim);font-size:13px}
+.kl{margin:0 0 6px;padding:0;list-style:none;font-size:13px;line-height:1.45}
+.kl li{margin-bottom:4px}
+.kl b{display:inline-block;background:var(--wa);color:var(--ink);border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px}
+.fx{margin:0 0 12px;font-size:14px}
+.sx .btns{justify-content:flex-start}
+.modal{position:absolute;inset:0;z-index:50;background:#070a1cc4;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.box{width:min(100%,390px);max-height:100%;overflow:auto;background:var(--bg);border:1px solid var(--edge);border-radius:16px;padding:18px 16px;text-align:center}
+.box h2{margin:0 0 6px;font:400 26px/1.2 "Yuji Syuku",serif}
+.box .cd{margin:14px auto 10px;cursor:default}
+.box .fx{margin:0 0 6px}
+.box.tx{text-align:left}
+.box.tx h3{font-size:15px;margin:14px 0 4px;color:var(--shu2)}
+.box.tx p,.box.tx li{font-size:14px;margin:0 0 4px}
+.box.tx ul{padding-left:1.2em;margin:0}
+.kt{width:100%;border-collapse:collapse;font-size:13px}
+.kt td{padding:5px 4px;border-bottom:1px solid #ffffff17;vertical-align:top}
+.kt td:first-child{white-space:nowrap;font-weight:700}
+.lg{list-style:none;margin:8px 0 0;padding:0;font-size:13px;text-align:left}
+.lg li{padding:4px 0;border-bottom:1px solid #ffffff12}

@@ -1,0 +1,101 @@
+// 相手（AI）の考え方：札の価値の見積もり、憑依・攻撃・ブロックの判断
+'use strict';
+
+/* ---------- 相手（AI）の考え方 ---------- */
+function fxVal(f,sk){
+ if(!sk) return 2;
+ const o=G[opp(sk)],s=G[sk];
+ const best=cs=>cs.length?Math.max(...cs.map(x=>val(x))):0;
+ switch(f.t){
+  case 'P_DMG': return 3+(o.life<=f.n?30:0);
+  case 'P_HEAL': return s.life<=1?3:1.5;
+  case 'P_DIS': return o.hand.length?1.5:0;
+  case 'P_RECALL': return s.disc.length?2:0;
+  case 'P_KILL_GE': { const cs=o.field.filter(x=>pw(x)>=f.n); return cs.length?2+best(cs)*0.8:0; }
+  case 'P_KILL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?1+best(cs)*0.8:0; }
+  case 'P_STEAL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?best(cs)*1.4:0; }
+  case 'P_SWEEP_LE': return o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+val(x)*0.8,0);
+  case 'A_DMG': return 3;
+  case 'D_KILL': return 2.5;
+  case 'S_MYTURN': return 2;
+  case 'S_ALLY': return 1+s.field.length;
+ }
+ return 1;
+}
+function val(c,sk){
+ const d=C[c.id];
+ let v=d.p;
+ for(const k of d.k) v+=({狂乱:2,狩猟:1.5,猛毒:d.p<=4?3:2,隠密:2,強靭:c.ex?0:1.5})[k];
+ if(d.fx) v+=fxVal(d.fx,sk);
+ return v;
+}
+function aiSteal(c){
+ const e=G.e,f=C[c.id].fx;
+ const harm=f&&f.t[0]==='P'?fxVal(f,'p'):0;
+ const score=val(c,'e')+harm*0.7;
+ const late=G.p.deck.length+G.p.hand.length<=4;
+ const th=(e.bugs>=2?9:10.5)-(late?2:0)+Math.random()*1.4-0.7;
+ return score>=th;
+}
+function outcome(a,b){
+ const pa=pw(a),pb=pw(b);
+ let aD=pb>=pa||has(b,'猛毒'),bD=pa>=pb||has(a,'猛毒');
+ if(aD&&has(a,'強靭')&&!a.ex) aD=false;
+ if(bD&&has(b,'強靭')&&!b.ex) bD=false;
+ return {aD,bD};
+}
+function atkScore(a){
+ const sk=ctrlOf(a),o=G[opp(sk)],f=C[a.id].fx;
+ let s=0;
+ if(f&&f.t==='A_DMG') s+=4+(o.life<=f.n?60:0);
+ if(has(a,'狩猟')){
+  const good=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&!r.aD;});
+  if(good.length) return s+6+Math.max(...good.map(b=>val(b)))*0.5;
+ }
+ const el=o.field.filter(b=>!has(a,'隠密')||has(b,'隠密'));
+ if(!el.length) return s+7+(o.life<=1?60:0);
+ let worst=99;
+ for(const b of el){
+  const r=outcome(a,b);
+  const v=r.aD&&!r.bD?-3:r.aD&&r.bD?1+(val(b)-val(a))*0.3:!r.aD&&r.bD?5:2;
+  worst=Math.min(worst,v);
+ }
+ return s+worst+(has(a,'狂乱')?0.5:0);
+}
+function aiHunt(a){
+ const o=G.p;
+ const good=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&!r.aD;});
+ if(good.length) return good.sort((x,y)=>val(y)-val(x))[0];
+ const trade=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&val(b)>val(a);});
+ return trade.length?trade[0]:null;
+}
+function aiBlock(a,el){
+ const e=G.e;
+ let best=null,bs=e.life<=1?-100:e.life===2?-3:-1.5;
+ for(const b of el){
+  const r=outcome(a,b);
+  let v;
+  if(!r.bD&&r.aD) v=10;
+  else if(!r.bD&&!r.aD) v=3;
+  else if(r.bD&&r.aD) v=1+(val(a)-val(b))*0.4+(e.life<=2?1.5:0);
+  else v=e.life<=1?20-val(b):-4-val(b)*0.3;
+  if(v>bs){ bs=v; best=b; }
+ }
+ return best;
+}
+function aiFrenzy(a){ return atkScore(a)>0; }
+async function aiAct(){
+ await wait(800);
+ const e=G.e,p=G.p,opts=[];
+ if(e.field.length<5) for(const c of e.hand){
+  const v=val(c,'e');
+  let sc=v*0.55+1.5;
+  if(p.bugs>0&&p.field.length<5) sc-=Math.max(0,v-7)*0.7;
+  if(!e.field.length) sc+=3;
+  opts.push({t:'play',u:c.u,sc});
+ }
+ for(const a of e.field) opts.push({t:'atk',u:a.u,sc:atkScore(a)});
+ for(const o of opts) o.sc+=Math.random()*0.8;
+ opts.sort((x,y)=>y.sc-x.sc);
+ return opts[0];
+}
