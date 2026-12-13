@@ -1,0 +1,21 @@
+/* VOICE occasion: a game, a hushed night room with sharp vermilion moments
+   IDEA ofuda talismans laid on an indigo table at night, a shimenawa rope dividing the two sides
+   PICTURE the board itself: the enemy row above, the rope band with the message, your row and hand below
+   COLOUR indigo ground, washi paper cards, vermilion accent, wisteria for the enemy
+   TYPE Yuji Syuku brush for titles and card emblems, Zen Maru Gothic for everything else
+   LAYOUT one phone-tall column (max 480px) centred on wide screens; screens stack title, picture, buttons */
+:root{color-scheme:dark;--bg:#172042;--deep:#0f1630;--wa:#f3ebd9;--ink:#231d18;--shu:#e3432a;--shu2:#ff9a82;--fuji:#a88ddb;--txt:#efe8d8;--dim:#b6b1c6;--edge:#38457c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--txt);font:15px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.ptn{background-color:#172042;background-image:radial-gradient(circle at 100% 150%,#172042 24%,#1b2650 25%,#1b2650 28%,#172042 29%,#172042 36%,#1b2650 36%,#1b2650 40%,transparent 40%),radial-gradient(circle at 0 150%,#172042 24%,#1b2650 25%,#1b2650 28%,#172042 29%,#172042 36%,#1b2650 36%,#1b2650 40%,transparent 40%),radial-gradient(circle at 50% 100%,#1b2650 10%,#172042 11%,#172042 23%,#1b2650 24%,#1b2650 30%,#172042 31%,#172042 43%,#1b2650 44%,#1b2650 50%,#172042 51%,#172042 63%,#1b2650 64%,#1b2650 71%,transparent 71%),radial-gradient(circle at 100% 50%,#1b2650 5%,#172042 6%,#172042 15%,#1b2650 16%,#1b2650 20%,#172042 21%,#172042 30%,#1b2650 31%,#1b2650 35%,#172042 36%,#172042 45%,#1b2650 46%,#1b2650 49%,transparent 50%),radial-gradient(circle at 0 50%,#1b2650 5%,#172042 6%,#172042 15%,#1b2650 16%,#1b2650 20%,#172042 21%,#172042 30%,#1b2650 31%,#1b2650 35%,#172042 36%,#172042 45%,#1b2650 46%,#1b2650 49%,transparent 50%);background-size:64px 32px}
+.btn{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--shu);color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #922817}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #922817}
+.btn.ghost{background:transparent;border:1.5px solid #8a8fb3;box-shadow:none;color:var(--txt)}
+.btn[disabled]{background:#4b5277;box-shadow:none;cursor:default;color:#d6d3e0}
+.btn:focus-visible,.ic:focus-visible,.pick:focus-visible,.rel:focus-visible,.cd:focus-visible{outline:3px solid var(--wa);outline-offset:2px}
+.btns{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.note{font-size:13px;color:var(--dim);margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

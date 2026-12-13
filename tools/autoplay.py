@@ -1,0 +1,144 @@
+"""自動テスト：ブラウザでゲームを開き、ランダム（または簡単な作戦）で最後まで遊ばせる。
+
+使い方:
+  pip install playwright
+  python -m playwright install chromium
+  python tools/autoplay.py "$(pwd)/index.html" 40          # ランダムに40周
+  python tools/autoplay.py "$(pwd)/index.html" 40 smart    # 簡単な作戦で40周
+  python tools/autoplay.py "$(pwd)/index.html" 10 ui       # 実際のボタンをタップして10周（確認ダイアログやメニューも通る）
+
+出力: エラーの有無、進行が止まっていないか、どこで負けたか（stage reached on end）、クリア数（wins）
+"""
+import os, sys, time, random, json
+from playwright.sync_api import sync_playwright
+
+PATH = sys.argv[1]
+RUNS = int(sys.argv[2]) if len(sys.argv) > 2 else 30
+
+STEP_JS = """
+() => {
+  const d = window.__dbg, scr = document.querySelector('#scr');
+  if (scr.classList.contains('on')) {
+    const q = s => scr.querySelector(s);
+    if (q('[data-pin]')) { const ps=[...scr.querySelectorAll('[data-pin]')].filter(b=>!b.disabled); if(ps.length) ps[Math.floor(Math.random()*ps.length)].click(); document.querySelector('#scr [data-go=map]').click(); return 'pins'; }
+    if (q('[data-go=fight]')) { if (!window.__edited && Math.random() < 0.3) { window.__edited = true; q('[data-go=edit]').click(); return 'edit'; } window.__edited = false; q('[data-go=fight]').click(); return 'fight'; }
+    if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
+    if (q('[data-relic]')) { const rs = scr.querySelectorAll('[data-relic]'); rs[Math.floor(Math.random()*rs.length)].click(); scr.querySelector('[data-go=relic-ok]').click(); return 'relic'; }
+    const big = q('.big-r');
+    if (big) { const r = big.textContent; const st = d.RUN ? d.RUN.stage : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st; }
+    if (q('[data-go=new]')) { q('[data-go=new]').click(); return 'title'; }
+    if (document.querySelector('#modal.on [data-a=cf-ok]')) { document.querySelector('#modal [data-a=cf-ok]').click(); return 'cf'; }
+    return 'screen?';
+  }
+  const G = d.G, UI = d.UI;
+  if (!G) return 'noG';
+  const m = UI.mode, cs = (UI.data && UI.data.cs) || [];
+  const pickOne = a => a[Math.floor(Math.random()*a.length)];
+  const UIM = window.__ui;
+  if (UIM) {
+    const qa = s => document.querySelector(s);
+    const click = s => { const el = qa(s); if (!el) return false; el.click(); return true; };
+    if (qa('#modal.on [data-a=cf-ok]')) { click('#modal [data-a=cf-ok]'); return 'cf'; }
+    if (UI.menu && qa('#modal.on [data-tab]')) { if (Math.random()<0.5) { const ts=[...document.querySelectorAll('#modal [data-tab]')]; ts[Math.floor(Math.random()*ts.length)].click(); const mi=document.querySelector('#modal [data-mi]'); if (mi) mi.click(); } if (Math.random()<0.5) click('#modal [data-a=x]'); else qa('#modal').click(); return 'menu'; }
+    if (Math.random() < 0.03 && m !== 'wait' && !qa('#modal.on')) { click('[data-a=menu]'); return 'open-menu'; }
+    const sheetBtn = qa('#sheet.on [data-a=play], #sheet.on [data-a=atk], #sheet.on [data-a=pick]');
+    if (sheetBtn && !sheetBtn.disabled) { sheetBtn.click(); return 'sheet'; }
+    if (m === 'act') {
+      const els = [...document.querySelectorAll(G.p.field.length < 5 ? '#hand .cd, #pf .cd' : '#pf .cd')];
+      if (!els.length) return 'ui-no-options!';
+      els[Math.floor(Math.random()*els.length)].click(); return 'tap';
+    }
+    if (m === 'steal') { if (UI.peek) { click('[data-a=unpeek]'); return 'unpeek'; } if (Math.random()<0.15) { document.querySelector('#modal').click(); return 'peek'; } click(Math.random()<0.5 ? '[data-a=steal-yes]' : '[data-a=steal-no]'); return 'steal'; }
+    if (m === 'target' || m === 'hunt' || m === 'block') {
+      if (m !== 'target' && Math.random() < 0.3) { click(m === 'hunt' ? '[data-a=no-hunt]' : '[data-a=no-block]'); return 'decline'; }
+      const els = [...document.querySelectorAll('.cd.cand')];
+      if (!els.length) return 'ui-no-cand! mode=' + m + ' cs=' + JSON.stringify(cs) + ' sel=' + UI.sel + ' ef=' + G.e.field.map(c=>c.u) + ' pf=' + G.p.field.map(c=>c.u) + ' html=' + document.querySelector('#pf').innerHTML.slice(0,300);
+      els[Math.floor(Math.random()*els.length)].click(); return 'cand';
+    }
+    if (m === 'frenzy') { click(Math.random()<0.7 ? '[data-a=fz-yes]' : '[data-a=fz-no]'); return 'frenzy'; }
+    return 'wait:' + m + ':' + (G.over ? 'over' : '') + ':' + G.msg;
+  }
+  const SMART = window.__smart;
+  const P = c => window.__dbg.pw(c);
+  if (SMART && m === 'act') {
+    const free = G.p.field.filter(a => !G.e.field.some(b => !a.sneaky));
+    const unblock = G.p.field.filter(a => window.__dbg.has(a,'隠密') ? !G.e.field.some(b=>window.__dbg.has(b,'隠密')) : G.e.field.length===0);
+    if (unblock.length) { d.answer({t:'atk', u:unblock[0].u}); return 'act'; }
+    const strong = G.p.field.filter(a => G.e.field.every(b => P(a) > P(b) && !window.__dbg.has(b,'猛毒')));
+    if (strong.length && G.e.field.length) { d.answer({t:'atk', u:strong[0].u}); return 'act'; }
+    if (G.p.field.length < 5 && G.p.hand.length) { const h = G.p.hand.slice().sort((x,y)=>window.__dbg.C[x.id].p - window.__dbg.C[y.id].p); d.answer({t:'play', u:(G.e.bugs>0 ? h[0] : h[h.length-1]).u}); return 'act'; }
+    const f = G.p.field.slice().sort((x,y)=>P(y)-P(x)); d.answer({t:'atk', u:f[0].u}); return 'act';
+  }
+  if (SMART && m === 'steal') { d.answer(window.__dbg.C[UI.data.c.id].p >= 6 || !!window.__dbg.C[UI.data.c.id].fx); return 'steal'; }
+  if (SMART && m === 'block') {
+    const a = G.p.field.length ? null : null; const att = G.e.field.find(c => c.u === G.atk);
+    const els = G.p.field.filter(c => cs.includes(c.u));
+    const win = els.filter(b => att && P(b) > P(att) && !window.__dbg.has(att,'猛毒'));
+    if (win.length) { d.answer(win[0].u); return 'block'; }
+    if (G.p.life <= 1 && els.length) { d.answer(els.sort((x,y)=>P(x)-P(y))[0].u); return 'block'; }
+    d.answer(null); return 'block';
+  }
+  if (m === 'act') {
+    const opts = [];
+    if (G.p.field.length < 5) for (const c of G.p.hand) opts.push({t:'play', u:c.u});
+    for (const c of G.p.field) opts.push({t:'atk', u:c.u});
+    if (!opts.length) return 'act-no-options!';
+    d.answer(pickOne(opts)); return 'act';
+  }
+  if (m === 'steal') { d.answer(Math.random() < 0.5); return 'steal'; }
+  if (m === 'target') { d.answer(pickOne(cs)); return 'target'; }
+  if (m === 'hunt' || m === 'block') { d.answer(Math.random() < 0.3 ? null : pickOne(cs)); return m; }
+  if (m === 'frenzy') { d.answer(Math.random() < 0.7); return 'frenzy'; }
+  return 'wait:' + m + ':' + (G.over ? 'over' : '') + ':' + G.msg;
+}
+"""
+
+SNAP_JS = """
+() => { const G = window.__dbg.G; if (!G) return null;
+  const f = s => ({life:s.life,bugs:s.bugs,deck:s.deck.length,hand:s.hand.length,field:s.field.length,disc:s.disc.length});
+  return JSON.stringify({p:f(G.p), e:f(G.e), msg:G.msg, mode:window.__dbg.UI.mode}); }
+"""
+
+with sync_playwright() as pw:
+    chrome = '/usr/bin/google-chrome'
+    b = pw.chromium.launch(executable_path=chrome, args=['--no-sandbox']) if os.path.exists(chrome) else pw.chromium.launch()
+    pg = b.new_page(viewport={'width': 390, 'height': 780})
+    errors = []
+    pg.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
+    pg.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type in ('error',) else None)
+    MODE = sys.argv[3] if len(sys.argv) > 3 else 'random'
+    pg.add_init_script('window.__fast = true; window.__smart = %s; window.__ui = %s;' % ('true' if MODE == 'smart' else 'false', 'true' if MODE == 'ui' else 'false'))
+    pg.goto('file://' + PATH)
+    pg.wait_for_timeout(300)
+    results = []
+    counts = {}
+    last = None; same = 0; steps = 0
+    t0 = time.time()
+    while len(results) < RUNS and time.time() - t0 < 240:
+        r = pg.evaluate(STEP_JS)
+        steps += 1
+        key = r.split(':')[0]
+        counts[key] = counts.get(key, 0) + 1
+        if r.startswith('end:'):
+            results.append(r)
+        if r.startswith('wait'):
+            snap = pg.evaluate(SNAP_JS)
+            if snap == last:
+                same += 1
+                if same > 400:
+                    print('STUCK', snap, r); break
+            else:
+                same = 0; last = snap
+        if 'no-options' in r or 'no-cand' in r:
+            print('BAD', r, pg.evaluate(SNAP_JS)); break
+        pg.wait_for_timeout(2)
+    print('runs', len(results), 'steps', steps, 'secs', round(time.time()-t0, 1))
+    wins = sum(1 for x in results if '百鬼踏破' in x)
+    stages = {}
+    for x in results:
+        st = x.split(':')[2]
+        stages[st] = stages.get(st, 0) + 1
+    print('wins', wins, 'stage reached on end', stages)
+    print('counts', counts)
+    print('errors', errors[:10])
+    b.close()

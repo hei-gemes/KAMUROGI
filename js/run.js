@@ -1,0 +1,84 @@
+// ローグライトの流れ：タイトル、マップ、デッキ編成、報酬、お守り、結果画面
+'use strict';
+
+const scr=$('#scr');
+function showScreen(html){
+ UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false;
+ $('#sheet').classList.remove('on');
+ $('#fxl').innerHTML=''; $('#fxl').dataset.t='';
+ scr.innerHTML=html; scr.classList.add('on'); scr.scrollTop=0;
+ renderModal();
+}
+function hideScreen(){ scr.classList.remove('on'); scr.innerHTML=''; }
+const def=id=>({u:0,id,ex:false,t:0});
+
+function showTitle(){
+ G=null;
+ showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('kitsune'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div><div class="btns"><button class="btn" data-go="new">はじめる</button><button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです</p></div>`);
+}
+function newRun(){ RUN={stage:0,deck:STARTER.slice(),relic:null,pins:[]}; showMap(); }
+
+function showMap(){
+ G=null;
+ const nodes=STAGES.map((st,i)=>{
+  const state=i<RUN.stage?'done':i===RUN.stage?'now':'next';
+  const tag=state==='done'?'突破':state==='now'?'次の戦い':'';
+  return `<li class="node ${state}"><span class="seal">${st.g}</span><div><h3>${i+1}戦目　${st.name}</h3><p>${st.foe}・${st.desc}</p></div><span class="tag">${tag}</span></li>`;
+ }).reverse().join('');
+ const relic=RUN.relic?RELICS.find(r=>r.id===RUN.relic):null;
+ const strip=RUN.deck.map((id,i)=>cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)).join('');
+ showScreen(`<div class="wrap"><h2>百鬼の道</h2><p class="lead">3つの戦いを勝ち抜こう。勝つたびに札を1枚選んで、デッキに加えられる。</p><ol class="route">${nodes}</ol><div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${relic?`<span>お守り：${relic.n}（${relic.d}）</span>`:''}</div><div class="strip">${strip}</div><div class="btns"><button class="btn" data-go="fight">${STAGES[RUN.stage].name}へ挑む</button><button class="btn ghost" data-go="edit">デッキ編成</button><button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p></div>`);
+}
+
+/* ---------- デッキ編成（固定する札を選ぶ） ---------- */
+function showDeckEdit(){
+ const pins=RUN.pins,full=pins.length>=PIN_MAX;
+ const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
+ showScreen(`<div class="wrap"><h2>デッキ編成</h2><p class="lead">戦いでは、デッキから10枚を使います。固定した札（最大${PIN_MAX}枚）は必ず入り、残りはランダムで選ばれます。</p>${RUN.deck.length<=10?'<p class="hint">今はデッキが10枚なので、毎回すべての札を使います。札が増えると、固定が効いてきます。</p>':''}<p class="pc">固定 ${pins.length} / ${PIN_MAX}</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns"><button class="btn" data-go="map">マップへ戻る</button></div></div>`);
+}
+function togglePin(i){
+ const p=RUN.pins,k=p.indexOf(i);
+ if(k>=0) p.splice(k,1); else if(p.length<PIN_MAX) p.push(i);
+ const y=scr.scrollTop; showDeckEdit(); scr.scrollTop=y;
+}
+// 固定した札＋残りからランダムで、10枚を選ぶ
+function battleDeck(){
+ const all=RUN.deck.map((_,i)=>i);
+ const pins=(RUN.pins||[]).filter(i=>i<RUN.deck.length).slice(0,PIN_MAX);
+ const rest=shuffle(all.filter(i=>!pins.includes(i)));
+ return shuffle([...pins,...rest].slice(0,10).map(i=>RUN.deck[i]));
+}
+
+function startBattle(){
+ const st=STAGES[RUN.stage];
+ uid=0;
+ const pl=RUN.relic==='magatama'?4:3,pb=RUN.relic==='kitsunemen'?3:2;
+ G={turn:Math.random()<0.5?'p':'e',over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
+  p:{key:'p',name:'あなた',life:pl,max:pl,bugs:pb,bmax:pb,deck:battleDeck(),hand:[],field:[],disc:[],gone:[]},
+  e:{key:'e',name:st.foe,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:shuffle(st.deck.slice()),hand:[],field:[],disc:[],gone:[]}};
+ refill(G.p); refill(G.e);
+ hideScreen();
+ UI.mode='wait';
+ say(`${st.name}：${st.foe}との勝負！先攻は${nm(G.turn)}`);
+ render();
+ setTimeout(battleLoop,window.__fast?0:1300);
+}
+
+/* ---------- 報酬とお守り ---------- */
+function showReward(){
+ G=null;
+ rewardOpts=shuffle(Object.keys(C)).slice(0,3); rewardSel=null;
+ drawReward();
+}
+function drawReward(){
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div></div>`);
+}
+function afterReward(){ if(RUN.stage===2&&!RUN.relic){ relicSel=null; drawRelic(); } else showMap(); }
+function drawRelic(){
+ showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">ボス戦の前に、お守りを1つ持っていけます。</p>${RELICS.map(r=>`<button class="rel${relicSel===r.id?' on':''}" data-relic="${r.id}" aria-pressed="${relicSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="relic-ok" ${relicSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
+}
+
+function showEnd(win){
+ G=null;
+ showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?'3つの戦いをすべて勝ち抜いた！':`${STAGES[RUN.stage].name}で力尽きた…`}</p><p class="sub">デッキ ${RUN.deck.length}枚で挑戦</p><div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
+}
