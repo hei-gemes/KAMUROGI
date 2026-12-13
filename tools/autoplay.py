@@ -6,6 +6,7 @@
   python tools/autoplay.py "$(pwd)/index.html" 40          # ランダムに40周
   python tools/autoplay.py "$(pwd)/index.html" 40 smart    # 簡単な作戦で40周
   python tools/autoplay.py "$(pwd)/index.html" 10 ui       # 実際のボタンをタップして10周（確認ダイアログやメニューも通る）
+  python tools/autoplay.py "$(pwd)/index.html" 20 save     # ときどきページを読み込み直して「つづきから」で再開し、セーブを確かめる
 
 出力: エラーの有無、進行が止まっていないか、どこで負けたか（stage reached on end）、クリア数（wins）
 """
@@ -26,8 +27,9 @@ STEP_JS = """
     if (q('[data-relic]')) { const rs = scr.querySelectorAll('[data-relic]'); rs[Math.floor(Math.random()*rs.length)].click(); scr.querySelector('[data-go=relic-ok]').click(); return 'relic'; }
     const big = q('.big-r');
     if (big) { const r = big.textContent; const st = d.RUN ? d.RUN.stage : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st; }
-    if (q('[data-go=new]')) { q('[data-go=new]').click(); return 'title'; }
     if (document.querySelector('#modal.on [data-a=cf-ok]')) { document.querySelector('#modal [data-a=cf-ok]').click(); return 'cf'; }
+    if (q('[data-go=cont]')) { q('[data-go=cont]').click(); return 'cont'; }
+    if (q('[data-go=new]')) { q('[data-go=new]').click(); return 'title'; }
     return 'screen?';
   }
   const G = d.G, UI = d.UI;
@@ -93,6 +95,15 @@ STEP_JS = """
 }
 """
 
+# セーブの確認用：今の進み具合（RUN）と、保存されている中身
+RUN_JS = """
+() => { const R = window.__dbg.RUN; return R ? JSON.stringify({stage:R.stage, deck:R.deck, relic:R.relic, pins:R.pins}) : null; }
+"""
+SAVED_JS = """
+() => { const s = localStorage.getItem('kamurogi-run'); if (!s) return null; const d = JSON.parse(s); const R = d.run;
+  return JSON.stringify({stage:R.stage, deck:R.deck, relic:R.relic, pins:R.pins}); }
+"""
+
 SNAP_JS = """
 () => { const G = window.__dbg.G; if (!G) return null;
   const f = s => ({life:s.life,bugs:s.bugs,deck:s.deck.length,hand:s.hand.length,field:s.field.length,disc:s.disc.length});
@@ -113,6 +124,7 @@ with sync_playwright() as pw:
     results = []
     counts = {}
     last = None; same = 0; steps = 0
+    reloads = 0; save_bad = []
     t0 = time.time()
     while len(results) < RUNS and time.time() - t0 < 240:
         r = pg.evaluate(STEP_JS)
@@ -131,6 +143,24 @@ with sync_playwright() as pw:
                 same = 0; last = snap
         if 'no-options' in r or 'no-cand' in r:
             print('BAD', r, pg.evaluate(SNAP_JS)); break
+        # save モード：ときどきページを読み込み直して、「つづきから」で同じ進み具合に戻るか確かめる
+        if MODE == 'save' and steps % 211 == 0:
+            before = pg.evaluate(RUN_JS)
+            saved = pg.evaluate(SAVED_JS)
+            if before and saved and before != saved:
+                save_bad.append('saved differs: ' + before + ' / ' + saved)
+            pg.reload()
+            pg.wait_for_timeout(300)
+            reloads += 1
+            if saved:
+                if not pg.evaluate("() => !!document.querySelector('#scr [data-go=cont]')"):
+                    save_bad.append('no continue button')
+                else:
+                    pg.evaluate("() => document.querySelector('#scr [data-go=cont]').click()")
+                    pg.wait_for_timeout(50)
+                    after = pg.evaluate(RUN_JS)
+                    if after != saved:
+                        save_bad.append('resumed differs: ' + str(saved) + ' / ' + str(after))
         pg.wait_for_timeout(2)
     print('runs', len(results), 'steps', steps, 'secs', round(time.time()-t0, 1))
     wins = sum(1 for x in results if '百鬼踏破' in x)
@@ -141,4 +171,6 @@ with sync_playwright() as pw:
     print('wins', wins, 'stage reached on end', stages)
     print('counts', counts)
     print('errors', errors[:10])
+    if MODE == 'save':
+        print('reloads', reloads, 'save problems', save_bad[:10])
     b.close()

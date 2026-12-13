@@ -13,6 +13,8 @@ function onTap(t){
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(go){
   if(go==='new') newRun();
+  else if(go==='cont') resumeRun();
+  else if(go==='restart') askRestart();
   else if(go==='fight') startBattle();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
@@ -80,6 +82,7 @@ document.addEventListener('change',e=>{
 });
 window.__dbg={get G(){return G;},get UI(){return UI;},get RUN(){return RUN;},answer,pw,has,C};
 
+// 起動するとタイトル画面。セーブがあれば、タイトルに「つづきから」が出る
 function start(data){
  if(data&&data.run&&Array.isArray(data.run.deck)){ RUN=data.run; RUN.pins=RUN.pins||[]; showMap(); }
  else showTitle();

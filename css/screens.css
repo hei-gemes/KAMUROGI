@@ -4,6 +4,7 @@
 .ttl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .ttl h1{margin:0;font:400 58px/1.05 "Yuji Syuku",serif;letter-spacing:.04em}
 .ttl .sub{margin:0;color:var(--dim)}
+.ttl .sv{margin:0;font-size:14px;background:#ffffff12;border-radius:12px;padding:6px 12px}
 .fan{position:relative;height:214px;width:300px;margin:6px 0 8px}
 .moon{position:absolute;left:50%;top:0;width:170px;height:170px;margin-left:-85px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fbf3df,#e6d6b0 62%,#cdb98e);box-shadow:0 0 70px #f3ebd950}
 .fan .cd{position:absolute;bottom:0;left:50%;cursor:default}
