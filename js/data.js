@@ -33,6 +33,9 @@ const C={
  shuten:{n:'酒呑童子',g:'酒',p:9,k:['強靭']},
  orochi:{n:'八岐大蛇',g:'蛇',p:10,k:[]}
 };
+// デッキ編成で「必ず入れる」と固定できる枚数
+const PIN_MAX=3;
+
 const STARTER=['tanuki','hitotsume','azuki','ittan','kappa','kamaitachi','yukionna','rokuro','nurikabe','tengu'];
 const STAGES=[
  {name:'河童の沼',foe:'河童の親分',g:'河',life:3,bugs:1,desc:'猛毒持ちが多い。憑依は1回だけ',deck:['kappa','kappa','yamabiko','kamaitachi','azuki','hitotsume','bakeneko','tsuchigumo','nekomata','umibouzu']},

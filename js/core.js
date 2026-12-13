@@ -8,9 +8,16 @@ const wait=ms=>new Promise(r=>setTimeout(r,window.__fast?0:ms));
 const opp=k=>k==='p'?'e':'p';
 const has=(c,k)=>C[c.id].k.includes(k);
 
-let RUN=null,G=null,uid=0,rewardOpts=[],rewardSel=null;
-const UI={mode:'none',data:null,res:null,sel:null,info:null};
-const mk=id=>({u:++uid,id,ex:false,t:0});
+let RUN=null,G=null,uid=0,rewardOpts=[],rewardSel=null,relicSel=null;
+// mode=入力待ちの種類 sel=選んだ札 info=詳細表示中の札 confirm=確認ダイアログ menu=メニュー peek=憑依の判断中に盤面を見る
+const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false};
+// o=もともとの持ち主（'p' か 'e'）
+const mk=(id,o)=>({u:++uid,id,o,ex:false,t:0});
+
+// 設定（このブラウザにだけ保存）
+const SETTINGS={confirm:true};
+try{ Object.assign(SETTINGS,JSON.parse(localStorage.getItem('kamurogi-settings')||'{}')); }catch(e){}
+function saveSettings(){ try{ localStorage.setItem('kamurogi-settings',JSON.stringify(SETTINGS)); }catch(e){} }
 
 function ctrlOf(c){ if(!G) return null; return G.p.field.includes(c)?'p':G.e.field.includes(c)?'e':null; }
 function pw(c){
@@ -24,5 +31,5 @@ function pw(c){
 }
 const nm=k=>k==='p'?'あなた':G.e.name;
 function say(t){ G.msg=t; G.log.push(t); if(G.log.length>80) G.log.shift(); }
-function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop())); }
+function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop(),s.key)); }
 function hurt(sk,n){ G[sk].life=Math.max(0,G[sk].life-n); G.hit={sk,t:Date.now()}; if(G[sk].life<=0&&!G.over){ G.over=true; G.loser=sk; } }

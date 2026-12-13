@@ -1,49 +1,88 @@
 // タップ操作と起動
 'use strict';
 
-/* ---------- タップ操作 ---------- */
+const CAND_MODES=['target','hunt','block'];
 function onTap(t){
- const go=t.dataset.go,a=t.dataset.a;
- if(t.dataset.pick){ rewardSel=t.dataset.pick; drawReward(); return; }
- if(t.dataset.relic){ RUN.relic=t.dataset.relic; showMap(); return; }
+ const ds=t.dataset,go=ds.go,a=ds.a;
+ // メニューのタブと札
+ if(ds.tab){ UI.menu.tab=ds.tab; UI.menu.pick=null; return render(); }
+ if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
+ // 報酬・お守り・デッキ編成
+ if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
+ if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
+ if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(go){
   if(go==='new') newRun();
   else if(go==='fight') startBattle();
-  else if(go==='deck') openModal(deckHTML());
+  else if(go==='edit') showDeckEdit();
+  else if(go==='map') showMap();
   else if(go==='take'){ if(rewardSel){ RUN.deck.push(rewardSel); afterReward(); } }
-  else if(go==='skip') afterReward();
+  else if(go==='skip') confirmThen('札を加えない？','今回のごほうびは受け取りません',afterReward,'加えない');
+  else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }
   else if(go==='title') showTitle();
   return;
  }
  if(a){
-  if(a==='help') return openModal(rulesHTML());
-  if(a==='log') return openModal(`<div class="box"><h2>記録</h2><ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul><div class="btns" style="margin-top:12px"><button class="btn" data-a="x">閉じる</button></div></div>`);
-  if(a==='x') return closeModal();
-  if(a==='close'){ UI.sel=null; UI.info=null; return render(); }
-  if(a==='play'&&UI.mode==='act'&&UI.sel) return answer({t:'play',u:UI.sel});
-  if(a==='atk'&&UI.mode==='act'&&UI.sel) return answer({t:'atk',u:UI.sel});
-  if(a==='none'&&(UI.mode==='hunt'||UI.mode==='block')) return answer(null);
-  if(a==='yes'&&(UI.mode==='steal'||UI.mode==='frenzy')) return answer(true);
-  if(a==='no'&&(UI.mode==='steal'||UI.mode==='frenzy')) return answer(false);
+  const m=UI.mode;
+  switch(a){
+   case 'menu': UI.menu={tab:ds.t||'rules',pick:null}; return render();
+   case 'x': UI.menu=null; return render();
+   case 'cf-ok': { const f=UI.confirm&&UI.confirm.fn; UI.confirm=null; if(f) f(); return render(); }
+   case 'cf-no': UI.confirm=null; return render();
+   case 'close': UI.sel=null; UI.info=null; return render();
+   case 'play': if(m==='act'&&UI.sel) answer({t:'play',u:UI.sel}); return;
+   case 'atk': if(m==='act'&&UI.sel) answer({t:'atk',u:UI.sel}); return;
+   case 'pick': if(CAND_MODES.includes(m)&&UI.sel) answer(UI.sel); return;
+   case 'no-block': if(m==='block') confirmThen('ブロックしない？','ライフが1減ります',()=>answer(null),'ブロックしない'); return;
+   case 'no-hunt': if(m==='hunt') confirmThen('指名しない？','ブロックするかどうかは相手が選びます',()=>answer(null),'指名しない'); return;
+   case 'fz-yes': if(m==='frenzy') confirmThen('もう一度攻撃する？','狂乱で、同じ妖怪がもう一度攻撃します',()=>answer(true),'攻撃する'); return;
+   case 'fz-no': if(m==='frenzy') confirmThen('攻撃をやめる？','このまま手番を終えます',()=>answer(false),'やめる'); return;
+   case 'steal-yes': if(m==='steal') confirmThen('憑依して奪う？',`憑依の残り：${G.p.bugs}回 → ${G.p.bugs-1}回`,()=>answer(true),'憑依する'); return;
+   case 'steal-no': if(m==='steal') confirmThen('見送る？',`「${C[UI.data.c.id].n}」は${G.e.name}の場に出ます`,()=>answer(false),'見送る'); return;
+   case 'unpeek': UI.peek=false; UI.info=null; return render();
+  }
   return;
  }
- if(t.dataset.u&&G){
-  const u=+t.dataset.u;
-  if(['target','hunt','block'].includes(UI.mode)&&UI.data.cs.includes(u)) return answer(u);
-  if(UI.mode==='act'){ UI.sel=UI.sel===u?null:u; UI.info=null; return render(); }
-  UI.info=UI.info===u?null:u; render();
+ if(ds.u&&G){
+  const u=+ds.u;
+  const cand=CAND_MODES.includes(UI.mode)&&UI.data.cs.includes(u);
+  // 自分の手番の札・選べる候補 → 選択（シートの決定ボタンで確定）／それ以外 → 詳細を見るだけ
+  if(UI.mode==='act'||cand){ UI.sel=UI.sel===u?null:u; UI.info=null; }
+  else { UI.info=UI.info===u?null:u; UI.sel=null; }
+  render();
  }
 }
+
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin]';
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-u],[data-a],[data-go],[data-pick],[data-relic]');
- if(t&&!t.disabled) onTap(t);
- else if(e.target.id==='modal'&&UI.modal) closeModal();
+ const t=e.target.closest(TAPPABLE);
+ if(t){ if(!t.disabled) onTap(t); return; }
+ // ダイアログの外側（暗いところ）をタップ
+ if(e.target.id==='modal'){
+  if(UI.confirm){ UI.confirm=null; return render(); }
+  if(G&&UI.mode==='steal'){ UI.peek=true; return render(); }
+  if(UI.menu){ UI.menu=null; return render(); }
+  return;
+ }
+ // 詳細シートの外側をタップ → シートを閉じる
+ if(e.target.closest('#sheet,#modal')) return;
+ if(UI.sel||UI.info){ UI.sel=null; UI.info=null; render(); }
 });
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u]')){ e.preventDefault(); onTap(e.target); }
+ if(e.key==='Escape'){
+  if(UI.confirm) UI.confirm=null; else if(UI.menu) UI.menu=null; else { UI.sel=null; UI.info=null; }
+  render();
+ }
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='opt-confirm'){ SETTINGS.confirm=e.target.checked; saveSettings(); }
 });
 window.__dbg={get G(){return G;},get UI(){return UI;},get RUN(){return RUN;},answer,pw,has,C};
 
-function start(data){ if(data&&data.run&&Array.isArray(data.run.deck)){ RUN=data.run; showMap(); } else showTitle(); }
+function start(data){
+ if(data&&data.run&&Array.isArray(data.run.deck)){ RUN=data.run; RUN.pins=RUN.pins||[]; showMap(); }
+ else showTitle();
+}
 window.claude?.hot?.snapshot?.(()=>({run:RUN}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

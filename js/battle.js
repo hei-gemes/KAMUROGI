@@ -2,12 +2,26 @@
 'use strict';
 
 /* ---------- 入力待ち ---------- */
-function ask(mode,data){ return new Promise(res=>{ UI.mode=mode; UI.data=data||{}; UI.res=res; UI.sel=null; UI.info=null; render(); }); }
-function answer(v){ const r=UI.res; UI.mode='wait'; UI.data=null; UI.res=null; UI.sel=null; UI.info=null; render(); if(r) r(v); }
-async function pick(sk,cs,prompt){
- if(sk==='p'){ const u=await ask('target',{cs:cs.map(c=>c.u),prompt}); return cs.find(c=>c.u===u); }
+function ask(mode,data){ return new Promise(res=>{ UI.mode=mode; UI.data=data||{}; UI.res=res; UI.sel=null; UI.info=null; UI.peek=false; UI.confirm=null; UI.menu=null; render(); }); }
+function answer(v){ const r=UI.res; UI.mode='wait'; UI.data=null; UI.res=null; UI.sel=null; UI.info=null; UI.peek=false; UI.confirm=null; render(); if(r) r(v); }
+// 確認ダイアログ（設定でオフなら、すぐ実行）
+function confirmThen(title,sub,fn,ok){ if(!SETTINGS.confirm) return fn(); UI.confirm={title,sub,fn,ok}; render(); }
+// verb＝詳細シートの決定ボタンに出す言葉
+async function pick(sk,cs,prompt,verb){
+ if(sk==='p'){ const u=await ask('target',{cs:cs.map(c=>c.u),prompt,verb}); return cs.find(c=>c.u===u); }
  await wait(500);
  return cs.slice().sort((a,b)=>val(b)-val(a))[0];
+}
+
+// 発動演出：判子風の文字（word）と説明（sub）を出し、札（u）を光らせる
+// kind: kw=キーワード fx=札の効果 bug=憑依
+async function burst(word,sub,u,kind){
+ if(!G) return;
+ G.burst={word,sub,kind:kind||'kw',t:Date.now()};
+ if(u) G.flash={u,t:Date.now()};
+ render();
+ await wait(950);
+ if(G){ G.burst=null; render(); }
 }
 
 /* ---------- 対戦の進行 ---------- */
@@ -48,7 +62,7 @@ async function doPlay(sk,u){
  if(stolen){
   o.bugs--; o.field.push(c);
   say(`${nm(ok)}が憑依！「${C[c.id].n}」を奪った`);
-  render(); await wait(1000);
+  await burst('憑依',`${nm(ok)}が「${C[c.id].n}」を奪った`,c.u,'bug');
   await onPlay(ok,c);
  } else {
   s.field.push(c);
@@ -61,6 +75,7 @@ async function onPlay(sk,c){
  const f=C[c.id].fx;
  if(!f||f.t[0]!=='P') return;
  const s=G[sk],ok=opp(sk),o=G[ok],n=C[c.id].n;
+ await burst(n,fxText(f),c.u,'fx');
  if(f.t==='P_DMG'){ say(`「${n}」：${nm(ok)}のライフ-${f.n}`); hurt(ok,f.n); }
  else if(f.t==='P_HEAL'){ s.life=Math.min(5,s.life+f.n); say(`「${n}」：${nm(sk)}のライフ+${f.n}`); }
  else if(f.t==='P_DIS'){
@@ -70,43 +85,45 @@ async function onPlay(sk,c){
   say(out.length?`「${n}」：${nm(ok)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
  }
  else if(f.t==='P_RECALL'){
-  if(s.disc.length){ const id=s.disc.splice(rnd(s.disc.length),1)[0]; const nc=mk(id); s.hand.push(nc); say(`「${n}」：捨て札から「${C[id].n}」を手札に戻した`); }
+  if(s.disc.length){ const id=s.disc.splice(rnd(s.disc.length),1)[0]; const nc=mk(id,sk); s.hand.push(nc); say(`「${n}」：捨て札から「${C[id].n}」を手札に戻した`); }
   else say(`「${n}」：捨て札がまだない`);
  }
  else if(f.t==='P_KILL_GE'||f.t==='P_KILL_LE'){
   const cs=o.field.filter(x=>f.t==='P_KILL_GE'?pw(x)>=f.n:pw(x)<=f.n);
-  if(cs.length){ render(); const t=await pick(sk,cs,`「${n}」：破壊する相手の妖怪を選ぼう`); await kill([t]); }
+  if(cs.length){ render(); const t=await pick(sk,cs,`「${n}」：破壊する相手の妖怪を選ぼう`,'この妖怪を破壊する'); await kill([t]); }
   else say(`「${n}」：対象の妖怪がいない`);
  }
  else if(f.t==='P_STEAL_LE'){
   const cs=o.field.filter(x=>pw(x)<=f.n);
-  if(cs.length&&s.field.length<5){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の妖怪を選ぼう`); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
+  if(cs.length&&s.field.length<5){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の妖怪を選ぼう`,'この妖怪を奪う'); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
   else say(`「${n}」：奪える妖怪がいない`);
  }
  else if(f.t==='P_SWEEP_LE'){
   const cs=o.field.filter(x=>pw(x)<=f.n);
   say(`「${n}」：パワー${f.n}以下の妖怪を一掃！`);
-  render(); await wait(600);
   await kill(cs);
  }
  render(); await wait(700);
 }
 async function kill(list){
- const dead=[],notes=[];
+ const dead=[],tough=[];
  for(const c of list){
   const sk=ctrlOf(c); if(!sk) continue;
-  if(has(c,'強靭')&&!c.ex){ c.ex=true; notes.push(`「${C[c.id].n}」は強靭で耐えた`); continue; }
-  G[sk].field.splice(G[sk].field.indexOf(c),1); G[sk].disc.push(c.id); dead.push([sk,c]);
+  if(has(c,'強靭')&&!c.ex){ c.ex=true; tough.push(c); continue; }
+  G[sk].field.splice(G[sk].field.indexOf(c),1); G[sk].disc.push(c.id);
+  if(c.o&&c.o!==sk) G[c.o].gone.push(c.id);
+  dead.push([sk,c]);
  }
- if(dead.length) notes.push(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された');
- if(notes.length) say(notes.join('。'));
- render(); await wait(notes.length?900:300);
+ for(const c of tough){ say(`「${C[c.id].n}」は強靭で耐えた（消耗）`); await burst('強靭',`「${C[c.id].n}」は1度だけ破壊に耐えた`,c.u); }
+ if(dead.length){ say(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された'); render(); await wait(900); }
+ else render();
  for(const [sk,c] of dead){
   const f=C[c.id].fx;
   if(G.over) return;
   if(f&&f.t==='D_KILL'&&G[opp(sk)].field.length){
-   say(`「${C[c.id].n}」の戦死効果！`); render(); await wait(500);
-   const t=await pick(sk,G[opp(sk)].field.slice(),`戦死効果：破壊する相手の妖怪を選ぼう`);
+   say(`「${C[c.id].n}」の戦死効果！`);
+   await burst(C[c.id].n,fxText(f),null,'fx');
+   const t=await pick(sk,G[opp(sk)].field.slice(),'戦死効果：破壊する相手の妖怪を選ぼう','この妖怪を破壊する');
    await kill([t]);
   }
  }
@@ -119,15 +136,16 @@ async function doAttack(sk,u){
   say(`${nm(sk)}の「${C[a.id].n}」（パワー${pw(a)}）が攻撃！`);
   render(); await wait(700);
   const f=C[a.id].fx;
-  if(f&&f.t==='A_DMG'){ say(`「${C[a.id].n}」の攻撃効果：${nm(ok)}のライフ-${f.n}`); hurt(ok,f.n); render(); await wait(800); if(G.over) break; }
+  if(f&&f.t==='A_DMG'){ say(`「${C[a.id].n}」の攻撃効果：${nm(ok)}のライフ-${f.n}`); await burst(C[a.id].n,fxText(f),a.u,'fx'); hurt(ok,f.n); render(); await wait(500); if(G.over) break; }
   let b=null;
   if(has(a,'狩猟')&&o.field.length){
    if(sk==='p'){ const v=await ask('hunt',{cs:o.field.map(c=>c.u),prompt:'狩猟：ブロックさせる相手を選べる'}); b=v?o.field.find(c=>c.u===v):null; }
    else b=aiHunt(a);
-   if(b){ say(`狩猟！「${C[b.id].n}」を指名した`); render(); await wait(700); }
+   if(b){ say(`狩猟！「${C[b.id].n}」を指名した`); await burst('狩猟',`「${C[b.id].n}」を指名して戦わせる`,a.u); }
   }
   if(!b){
    const el=o.field.filter(x=>!has(a,'隠密')||has(x,'隠密'));
+   if(!el.length&&o.field.length&&has(a,'隠密')) await burst('隠密','隠密を持たない妖怪はブロックできない',a.u);
    if(el.length){
     if(ok==='p'){ const v=await ask('block',{cs:el.map(c=>c.u),prompt:`「${C[a.id].n}」（パワー${pw(a)}）の攻撃！ブロックする妖怪を選ぶ？`}); b=v?el.find(c=>c.u===v):null; }
     else b=aiBlock(a,el);
@@ -139,6 +157,7 @@ async function doAttack(sk,u){
   if(G.over) break;
   if(n===1&&s.field.includes(a)&&has(a,'狂乱')){
    G.atk=a.u;
+   await burst('狂乱','生き残ったので、もう一度攻撃できる',a.u);
    const again=sk==='p'?await ask('frenzy',{prompt:`「${C[a.id].n}」は狂乱。もう一度攻撃できる`}):aiFrenzy(a);
    G.atk=null;
    if(!again) break;
@@ -151,9 +170,11 @@ async function fight(a,b){
  const list=[];
  if(pb>=pa||has(b,'猛毒')) list.push(a);
  if(pa>=pb||has(a,'猛毒')) list.push(b);
- const poison=(has(a,'猛毒')&&pa<pb)||(has(b,'猛毒')&&pb<pa);
- say(`パワー${pa} 対 ${pb}${poison?'（猛毒！）':''}`);
+ const poisonA=has(a,'猛毒')&&pa<pb,poisonB=has(b,'猛毒')&&pb<pa;
+ say(`パワー${pa} 対 ${pb}${poisonA||poisonB?'（猛毒！）':''}`);
  render(); await wait(700);
+ if(poisonA) await burst('猛毒',`「${C[a.id].n}」は戦った相手を必ず破壊する`,a.u);
+ if(poisonB) await burst('猛毒',`「${C[b.id].n}」は戦った相手を必ず破壊する`,b.u);
  await kill(list);
 }
 async function finishBattle(){

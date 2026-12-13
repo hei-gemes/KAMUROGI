@@ -77,3 +77,39 @@
 .kt td:first-child{white-space:nowrap;font-weight:700}
 .lg{list-style:none;margin:8px 0 0;padding:0;font-size:13px;text-align:left}
 .lg li{padding:4px 0;border-bottom:1px solid #ffffff12}
+
+/* 発動演出（判子風の文字）と、光る札 */
+#fxl{position:absolute;inset:0;z-index:25;pointer-events:none;display:grid;place-items:center;padding:16px}
+.burst{display:flex;flex-direction:column;align-items:center;gap:10px;animation:stamp .95s ease-out both}
+.burst b{font:400 46px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;color:var(--wa);background:var(--shu);padding:12px 20px 14px;border-radius:10px;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--shu),0 14px 34px #000c;transform:rotate(-4deg);white-space:nowrap}
+.burst.fx b{background:#2a2a63;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--fuji),0 14px 34px #000c}
+.burst.bug b{background:#5b2f86;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--fuji),0 0 40px 10px #a88ddb88}
+.burst span{font-size:14px;font-weight:700;line-height:1.4;background:var(--deep);border:1px solid var(--edge);border-radius:12px;padding:4px 12px;max-width:100%;text-align:center}
+@keyframes stamp{0%{transform:scale(1.7);opacity:0}16%{transform:scale(.95);opacity:1}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.cd.flash{animation:flash .95s ease-out}
+@keyframes flash{0%,55%{box-shadow:0 0 0 3px var(--wa),0 0 28px 8px var(--shu2)}}
+.cd.stolen::before{content:"奪";position:absolute;right:-6px;bottom:-6px;z-index:1;width:20px;height:20px;border-radius:50%;background:var(--fuji);color:#fff;font:700 11px/20px "Zen Maru Gothic",sans-serif;text-align:center}
+.pv{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--shu2)}
+
+/* 確認ダイアログとメニュー */
+.box.cf{width:min(100%,330px)}
+.cfs{color:var(--dim);margin:6px 0 16px;font-size:14px}
+.box.menu{padding-top:0}
+.tabs{position:sticky;top:0;z-index:2;display:flex;gap:4px;background:var(--bg);padding:12px 0 10px;margin-bottom:4px;border-bottom:1px solid var(--edge);overflow-x:auto}
+.tab{flex:1 0 auto;min-height:40px;padding:0 10px;border:0;border-radius:20px;background:transparent;color:var(--dim);font-weight:700;font-size:14px;cursor:pointer}
+.tab.on{background:var(--wa);color:var(--ink)}
+.tab:focus-visible{outline:3px solid var(--wa);outline-offset:1px}
+.mrow{display:flex;flex-wrap:wrap;gap:10px 8px;padding:8px 4px}
+.mc{background:none;border:0;padding:0;border-radius:8px;cursor:pointer}
+.mc .cd{width:60px;cursor:pointer}
+.mc.on .cd{box-shadow:0 0 0 3px var(--shu),0 3px 0 #a8976f}
+.mc:focus-visible{outline:3px solid var(--wa);outline-offset:3px}
+.mdet{display:flex;gap:14px;align-items:flex-start;background:#ffffff0f;border-radius:12px;padding:14px 12px;margin:10px 0 4px}
+.mdet .cd{cursor:default}
+.mdet b{font-size:16px}
+.none{color:var(--dim);font-size:13px;margin:4px 0}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;min-height:44px}
+.sw input{width:22px;height:22px;accent-color:var(--shu)}
+
+/* 幅のせまいスマホでは、バーの「ライフ」「憑依」の文字を省く */
+@media (max-width:380px){.bar{gap:8px;padding:8px 10px}.bar .lb{display:none}}

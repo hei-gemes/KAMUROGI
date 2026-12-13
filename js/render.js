@@ -1,76 +1,173 @@
 // 画面の描画（状態 G と UI から HTML を組み立てる）
 'use strict';
 
-/* ---------- 画面の描画 ---------- */
+/* ---------- 札 ---------- */
 function cardHTML(c,x,noTap){
  const d=C[c.id],inF=ctrlOf(c),v=inF?pw(c):d.p,f=d.fx;
  const fresh=c.t&&Date.now()-c.t<380?' fresh':'';
  return `<div class="cd ${x||''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}"><b class="pw${v>d.p?' up':''}">${v}</b>${f?`<s class="tg">${TRG[f.t[0]]}</s>`:''}<i class="em">${d.g}</i><span class="kw">${d.k.map(k=>`<em>${KW[k]}</em>`).join('')}</span><span class="nm">${d.n}</span>${c.ex?'<u class="exs">消耗</u>':''}</div>`;
 }
 function cls(c){
- const d=UI.data||{},a=[];
+ const d=UI.data||{},a=[],sk=ctrlOf(c);
  if(d.cs&&d.cs.includes(c.u)) a.push('cand');
- if(UI.sel===c.u) a.push('sel');
+ if(UI.sel===c.u||UI.info===c.u) a.push('sel');
  if(G.atk===c.u) a.push('atk');
  if(c.ex) a.push('ex');
+ if(sk&&c.o&&c.o!==sk) a.push('stolen');
+ if(G.flash&&G.flash.u===c.u&&Date.now()-G.flash.t<900) a.push('flash');
  return a.join(' ');
 }
+
+/* ---------- 対戦画面 ---------- */
 function barHTML(sk){
  const s=G[sk],slots=Math.max(s.max,s.life);
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i<s.life?'':'off'}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${G.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
- const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span><button class="ic" data-a="help" aria-label="あそびかた">？</button>`:`<span class="st">山札${s.deck.length}</span><button class="ic" data-a="log">記録</button>`;
- return `${left}<span class="st">ライフ<span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数">憑依<span class="bugs">${bugs}</span></span>${extra}`;
+ const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span><button class="ic" data-a="menu" data-t="rules" aria-label="あそびかたとキーワード">？</button>`:`<span class="st">山札${s.deck.length}</span><button class="ic" data-a="menu" data-t="deck">デッキ</button>`;
+ return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
 function midHTML(){
  const d=UI.data||{};
  let b='';
- if(UI.mode==='hunt') b='<button class="btn ghost" data-a="none">指名しない</button>';
- if(UI.mode==='block') b='<button class="btn ghost" data-a="none">ブロックしない</button>';
- if(UI.mode==='frenzy') b='<button class="btn" data-a="yes">もう一度攻撃</button><button class="btn ghost" data-a="no">ここでやめる</button>';
- const pr=d.prompt||(UI.mode==='act'?'札を1枚出すか、場の妖怪で攻撃しよう':'');
- const pend=G.pend?`<div class="pend">${cardHTML(G.pend.c,'big',true)}<span class="lbl">${nm(G.pend.by)}が出した札</span></div>`:'';
+ if(UI.mode==='hunt') b='<button class="btn ghost" data-a="no-hunt">指名しない</button>';
+ if(UI.mode==='block') b='<button class="btn ghost" data-a="no-block">ブロックしない</button>';
+ if(UI.mode==='frenzy') b='<button class="btn" data-a="fz-yes">もう一度攻撃</button><button class="btn ghost" data-a="fz-no">ここでやめる</button>';
+ if(UI.mode==='steal'&&UI.peek) b='<button class="btn" data-a="unpeek">憑依するか決める</button>';
+ let pr=d.prompt||(UI.mode==='act'?'札を1枚出すか、場の妖怪で攻撃しよう':'');
+ if(['target','hunt','block'].includes(UI.mode)) pr+='（光っている札をタップ）';
+ const pend=G.pend&&!(UI.mode==='steal'&&UI.peek)?`<div class="pend">${cardHTML(G.pend.c,'big',true)}<span class="lbl">${nm(G.pend.by)}が出した札</span></div>`:'';
  const ban=G.res?`<div class="ban">${G.res==='win'?'勝利':'敗北'}</div>`:'';
  return `<div class="msg">${G.msg||''}</div>${pr?`<div class="prm">${pr}</div>`:''}${b?`<div class="btns">${b}</div>`:''}${pend}${ban}`;
 }
-function findU(u){ if(!G) return null; for(const c of [...G.p.hand,...G.p.field,...G.e.field]) if(c.u===u) return c; return null; }
-function infoHTML(c,big){
+function findU(u){
+ if(!G) return null;
+ for(const c of [...G.p.hand,...G.p.field,...G.e.field]) if(c.u===u) return c;
+ return G.pend&&G.pend.c.u===u?G.pend.c:null;
+}
+function infoHTML(c){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
  const kl=d.k.map(k=>`<li><b>${k}</b>${KWD[k]}</li>`).join('');
  return `<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl?'':'<p class="fx">効果なし</p>')}`;
 }
+// ブロック・狩猟の指名で、選んだ札と攻撃役が戦ったときの結果の予想
+function previewHTML(c){
+ const att=findU(G.atk);
+ if(!att||att===c) return '';
+ const r=outcome(att,c);
+ const mine=UI.mode==='block';
+ const meD=mine?r.bD:r.aD,themD=mine?r.aD:r.bD;
+ const txt=themD&&!meD?'相手を破壊できる':themD&&meD?'相打ち（両方とも破壊）':meD?'こちらが破壊される':'どちらも残る';
+ const tough=[att,c].filter(x=>has(x,'強靭')&&!x.ex).length?'（強靭の耐える分も含む）':'';
+ return `<p class="pv">予想：パワー${pw(att)} 対 ${pw(c)} → ${txt}${tough}</p>`;
+}
 function sheetHTML(){
  const u=UI.sel||UI.info,c=u&&findU(u);
  if(!c) return '';
- const d=C[c.id];
- let act='';
- if(UI.mode==='act'&&UI.sel){
+ const d=C[c.id],cs=(UI.data&&UI.data.cs)||[];
+ let act='',pv='';
+ if(UI.sel&&UI.mode==='act'){
   if(G.p.hand.includes(c)) act=G.p.field.length<5?'<button class="btn" data-a="play">この札を出す</button>':'<button class="btn" disabled>場がいっぱい（最大5体）</button>';
   else if(G.p.field.includes(c)) act='<button class="btn" data-a="atk">この妖怪で攻撃</button>';
  }
- return `${cardHTML(c,'big',true)}<div class="sx"><h3>${d.n}</h3>${infoHTML(c)}<div class="btns">${act}<button class="btn ghost" data-a="close">閉じる</button></div></div>`;
+ if(UI.sel&&cs.includes(c.u)){
+  const verb=UI.mode==='block'?'この妖怪でブロック':UI.mode==='hunt'?'この妖怪を指名する':(UI.data.verb||'これに決める');
+  act=`<button class="btn" data-a="pick">${verb}</button>`;
+  if(UI.mode==='block'||UI.mode==='hunt') pv=previewHTML(c);
+ }
+ return `${cardHTML(c,'big',true)}<div class="sx"><h3>${d.n}</h3>${infoHTML(c)}${pv}<div class="btns">${act}<button class="btn ghost" data-a="close">閉じる</button></div></div>`;
 }
+
+/* ---------- ダイアログ（憑依・確認・メニュー） ---------- */
 function stealHTML(){
  const c=UI.data.c,d=C[c.id];
- return `<div class="box"><h2>${G.e.name}が札を出した</h2>${cardHTML(c,'big',true)}<p class="fx"><b>${d.n}</b>（パワー${d.p}）${d.k.length?' / '+d.k.join('・'):''}</p>${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:''}<p>憑依で奪いますか？（のこり${G.p.bugs}回）</p><div class="btns"><button class="btn" data-a="yes">憑依する</button><button class="btn ghost" data-a="no">見送る</button></div><p class="note">奪うと、プレイ効果もあなたが使えます。奪われた相手はもう1回手番になります。</p></div>`;
+ return `<div class="box"><h2>${G.e.name}が札を出した</h2>${cardHTML(c,'big',true)}<p class="fx"><b>${d.n}</b>（パワー${d.p}）${d.k.length?' / '+d.k.join('・'):''}</p>${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:''}<p>憑依で奪いますか？（のこり${G.p.bugs}回）</p><div class="btns"><button class="btn" data-a="steal-yes">憑依する</button><button class="btn ghost" data-a="steal-no">見送る</button></div><p class="note">奪うと、プレイ効果もあなたが使えます。奪われた相手はもう1回手番になります。外側の暗いところをタップすると盤面を確認できます。</p></div>`;
 }
-function render(){
- if(!G) return;
- $('#ebar').innerHTML=barHTML('e');
- $('#pbar').innerHTML=barHTML('p');
- const hit=G.hit&&Date.now()-G.hit.t<450?G.hit.sk:null;
- $('#ebar').classList.toggle('hit',hit==='e');
- $('#pbar').classList.toggle('hit',hit==='p');
- $('#ef').innerHTML=G.e.field.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">相手の場</span>';
- $('#pf').innerHTML=G.p.field.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">あなたの場（最大5体）</span>';
- $('#hand').innerHTML=G.p.hand.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">手札なし</span>';
- $('#mid').innerHTML=midHTML();
- const sh=sheetHTML();
- $('#sheet').innerHTML=sh;
- $('#sheet').classList.toggle('on',!!sh);
+function confirmHTML(){
+ const c=UI.confirm;
+ return `<div class="box cf" role="dialog" aria-modal="true"><h2>${c.title}</h2>${c.sub?`<p class="cfs">${c.sub}</p>`:''}<div class="btns"><button class="btn" data-a="cf-ok">${c.ok||'決定'}</button><button class="btn ghost" data-a="cf-no">戻る</button></div></div>`;
+}
+const TABS={rules:'あそびかた',kw:'キーワード',deck:'デッキ',log:'記録'};
+function menuHTML(){
+ const m=UI.menu,tabs=G?['rules','kw','deck','log']:['rules','kw','deck'];
+ if(!tabs.includes(m.tab)) m.tab='rules';
+ const body={rules:rulesTab,kw:kwTab,deck:deckTab,log:logTab}[m.tab]();
+ return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab${t===m.tab?' on':''}" role="tab" aria-selected="${t===m.tab}" data-tab="${t}">${TABS[t]}</button>`).join('')}</div>${body}<div class="btns" style="margin-top:16px"><button class="btn" data-a="x">閉じる</button></div></div>`;
+}
+function rulesTab(){
+ return `<h3>目的</h3><p>相手のライフを0にしたら勝ち。</p>
+<h3>準備</h3><p>ライフ3、憑依2回、山札10枚。手札は5枚で、減ったらすぐ山札から5枚まで引きます。</p>
+<h3>手番にできること（どちらか1つ）</h3><ul><li>手札から札を1枚出す</li><li>場の妖怪1体で攻撃する</li></ul>
+<h3>憑依（ひょうい）</h3><p>相手が札を出した瞬間に、その札を奪って自分の場に出せます。プレイ効果も奪った側が使います。奪われた側は、すぐにもう1回手番になります。</p>
+<h3>攻撃とブロック</h3><p>守る側は1体でブロックするか選べます。しなければライフ-1。ブロックしたらパワーの低い方が破壊、同じなら両方破壊。</p>
+<h3>そのほか</h3><ul><li>自分の手番に何もできないと負け</li><li>場に出せるのは最大5体</li><li>「奪」の印は、奪って（奪われて）場にいる札</li></ul>
+<h3>設定</h3><label class="sw"><input type="checkbox" id="opt-confirm" ${SETTINGS.confirm?'checked':''}><span>決定の前に確認を出す</span></label>`;
+}
+function kwTab(){
+ return `<h3>キーワード</h3><table class="kt">${Object.keys(KW).map(k=>`<tr><td>${KW[k]}　${k}</td><td>${KWD[k]}</td></tr>`).join('')}</table>
+<h3>札の右上の印（効果が出るタイミング）</h3><table class="kt"><tr><td>プ　プレイ</td><td>場に出たとき</td></tr><tr><td>攻　攻撃</td><td>攻撃したとき（ブロックが決まる前）</td></tr><tr><td>戦　戦死</td><td>破壊されて捨て札に行ったとき</td></tr><tr><td>常　いつも</td><td>場にいるあいだずっと</td></tr></table>`;
+}
+const byP=(a,b)=>C[a].p-C[b].p;
+function cardRow(ids){
+ return ids.length?`<div class="mrow">${ids.map(id=>`<button class="mc${UI.menu.pick===id?' on':''}" data-mi="${id}" aria-label="${C[id].n}">${cardHTML(def(id),'',true)}</button>`).join('')}</div>`:'<p class="none">なし</p>';
+}
+function deckTab(){
+ const pk=UI.menu.pick;
+ const det=pk?`<div class="mdet">${cardHTML(def(pk),'',true)}<div><b>${C[pk].n}</b>${infoHTML(def(pk))}</div></div>`:'<p class="note">札をタップすると、くわしい説明が出ます。</p>';
+ if(G){
+  const p=G.p,e=G.e;
+  const groups=[
+   ['手札',p.hand.map(c=>c.id)],
+   ['場',p.field.filter(c=>c.o!=='e').map(c=>c.id)],
+   ['奪った札',p.field.filter(c=>c.o==='e').map(c=>c.id)],
+   ['山札（順番はわからない）',p.deck.slice().sort(byP)],
+   ['捨て札',p.disc.slice()],
+   ['相手に奪われた札',e.field.filter(c=>c.o==='p').map(c=>c.id).concat(p.gone)]
+  ];
+  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。</p>${det}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}`;
+ }
+ const ids=(RUN?RUN.deck:STARTER).slice().sort(byP);
+ return `${det}<h3>${RUN?`あなたのデッキ（${ids.length}枚）`:'はじめのデッキ（10枚）'}</h3>${cardRow(ids)}`;
+}
+function logTab(){
+ return `<ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
+}
+let lastModal={h:'',k:''};
+function renderModal(){
  const m=$('#modal');
- if(UI.mode==='steal'){ m.innerHTML=stealHTML(); m.classList.add('on'); }
- else if(UI.modal){ m.innerHTML=UI.modal; m.classList.add('on'); }
- else { m.classList.remove('on'); m.innerHTML=''; }
+ let h='',k='';
+ if(UI.confirm){ h=confirmHTML(); k='cf'; }
+ else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
+ else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab; }
+ if(h===lastModal.h) return;
+ // 同じタブを開いたまま中身だけ変わったときは、スクロール位置を保つ
+ const old=m.querySelector('.box'),y=old&&k===lastModal.k?old.scrollTop:0;
+ m.innerHTML=h; m.classList.toggle('on',!!h);
+ lastModal={h,k};
+ if(y){ const nb=m.querySelector('.box'); if(nb) nb.scrollTop=y; }
+}
+
+/* ---------- まとめて描画 ---------- */
+function render(){
+ if(G){
+  $('#ebar').innerHTML=barHTML('e');
+  $('#pbar').innerHTML=barHTML('p');
+  const hit=G.hit&&Date.now()-G.hit.t<450?G.hit.sk:null;
+  $('#ebar').classList.toggle('hit',hit==='e');
+  $('#pbar').classList.toggle('hit',hit==='p');
+  $('#ef').innerHTML=G.e.field.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">相手の場</span>';
+  $('#pf').innerHTML=G.p.field.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">あなたの場（最大5体）</span>';
+  $('#hand').innerHTML=G.p.hand.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">手札なし</span>';
+  $('#mid').innerHTML=midHTML();
+  const sh=sheetHTML();
+  $('#sheet').innerHTML=sh;
+  $('#sheet').classList.toggle('on',!!sh);
+  const fx=$('#fxl'),bt=String(G.burst?G.burst.t:0);
+  if(fx.dataset.t!==bt){
+   fx.dataset.t=bt;
+   const b=G.burst;
+   fx.innerHTML=b?`<div class="burst ${b.kind}"><b>${b.word}</b>${b.sub?`<span>${b.sub}</span>`:''}</div>`:'';
+  }
+ }
+ renderModal();
 }

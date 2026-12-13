@@ -5,6 +5,7 @@
   python -m playwright install chromium
   python tools/autoplay.py "$(pwd)/index.html" 40          # ランダムに40周
   python tools/autoplay.py "$(pwd)/index.html" 40 smart    # 簡単な作戦で40周
+  python tools/autoplay.py "$(pwd)/index.html" 10 ui       # 実際のボタンをタップして10周（確認ダイアログやメニューも通る）
 
 出力: エラーの有無、進行が止まっていないか、どこで負けたか（stage reached on end）、クリア数（wins）
 """
@@ -19,18 +20,44 @@ STEP_JS = """
   const d = window.__dbg, scr = document.querySelector('#scr');
   if (scr.classList.contains('on')) {
     const q = s => scr.querySelector(s);
-    if (q('[data-go=fight]')) { q('[data-go=fight]').click(); return 'fight'; }
-    if (q('[data-pick]')) { const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
-    if (q('[data-relic]')) { const rs = scr.querySelectorAll('[data-relic]'); rs[Math.floor(Math.random()*rs.length)].click(); return 'relic'; }
+    if (q('[data-pin]')) { const ps=[...scr.querySelectorAll('[data-pin]')].filter(b=>!b.disabled); if(ps.length) ps[Math.floor(Math.random()*ps.length)].click(); document.querySelector('#scr [data-go=map]').click(); return 'pins'; }
+    if (q('[data-go=fight]')) { if (!window.__edited && Math.random() < 0.3) { window.__edited = true; q('[data-go=edit]').click(); return 'edit'; } window.__edited = false; q('[data-go=fight]').click(); return 'fight'; }
+    if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
+    if (q('[data-relic]')) { const rs = scr.querySelectorAll('[data-relic]'); rs[Math.floor(Math.random()*rs.length)].click(); scr.querySelector('[data-go=relic-ok]').click(); return 'relic'; }
     const big = q('.big-r');
     if (big) { const r = big.textContent; const st = d.RUN ? d.RUN.stage : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st; }
     if (q('[data-go=new]')) { q('[data-go=new]').click(); return 'title'; }
+    if (document.querySelector('#modal.on [data-a=cf-ok]')) { document.querySelector('#modal [data-a=cf-ok]').click(); return 'cf'; }
     return 'screen?';
   }
   const G = d.G, UI = d.UI;
   if (!G) return 'noG';
   const m = UI.mode, cs = (UI.data && UI.data.cs) || [];
   const pickOne = a => a[Math.floor(Math.random()*a.length)];
+  const UIM = window.__ui;
+  if (UIM) {
+    const qa = s => document.querySelector(s);
+    const click = s => { const el = qa(s); if (!el) return false; el.click(); return true; };
+    if (qa('#modal.on [data-a=cf-ok]')) { click('#modal [data-a=cf-ok]'); return 'cf'; }
+    if (UI.menu && qa('#modal.on [data-tab]')) { if (Math.random()<0.5) { const ts=[...document.querySelectorAll('#modal [data-tab]')]; ts[Math.floor(Math.random()*ts.length)].click(); const mi=document.querySelector('#modal [data-mi]'); if (mi) mi.click(); } if (Math.random()<0.5) click('#modal [data-a=x]'); else qa('#modal').click(); return 'menu'; }
+    if (Math.random() < 0.03 && m !== 'wait' && !qa('#modal.on')) { click('[data-a=menu]'); return 'open-menu'; }
+    const sheetBtn = qa('#sheet.on [data-a=play], #sheet.on [data-a=atk], #sheet.on [data-a=pick]');
+    if (sheetBtn && !sheetBtn.disabled) { sheetBtn.click(); return 'sheet'; }
+    if (m === 'act') {
+      const els = [...document.querySelectorAll(G.p.field.length < 5 ? '#hand .cd, #pf .cd' : '#pf .cd')];
+      if (!els.length) return 'ui-no-options!';
+      els[Math.floor(Math.random()*els.length)].click(); return 'tap';
+    }
+    if (m === 'steal') { if (UI.peek) { click('[data-a=unpeek]'); return 'unpeek'; } if (Math.random()<0.15) { document.querySelector('#modal').click(); return 'peek'; } click(Math.random()<0.5 ? '[data-a=steal-yes]' : '[data-a=steal-no]'); return 'steal'; }
+    if (m === 'target' || m === 'hunt' || m === 'block') {
+      if (m !== 'target' && Math.random() < 0.3) { click(m === 'hunt' ? '[data-a=no-hunt]' : '[data-a=no-block]'); return 'decline'; }
+      const els = [...document.querySelectorAll('.cd.cand')];
+      if (!els.length) return 'ui-no-cand! mode=' + m + ' cs=' + JSON.stringify(cs) + ' sel=' + UI.sel + ' ef=' + G.e.field.map(c=>c.u) + ' pf=' + G.p.field.map(c=>c.u) + ' html=' + document.querySelector('#pf').innerHTML.slice(0,300);
+      els[Math.floor(Math.random()*els.length)].click(); return 'cand';
+    }
+    if (m === 'frenzy') { click(Math.random()<0.7 ? '[data-a=fz-yes]' : '[data-a=fz-no]'); return 'frenzy'; }
+    return 'wait:' + m + ':' + (G.over ? 'over' : '') + ':' + G.msg;
+  }
   const SMART = window.__smart;
   const P = c => window.__dbg.pw(c);
   if (SMART && m === 'act') {
@@ -79,7 +106,8 @@ with sync_playwright() as pw:
     errors = []
     pg.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type in ('error',) else None)
-    pg.add_init_script('window.__fast = true; window.__smart = %s;' % ('true' if len(sys.argv)>3 else 'false'))
+    MODE = sys.argv[3] if len(sys.argv) > 3 else 'random'
+    pg.add_init_script('window.__fast = true; window.__smart = %s; window.__ui = %s;' % ('true' if MODE == 'smart' else 'false', 'true' if MODE == 'ui' else 'false'))
     pg.goto('file://' + PATH)
     pg.wait_for_timeout(300)
     results = []
@@ -101,7 +129,7 @@ with sync_playwright() as pw:
                     print('STUCK', snap, r); break
             else:
                 same = 0; last = snap
-        if 'no-options' in r:
+        if 'no-options' in r or 'no-cand' in r:
             print('BAD', r, pg.evaluate(SNAP_JS)); break
         pg.wait_for_timeout(2)
     print('runs', len(results), 'steps', steps, 'secs', round(time.time()-t0, 1))
