@@ -183,7 +183,11 @@ async function finishBattle(){
  G.res=win?'win':'lose';
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
  render();
+ // 結果はすぐセーブする（勝敗の演出中に閉じても、戦いをやり直せないように）
+ let opts=null;
+ if(win){ RUN.stage++; if(RUN.stage>=STAGES.length) clearRun(); else { rewardOpts=opts=pickRewardOpts(); saveRun('reward'); } }
+ else clearRun();
  await wait(1800);
- if(win){ RUN.stage++; if(RUN.stage>=STAGES.length) showEnd(true); else showReward(); }
+ if(win){ if(RUN.stage>=STAGES.length) showEnd(true); else showReward(opts); }
  else showEnd(false);
 }
