@@ -18,7 +18,7 @@ function showTitle(){
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
  const info=s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'';
- showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('kitsune'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
+ showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('amaterasu'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
