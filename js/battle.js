@@ -184,10 +184,17 @@ async function finishBattle(){
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
  render();
  // 結果はすぐセーブする（勝敗の演出中に閉じても、戦いをやり直せないように）
- let opts=null;
- if(win){ RUN.stage++; if(RUN.stage>=STAGES.length) clearRun(); else { rewardOpts=opts=pickRewardOpts(); saveRun('reward'); } }
+ // ボスに勝ったら次の階へ（最後の階なら踏破）。1階のボスのあとは、お守りを選べる
+ let opts=null,cleared=false;
+ if(win){
+  if(RUN.kind==='boss'){
+   if(RUN.floor>=FLOORS-1) cleared=true;
+   else { RUN.floor++; newFloor(); if(!RUN.relic) RUN.relicDue=true; }
+  }
+  if(cleared) clearRun(); else { rewardOpts=opts=pickRewardOpts(RUN.kind); saveRun('reward'); }
+ }
  else clearRun();
  await wait(1800);
- if(win){ if(RUN.stage>=STAGES.length) showEnd(true); else showReward(opts); }
+ if(win){ if(cleared) showEnd(true); else showReward(opts); }
  else showEnd(false);
 }

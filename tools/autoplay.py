@@ -9,33 +9,47 @@
   python tools/autoplay.py "$(pwd)/index.html" 20 save     # ときどきページを読み込み直して「つづきから」で再開し、セーブを確かめる
   python tools/autoplay.py "$(pwd)/index.html" 40 smart doku  # はじめのデッキを指定（hayate / doku / yojutsu、省略するとランダム）
 
-出力: エラーの有無、進行が止まっていないか、どこで負けたか（stage reached on end）、クリア数（wins）
+出力: エラーの有無、進行が止まっていないか、何階で終わったか（floor on end）、どの敵に負けたか（lost to）、クリア数（wins）
 """
 import os, sys, time, random, json
 from playwright.sync_api import sync_playwright
 
 PATH = sys.argv[1]
 RUNS = int(sys.argv[2]) if len(sys.argv) > 2 else 30
+LIMIT = int(os.environ.get('LIMIT', '240'))  # 最長で何秒動かすか
 
 STEP_JS = """
 () => {
   const d = window.__dbg, scr = document.querySelector('#scr');
   if (scr.classList.contains('on')) {
     const q = s => scr.querySelector(s);
+    const cf = document.querySelector('#modal.on [data-a=cf-ok]');
+    if (cf) { cf.click(); return 'cf'; }
     if (q('[data-starter]')) { const ss=[...scr.querySelectorAll('[data-starter]')]; const s=(window.__starter&&q('[data-starter='+window.__starter+']'))||ss[Math.floor(Math.random()*ss.length)]; s.click(); q('[data-go=starter-ok]').click(); return 'starter'; }
     if (q('[data-pin]')) { const ps=[...scr.querySelectorAll('[data-pin]')].filter(b=>!b.disabled); if(ps.length) ps[Math.floor(Math.random()*ps.length)].click(); document.querySelector('#scr [data-go=map]').click(); return 'pins'; }
-    if (q('[data-go=fight]')) { if (!window.__edited && Math.random() < 0.3) { window.__edited = true; q('[data-go=edit]').click(); return 'edit'; } window.__edited = false; q('[data-go=fight]').click(); return 'fight'; }
+    if (q('.map')) {
+      if (!window.__edited && Math.random() < 0.1) { window.__edited = true; q('[data-go=edit]').click(); return 'edit'; }
+      if (q('[data-go=enter]')) { window.__edited = false; q('[data-go=enter]').click(); return 'enter'; }
+      const rs = [...scr.querySelectorAll('.mn.reach')];
+      if (!rs.length) return 'map-no-reach!';
+      rs[Math.floor(Math.random()*rs.length)].click(); return 'node';
+    }
+    if (q('[data-go=ambush]')) { q('[data-go=ambush]').click(); return 'ev-ambush'; }
+    if (q('[data-evpick]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-card'; } const ps = scr.querySelectorAll('[data-evpick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=ev-take]').click(); return 'ev-card'; }
+    if (q('[data-burn]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-burn'; } const ps = scr.querySelectorAll('[data-burn]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=burn-ok]').click(); return 'ev-burn'; }
+    if (q('#spell')) { q('#spell').value = 'ひらけごま'; q('[data-go=chant]').click(); q('[data-go=ev-leave]').click(); return 'ev-shrine'; }
     if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
     if (q('[data-relic]')) { const rs = scr.querySelectorAll('[data-relic]'); rs[Math.floor(Math.random()*rs.length)].click(); scr.querySelector('[data-go=relic-ok]').click(); return 'relic'; }
     const big = q('.big-r');
-    if (big) { const r = big.textContent; const st = d.RUN ? d.RUN.stage : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st; }
-    if (document.querySelector('#modal.on [data-a=cf-ok]')) { document.querySelector('#modal [data-a=cf-ok]').click(); return 'cf'; }
+    if (big) { const r = big.textContent; const R = d.RUN; const st = R ? R.floor : '?'; const foe = R ? R.foe : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st + ':' + foe; }
     if (q('[data-go=cont]')) { q('[data-go=cont]').click(); return 'cont'; }
     if (q('[data-go=new]')) { q('[data-go=new]').click(); return 'title'; }
     return 'screen?';
   }
   const G = d.G, UI = d.UI;
   if (!G) return 'noG';
+  // 敵ごとに、何回戦って何回勝ったかを数える（難しさの目安）
+  if (window.__lastG !== G) { window.__lastG = G; const f = d.RUN.foe; const t = (window.__fights = window.__fights || {}); t[f] = (t[f] || 0) + 1; }
   const m = UI.mode, cs = (UI.data && UI.data.cs) || [];
   const pickOne = a => a[Math.floor(Math.random()*a.length)];
   const UIM = window.__ui;
@@ -79,6 +93,8 @@ STEP_JS = """
     const els = G.p.field.filter(c => cs.includes(c.u));
     const win = els.filter(b => att && P(b) > P(att) && !window.__dbg.has(att,'猛毒'));
     if (win.length) { d.answer(win[0].u); return 'block'; }
+    const tie = els.filter(b => att && P(b) === P(att) && !window.__dbg.has(att,'猛毒'));
+    if (G.p.life <= 2 && tie.length) { d.answer(tie[0].u); return 'block'; }
     if (G.p.life <= 1 && els.length) { d.answer(els.sort((x,y)=>P(x)-P(y))[0].u); return 'block'; }
     d.answer(null); return 'block';
   }
@@ -99,11 +115,11 @@ STEP_JS = """
 
 # セーブの確認用：今の進み具合（RUN）と、保存されている中身
 RUN_JS = """
-() => { const R = window.__dbg.RUN; return R ? JSON.stringify({stage:R.stage, deck:R.deck, relic:R.relic, pins:R.pins}) : null; }
+() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, relic:R.relic, pins:R.pins}) : null; }
 """
 SAVED_JS = """
 () => { const s = localStorage.getItem('kamurogi-run'); if (!s) return null; const d = JSON.parse(s); const R = d.run;
-  return JSON.stringify({stage:R.stage, deck:R.deck, relic:R.relic, pins:R.pins}); }
+  return JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, relic:R.relic, pins:R.pins}); }
 """
 
 SNAP_JS = """
@@ -113,7 +129,8 @@ SNAP_JS = """
 """
 
 with sync_playwright() as pw:
-    chrome = '/usr/bin/google-chrome'
+    # CHROME=ブラウザの場所 を指定すると、そのブラウザで動かす（指定がなければ Playwright 付属のもの）
+    chrome = os.environ.get('CHROME') or '/usr/bin/google-chrome'
     b = pw.chromium.launch(executable_path=chrome, args=['--no-sandbox']) if os.path.exists(chrome) else pw.chromium.launch()
     pg = b.new_page(viewport={'width': 390, 'height': 780})
     errors = []
@@ -129,7 +146,7 @@ with sync_playwright() as pw:
     last = None; same = 0; steps = 0
     reloads = 0; save_bad = []
     t0 = time.time()
-    while len(results) < RUNS and time.time() - t0 < 240:
+    while len(results) < RUNS and time.time() - t0 < LIMIT:
         r = pg.evaluate(STEP_JS)
         steps += 1
         key = r.split(':')[0]
@@ -144,7 +161,7 @@ with sync_playwright() as pw:
                     print('STUCK', snap, r); break
             else:
                 same = 0; last = snap
-        if 'no-options' in r or 'no-cand' in r:
+        if 'no-options' in r or 'no-cand' in r or 'no-reach' in r:
             print('BAD', r, pg.evaluate(SNAP_JS)); break
         # save モード：ときどきページを読み込み直して、「つづきから」で同じ進み具合に戻るか確かめる
         if MODE == 'save' and steps % 211 == 0:
@@ -157,7 +174,9 @@ with sync_playwright() as pw:
             reloads += 1
             if saved:
                 if not pg.evaluate("() => !!document.querySelector('#scr [data-go=cont]')"):
-                    save_bad.append('no continue button')
+                    # 読み込み直す直前に勝負がついてセーブが消えた場合は問題なし
+                    if pg.evaluate("() => !!localStorage.getItem('kamurogi-run')"):
+                        save_bad.append('no continue button')
                 else:
                     pg.evaluate("() => document.querySelector('#scr [data-go=cont]').click()")
                     pg.wait_for_timeout(50)
@@ -167,11 +186,20 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(2)
     print('runs', len(results), 'steps', steps, 'secs', round(time.time()-t0, 1))
     wins = sum(1 for x in results if '百鬼踏破' in x)
-    stages = {}
+    floors = {}
+    foes = {}
     for x in results:
-        st = x.split(':')[2]
-        stages[st] = stages.get(st, 0) + 1
-    print('wins', wins, 'stage reached on end', stages)
+        _, res, st, foe = x.split(':')
+        floors[st] = floors.get(st, 0) + 1
+        if '百鬼踏破' not in res:
+            foes[foe] = foes.get(foe, 0) + 1
+    print('wins', wins, 'floor on end (0=1階)', dict(sorted(floors.items())))
+    print('lost to', dict(sorted(foes.items(), key=lambda kv: -kv[1])))
+    fights = pg.evaluate('() => window.__fights || {}')
+    # 勝った数＝戦った数－負けた数（最後に途中で止めた戦いは数がずれることがある）
+    # save モードは読み込み直すたびに数え直しになるので出さない
+    if MODE != 'save':
+        print('win rate by foe (wins/fights)', {k: '%d/%d=%d%%' % (v - foes.get(k, 0), v, 100 * (v - foes.get(k, 0)) // max(1, v)) for k, v in fights.items()})
     print('counts', counts)
     print('errors', errors[:10])
     if MODE == 'save':

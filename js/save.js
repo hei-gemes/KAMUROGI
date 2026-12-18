@@ -1,16 +1,18 @@
 // セーブ：ローグライトの進み具合を、このブラウザ（localStorage）に保存する
-// 保存するのは「どの戦いまで進んだか・デッキ・固定した札・お守り」と「今どの画面か」
+// 保存するのは「何階か・マップと通った道・デッキ・固定した札・お守り」と「今どの画面か」
 // 設定（確認ダイアログのオン・オフ）は core.js で別に保存している
 'use strict';
 
 const SAVE_KEY='kamurogi-run';
-const SAVE_VER=1;
-// phase：map=マップ（デッキ編成もここ） reward=札を選ぶ画面 relic=お守りを選ぶ画面 battle=戦い
-const PHASES=['map','reward','relic','battle'];
+// 2＝分岐マップになった形。1（3連戦のころ）のセーブは読み込まない
+const SAVE_VER=2;
+// phase：map=マップ（デッキ編成もここ） reward=札を選ぶ画面 relic=お守りを選ぶ画面 battle=戦い event=「？」マス
+const PHASES=['map','reward','relic','battle','event'];
+const EV_KINDS=Object.keys(EVENTS);
 
 function saveRun(phase,extra){
  if(!RUN) return;
- const d={v:SAVE_VER,at:Date.now(),phase,run:{stage:RUN.stage,deck:RUN.deck.slice(),relic:RUN.relic,pins:RUN.pins.slice()}};
+ const d={v:SAVE_VER,at:Date.now(),phase,run:JSON.parse(JSON.stringify(RUN))};
  if(phase==='reward') d.opts=rewardOpts.slice();
  if(phase==='battle'&&extra) d.battle=extra;
  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){}
@@ -19,38 +21,56 @@ function clearRun(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 
 // 読み込み。中身がおかしいときは null（壊れたデータで止まらないように、1つずつ確かめる）
 const okIds=a=>Array.isArray(a)&&a.length>0&&a.every(id=>typeof id==='string'&&C[id]);
+const okInt=(i,max)=>Number.isInteger(i)&&i>=0&&i<max;
+function okMap(m){
+ if(!m||!FOES[m.boss]||!Array.isArray(m.nodes)||m.nodes.length<2) return false;
+ const L=m.nodes.length;
+ return m.nodes.every((n,i)=>n&&Number.isInteger(n.r)&&Number.isInteger(n.c)&&NODE[n.t]&&Array.isArray(n.nx)&&n.nx.every(j=>okInt(j,L)&&j>i))
+  &&m.nodes[L-1].t==='boss';
+}
 function loadRun(){
  let d=null;
  try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; }
  if(!d||d.v!==SAVE_VER||!PHASES.includes(d.phase)||!d.run) return null;
  const r=d.run;
- if(!okIds(r.deck)||!Number.isInteger(r.stage)||r.stage<0||r.stage>=STAGES.length) return null;
- const run={stage:r.stage,deck:r.deck.slice(),relic:RELICS.some(x=>x.id===r.relic)?r.relic:null,
-  pins:(Array.isArray(r.pins)?r.pins:[]).filter((i,k,a)=>Number.isInteger(i)&&i>=0&&i<r.deck.length&&a.indexOf(i)===k).slice(0,PIN_MAX)};
+ if(!okIds(r.deck)||!okInt(r.floor,FLOORS)||!okMap(r.map)) return null;
+ const L=r.map.nodes.length;
+ const path=Array.isArray(r.path)?r.path.filter(i=>okInt(i,L)):[];
+ const pos=okInt(r.pos,L)?r.pos:null;
+ const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),relic:RELICS.some(x=>x.id===r.relic)?r.relic:null,
+  pins:(Array.isArray(r.pins)?r.pins:[]).filter((i,k,a)=>okInt(i,r.deck.length)&&a.indexOf(i)===k).slice(0,PIN_MAX),
+  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,relicDue:!!r.relicDue};
  const out={phase:d.phase,run,opts:null,battle:null};
  if(d.phase==='reward') out.opts=okIds(d.opts)?d.opts.slice(0,3):null;
  if(d.phase==='battle'){
   const b=d.battle;
   out.battle=b&&okIds(b.pDeck)&&okIds(b.eDeck)&&(b.turn==='p'||b.turn==='e')?{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()}:null;
+  if(!run.foe||!run.kind||pos==null) out.phase='map';
  }
- // お守りはボス戦の前に選ぶもの。選び終えていたら、お守りの画面はマップに読み替える
- if(out.phase==='relic'&&(run.relic||run.stage!==2)) out.phase='map';
+ if(d.phase==='event'){
+  const e=r.ev;
+  if(e&&EV_KINDS.includes(e.k)&&(e.k!=='card'||okIds(e.opts))&&pos!=null) run.ev={k:e.k,opts:e.k==='card'?e.opts.slice(0,2):null};
+  else out.phase='map';
+ }
+ // お守りを選び終えていたら、お守りの画面はマップに読み替える
+ if(out.phase==='relic'&&run.relic) out.phase='map';
  return out;
 }
 
 // タイトルに出す「前回の続き」の説明
 function saveLabel(s){
- const st=STAGES[s.run.stage];
- const where={map:'マップ',reward:'札を選ぶところ',relic:'お守りを選ぶところ',battle:'戦いの最初から'}[s.phase];
- return `${s.run.stage+1}戦目　${st.name}・${where}（デッキ${s.run.deck.length}枚）`;
+ const r=s.run,where={map:'マップ',reward:'札を選ぶところ',relic:'お守りを選ぶところ',battle:'戦いの最初から',event:'「？」のマス'}[s.phase];
+ const at=r.pos==null?'入口':r.map.nodes[r.pos].t==='boss'?'ボス':`${r.map.nodes[r.pos].r+1}マス目`;
+ return `${r.floor+1}階・${at}・${where}（デッキ${r.deck.length}枚）`;
 }
 
 function resumeRun(){
  const s=loadRun();
  if(!s){ showTitle(); return; }
- RUN=s.run;
- if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=pickRewardOpts(); rewardSel=null; saveRun('reward'); drawReward(); }
+ RUN=s.run; mapSel=null;
+ if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=pickRewardOpts(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
  else if(s.phase==='relic'){ relicSel=null; saveRun('relic'); drawRelic(); }
  else if(s.phase==='battle') startBattle(s.battle);
+ else if(s.phase==='event'){ evSel=null; evMsg=''; saveRun('event'); drawEvent(); }
  else showMap();
 }

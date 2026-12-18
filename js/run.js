@@ -1,4 +1,4 @@
-// ローグライトの流れ：タイトル、マップ、デッキ編成、報酬、お守り、結果画面
+// ローグライトの流れ：タイトル、デッキ編成、戦いの開始、報酬、お守り、結果画面（マップは map.js）
 'use strict';
 
 const scr=$('#scr');
@@ -27,24 +27,12 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={stage:0,deck:s.deck.slice(),relic:null,pins:[]};
- showMap();
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,relicDue:false};
+ newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
 function askRestart(){ UI.confirm={title:'はじめから遊ぶ？',sub:'今の続きのデータは消えます',fn:()=>{ clearRun(); newRun(); },ok:'はじめから'}; renderModal(); }
-
-function showMap(){
- G=null;
- saveRun('map');
- const nodes=STAGES.map((st,i)=>{
-  const state=i<RUN.stage?'done':i===RUN.stage?'now':'next';
-  const tag=state==='done'?'突破':state==='now'?'次の戦い':'';
-  return `<li class="node ${state}"><span class="seal">${st.g}</span><div><h3>${i+1}戦目　${st.name}</h3><p>${st.foe}・${st.desc}</p></div><span class="tag">${tag}</span></li>`;
- }).reverse().join('');
- const relic=RUN.relic?RELICS.find(r=>r.id===RUN.relic):null;
- const strip=RUN.deck.map((id,i)=>cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)).join('');
- showScreen(`<div class="wrap"><h2>百鬼の道</h2><p class="lead">3つの戦いを勝ち抜こう。勝つたびに札を1枚選んで、デッキに加えられる。</p><ol class="route">${nodes}</ol><div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${relic?`<span>お守り：${relic.n}（${relic.d}）</span>`:''}</div><div class="strip">${strip}</div><div class="btns"><button class="btn" data-go="fight">${STAGES[RUN.stage].name}へ挑む</button><button class="btn ghost" data-go="edit">デッキ編成</button><button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p></div>`);
-}
+// マップ画面は map.js
 
 /* ---------- デッキ編成（固定する札を選ぶ） ---------- */
 function showDeckEdit(){
@@ -69,41 +57,43 @@ function battleDeck(){
 // saved＝セーブから再開するときの、戦いの始まりの状態（山札の順番と先攻）
 // 戦いの途中はセーブできないので、閉じたらその戦いを同じ配り方で最初からやり直す
 function startBattle(saved){
- const st=STAGES[RUN.stage];
+ const st=FOES[RUN.foe];
  uid=0;
  const pl=RUN.relic==='magatama'?4:3,pb=RUN.relic==='kitsunemen'?3:2;
  const b=saved||{turn:Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  G={turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
   p:{key:'p',name:'あなた',life:pl,max:pl,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
-  e:{key:'e',name:st.foe,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
+  e:{key:'e',name:st.name,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
  refill(G.p); refill(G.e);
  hideScreen();
  UI.mode='wait';
- say(`${saved?'（続きから）':''}${st.name}：${st.foe}との勝負！先攻は${nm(G.turn)}`);
+ say(`${saved?'（続きから）':''}${RUN.floor+1}階・${NODE[RUN.kind].n}：${st.name}との勝負！先攻は${nm(G.turn)}`);
  render();
  setTimeout(battleLoop,window.__fast?0:1300);
 }
 
 /* ---------- 報酬とお守り ---------- */
-const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
+// kind＝どこで手に入れるか（zako/elite/boss/event）。REWARD_MIN のパワー以上の札から3枚
+const pickRewardOpts=kind=>shuffle(Object.keys(C).filter(id=>C[id].p>=(REWARD_MIN[kind]||0))).slice(0,3);
+const REWARD_LEAD={zako:'勝利のごほうび。選んだ札がデッキに加わります。',elite:'エリートを倒した！パワー4以上の札から選べます。',boss:'ボスを倒した！パワー6以上の札から選べます。'};
 // opts＝先に決めておいた3枚（なければここで選ぶ）
 function showReward(opts){
  G=null;
- rewardOpts=opts||pickRewardOpts(); rewardSel=null;
+ rewardOpts=opts||pickRewardOpts(RUN.kind); rewardSel=null;
  saveRun('reward');
  drawReward();
 }
 function drawReward(){
- showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div></div>`);
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">${REWARD_LEAD[RUN.kind]||REWARD_LEAD.zako}</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div></div>`);
 }
-function afterReward(){ if(RUN.stage===2&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else showMap(); }
+function afterReward(){ if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
 function drawRelic(){
- showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">ボス戦の前に、お守りを1つ持っていけます。</p>${RELICS.map(r=>`<button class="rel${relicSel===r.id?' on':''}" data-relic="${r.id}" aria-pressed="${relicSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="relic-ok" ${relicSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
+ showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">1階のぬしを倒したしるしに、お守りを1つ持っていけます。最後まで効果が続きます。</p>${RELICS.map(r=>`<button class="rel${relicSel===r.id?' on':''}" data-relic="${r.id}" aria-pressed="${relicSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="relic-ok" ${relicSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
 }
 
 function showEnd(win){
  G=null;
  clearRun();
- showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?'3つの戦いをすべて勝ち抜いた！':`${STAGES[RUN.stage].name}で力尽きた…`}</p><p class="sub">デッキ ${RUN.deck.length}枚で挑戦</p><div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
+ showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length}枚で挑戦</p><div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
 }

@@ -1,0 +1,163 @@
+// 分岐マップ：マップを作る、マップ画面、マスに入る、「？」マスのできごと
+// 1階は MAP_ROWS マス＋ボス。下から上へ進み、つながっているマスにだけ進める
+'use strict';
+
+let mapSel=null,evSel=null,evMsg='';
+// 重みつきで1つ選ぶ（{a:50,b:30} → 'a' か 'b'）
+function wpick(w){
+ const ks=Object.keys(w).filter(k=>w[k]>0);
+ let x=Math.random()*ks.reduce((t,k)=>t+w[k],0);
+ for(const k of ks){ x-=w[k]; if(x<0) return k; }
+ return ks[ks.length-1];
+}
+const pickOf=a=>a[rnd(a.length)];
+
+/* ---------- マップを作る ---------- */
+// 下の段から上の段へ、道を MAP_PATHS 本ひく。道どうしは交差しない（スレスパと同じ考え方）
+// できあがり：{boss:敵id, nodes:[{r:段, c:列, t:種類, nx:[次のマスの番号]}]}（最後がボス）
+function genMap(floor){
+ const R=MAP_ROWS,W=MAP_COLS,edges=[],cells=new Set();
+ const crosses=(r,a,b)=>edges.some(([er,x,y])=>er===r&&(x-a)*(y-b)<0);
+ let first=-1;
+ for(let p=0;p<MAP_PATHS;p++){
+  let c=rnd(W);
+  if(p===1) while(c===first) c=rnd(W); // 入口は2か所以上
+  if(p===0) first=c;
+  cells.add(c);
+  for(let r=0;r<R-1;r++){
+   const opts=[c-1,c,c+1].filter(d=>d>=0&&d<W&&!crosses(r,c,d));
+   const d=pickOf(opts);
+   if(!edges.some(([er,x,y])=>er===r&&x===c&&y===d)) edges.push([r,c,d]);
+   c=d; cells.add((r+1)*W+c);
+  }
+ }
+ const nodes=[...cells].sort((a,b)=>a-b).map(k=>({r:Math.floor(k/W),c:k%W,t:'zako',nx:[]}));
+ const idOf=(r,c)=>nodes.findIndex(n=>n.r===r&&n.c===c);
+ for(const [r,a,b] of edges) nodes[idOf(r,a)].nx.push(idOf(r+1,b));
+ const boss=nodes.length;
+ for(const n of nodes) if(n.r===R-1) n.nx.push(boss);
+ nodes.push({r:R,c:-1,t:'boss',nx:[]});
+ // マスの種類を決める。1マス目はザコ戦。エリートは決まった段から、2連続にはしない
+ const parents=i=>nodes.filter(n=>n.nx.includes(i));
+ const eliteOk=(n,i)=>n.r+1>=ELITE_FROM[floor]&&!parents(i).some(p=>p.t==='elite');
+ nodes.forEach((n,i)=>{
+  if(n.t==='boss'||n.r===0) return;
+  n.t=wpick({...NODE_W,elite:eliteOk(n,i)?NODE_W.elite:0});
+ });
+ // エリートが1つもなければ、1つ置く
+ if(!nodes.some(n=>n.t==='elite')){
+  const cs=nodes.map((n,i)=>i).filter(i=>nodes[i].t!=='boss'&&nodes[i].r>0&&eliteOk(nodes[i],i)&&!nodes[i].nx.some(j=>nodes[j].t==='elite'));
+  if(cs.length) nodes[pickOf(cs)].t='elite';
+ }
+ return {boss:ENC.boss[floor],nodes};
+}
+function newFloor(){ RUN.map=genMap(RUN.floor); RUN.pos=null; RUN.path=[]; }
+// 今進めるマスの番号
+function reachable(){
+ const ns=RUN.map.nodes;
+ return RUN.pos==null?ns.map((n,i)=>i).filter(i=>ns[i].r===0):ns[RUN.pos].nx;
+}
+
+/* ---------- マップ画面 ---------- */
+const ROW_H=66;
+function mapHTML(){
+ const ns=RUN.map.nodes,H=(MAP_ROWS+1)*ROW_H+16,reach=reachable();
+ // 少しだけ左右にずらして、手書きの地図っぽくする
+ const X=(n,i)=>n.t==='boss'?50:(n.c+0.5)*100/MAP_COLS+((i*37)%7-3)*1.1;
+ const Y=n=>H-8-ROW_H/2-n.r*ROW_H;
+ const walked=(a,b)=>{const k=RUN.path.indexOf(a);return k>=0&&RUN.path[k+1]===b;};
+ const lines=ns.flatMap((n,i)=>n.nx.map(j=>`<line x1="${X(n,i)}" y1="${Y(n)}" x2="${X(ns[j],j)}" y2="${Y(ns[j])}" class="${walked(i,j)?'on':RUN.pos===i?'nx':''}" vector-effect="non-scaling-stroke"/>`)).join('');
+ const btns=ns.map((n,i)=>{
+  const st=RUN.path.includes(i)?(i===RUN.pos?'cur':'done'):reach.includes(i)?'reach':'';
+  const g=n.t==='boss'?FOES[RUN.map.boss].g:NODE[n.t].g;
+  const lab=`${n.t==='boss'?'ボス：'+FOES[RUN.map.boss].name:NODE[n.t].n}${st==='reach'?'（進める）':st==='cur'?'（今いるところ）':''}`;
+  return `<button class="mn ${n.t} ${st}${mapSel===i?' on':''}" style="left:${X(n,i)}%;top:${Y(n)}px" ${st==='reach'?`data-node="${i}"`:'tabindex="-1"'} aria-label="${lab}">${g}</button>`;
+ }).join('');
+ return `<div class="map" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${btns}</div>`;
+}
+function showMap(){
+ G=null;
+ const reach=reachable();
+ if(!reach.includes(mapSel)) mapSel=null;
+ saveRun('map');
+ const relic=RUN.relic?RELICS.find(r=>r.id===RUN.relic):null;
+ const boss=FOES[RUN.map.boss];
+ const strip=RUN.deck.map((id,i)=>cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)).join('');
+ const n=mapSel!=null?RUN.map.nodes[mapSel]:null;
+ const bar=n?`<div><b>${n.t==='boss'?`ボス：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。':''}${NODE[n.t].d}</p></div><button class="btn" data-go="enter">このマスへ進む</button>`
+  :`<p>光っているマスから、次に進むマスを選ぼう</p>`;
+ showScreen(`<div class="wrap"><h2>${RUN.floor+1}階<small>／${FLOORS}階</small></h2><p class="lead">下から上へ進み、いちばん上のボスを倒すと次の階へ。この階のボス：${boss.name}</p>
+<ul class="legend">${Object.keys(NODE).map(k=>`<li><span class="mn ${k}">${k==='boss'?boss.g:NODE[k].g}</span>${NODE[k].n}</li>`).join('')}</ul>
+${mapHTML()}
+<div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${relic?`<span>お守り：${relic.n}（${relic.d}）</span>`:''}</div><div class="strip">${strip}</div>
+<div class="btns"><button class="btn ghost" data-go="edit">デッキ編成</button><button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p>
+<div class="mapbar">${bar}</div></div>`);
+ // 進めるマスが見えるところまでスクロール
+ const el=scr.querySelector('.mn.on')||scr.querySelector('.mn.reach');
+ if(el){ const r=el.getBoundingClientRect(),s=scr.getBoundingClientRect(); scr.scrollTop+=r.top-s.top-s.height*0.45; }
+}
+function selectNode(i){
+ if(!reachable().includes(i)) return;
+ mapSel=mapSel===i?null:i;
+ const y=scr.scrollTop; showMap(); scr.scrollTop=y;
+}
+
+/* ---------- マスに入る ---------- */
+// ザコ戦の敵：1階の1マス目は ENC.first、そこからだんだん強くなる
+function zakoFoe(n){
+ if(RUN.floor===0) return pickOf(n.r===0?ENC.first:n.r<=2?ENC.zako[0]:ENC.zako[1]);
+ return pickOf(ENC.zako[Math.min(RUN.floor+1,ENC.zako.length-1)]);
+}
+function enterNode(i){
+ if(!reachable().includes(i)) return;
+ const n=RUN.map.nodes[i];
+ mapSel=null;
+ RUN.pos=i; RUN.path.push(i); RUN.kind=n.t;
+ if(n.t==='event') return startEvent();
+ RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?pickOf(ENC.elite[RUN.floor]):zakoFoe(n);
+ startBattle();
+}
+
+/* ---------- 「？」マス ---------- */
+function startEvent(){
+ let k=wpick(EVENTS);
+ if(k==='burn'&&RUN.deck.length<=10) k='card'; // デッキが10枚以下なら手放せないので、札を拾うほうに
+ RUN.ev={k,opts:k==='card'?pickRewardOpts('event').slice(0,2):null};
+ evSel=null; evMsg='';
+ saveRun('event');
+ drawEvent();
+}
+function drawEvent(){
+ const ev=RUN.ev;
+ let body='';
+ if(ev.k==='card'){
+  body=`<h2>道ばたの札</h2><p class="lead">古い札が2枚落ちている。1枚だけ持っていけそうだ。</p><div class="picks two">${ev.opts.map(id=>{const d=C[id];return `<button class="pick${evSel===id?' on':''}" data-evpick="${id}" aria-pressed="${evSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="ev-take" ${evSel?'':'disabled'}>この札を持っていく</button><button class="btn ghost" data-go="ev-leave">何も持たずに進む</button></div>`;
+ } else if(ev.k==='burn'){
+  const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
+  body=`<h2>お焚き上げ</h2><p class="lead">火の燃える寺に着いた。デッキの札を1枚、お焚き上げして手放せる。デッキが絞れて、ほしい札を引きやすくなる。</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=evSel===String(i);return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-burn="${i}" aria-pressed="${on}">${on?'選択中':'選ぶ'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><button class="btn" data-go="burn-ok" ${evSel!=null?'':'disabled'}>この札を手放す</button><button class="btn ghost" data-go="ev-leave">手放さずに進む</button></div>`;
+ } else if(ev.k==='shrine'){
+  // 呪文（ひらがな）で札が手に入る仕組みは、あとで作る。今は入力の枠だけ
+  body=`<h2>古い祠</h2><p class="lead">苔むした祠がある。ひらがなで呪文を唱えると、何かが起きそうだ…</p><div class="spell"><input id="spell" type="text" inputmode="text" maxlength="16" placeholder="ひらがなで呪文を入力" autocomplete="off" aria-label="呪文"><button class="btn" data-go="chant">唱える</button></div>${evMsg?`<p class="hint">${evMsg}</p>`:''}<div class="btns"><button class="btn ghost" data-go="ev-leave">立ち去る</button></div>`;
+ } else {
+  body=`<h2>待ち伏せ</h2><p class="lead">草むらから妖怪が飛び出してきた！逃げられそうにない。勝てば札を1枚選べる。</p><div class="btns"><button class="btn" data-go="ambush">戦う</button></div>`;
+ }
+ showScreen(`<div class="wrap ev"><p class="evk">「？」のマス</p>${body}</div>`);
+}
+function chant(){
+ const v=($('#spell')||{}).value||'';
+ if(!v.trim()) evMsg='呪文を入力してください';
+ else if(!/^[\u3041-\u3096\u30fcー\s]+$/.test(v)) evMsg='呪文はひらがなで唱えよう';
+ else evMsg=`「${v.trim()}」と唱えた……何も起きなかった。（呪文の仕組みは準備中です）`;
+ drawEvent();
+ const inp=$('#spell'); if(inp) inp.value=v;
+}
+function burnCard(i){
+ RUN.deck.splice(i,1);
+ RUN.pins=RUN.pins.filter(x=>x!==i).map(x=>x>i?x-1:x);
+}
+function eventDone(){ RUN.ev=null; evSel=null; evMsg=''; showMap(); }
+function startAmbush(){
+ RUN.ev=null; RUN.kind='zako';
+ RUN.foe=zakoFoe(RUN.map.nodes[RUN.pos]);
+ startBattle();
+}
