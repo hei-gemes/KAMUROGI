@@ -26,7 +26,7 @@ const C={
  // ── 大妖怪・英雄 ──
  orochi:{n:'八岐大蛇',g:'蛇',p:10,k:[]},
  yatagarasu:{n:'八咫烏',g:'烏',p:2,k:['隠密'],fx:{t:'P_DMG',n:1}},
- yato:{n:'夜刀神',g:'夜',p:4,k:['猛毒']},
+ yato:{n:'夜刀神',g:'夜',p:3,k:['猛毒'],fx:{t:'P_DIS',n:1}},
  otakemaru:{n:'大嶽丸',g:'嶽',p:8,k:[],fx:{t:'P_DMG',n:1}},
  omukade:{n:'大百足',g:'百',p:6,k:['猛毒']},
  nue:{n:'鵺',g:'鵺',p:6,k:['隠密']},
@@ -46,7 +46,7 @@ const C={
  nurarihyon:{n:'ぬらりひょん',g:'瓢',p:3,k:['隠密'],fx:{t:'S_ALLY',n:1}},
  kamaitachi:{n:'鎌鼬',g:'鎌',p:3,k:['狂乱']},
  umibouzu:{n:'海坊主',g:'海',p:7,k:['強靭']},
- nurikabe:{n:'塗壁',g:'壁',p:6,k:['強靭']},
+ nurikabe:{n:'塗壁',g:'壁',p:5,k:['強靭'],fx:{t:'S_ALLY',n:1}},
  nekomata:{n:'猫又',g:'猫',p:5,k:['狂乱']},
  ittan:{n:'一反木綿',g:'布',p:2,k:['隠密'],fx:{t:'S_MYTURN',n:3}},
  hitotsume:{n:'一つ目小僧',g:'目',p:1,k:['猛毒']},
@@ -62,7 +62,7 @@ const STARTERS=[
  {id:'hayate',n:'疾風の群れ',g:'風',d:'狂乱・狩猟・隠密で、先に攻めてライフを削りきる',tip:'小さい札を早めに並べて、どんどん攻撃。八咫烏やすねこすりはブロックされにくい',
   deck:['sunekosuri','yatagarasu','ittan','gaki','kamaitachi','sarutahiko','nekomata','yamato','nue','ibaraki']},
  {id:'doku',n:'猛毒の沼',g:'毒',d:'猛毒と強靭で受け止め、大物を相打ちで倒す',tip:'猛毒の札でブロックすれば、どんな大物も道連れ。回復と強靭でじっくり粘る',
-  deck:['hitotsume','sukuna','zashiki','kappa','kappa','yato','tsuchigumo','nurikabe','umibouzu','ushioni']},
+  deck:['hitotsume','sukuna','zashiki','kappa','okuninushi','yato','tsuchigumo','nurikabe','umibouzu','ushioni']},
  {id:'yojutsu',n:'妖術の座',g:'術',d:'出したときの効果で、相手の場を崩して奪う',tip:'相手が強い札を出したら、坂上田村麻呂やイザナミで破壊、玉藻前で横取り。札を出す順番が大事',
   deck:['sunekosuri','hitotsume','zashiki','yatagarasu','omoikane','tamuramaro','tamamo','raiko','izanami','gasha']}
 ];
