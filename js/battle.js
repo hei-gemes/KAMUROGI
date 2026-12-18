@@ -56,7 +56,7 @@ async function doPlay(sk,u){
  render();
  await wait(sk==='e'?900:650);
  let stolen=false;
- if(o.bugs>0&&o.field.length<5) stolen=ok==='p'?await ask('steal',{c}):aiSteal(c);
+ if(o.bugs>0&&o.field.length<FIELD_MAX) stolen=ok==='p'?await ask('steal',{c}):aiSteal(c);
  G.pend=null;
  c.t=Date.now();
  if(stolen){
@@ -95,7 +95,7 @@ async function onPlay(sk,c){
  }
  else if(f.t==='P_STEAL_LE'){
   const cs=o.field.filter(x=>pw(x)<=f.n);
-  if(cs.length&&s.field.length<5){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の妖怪を選ぼう`,'この妖怪を奪う'); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
+  if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の妖怪を選ぼう`,'この妖怪を奪う'); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
   else say(`「${n}」：奪える妖怪がいない`);
  }
  else if(f.t==='P_SWEEP_LE'){

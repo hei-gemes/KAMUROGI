@@ -90,7 +90,7 @@ function showMap(){
 <ul class="legend">${Object.keys(NODE).map(k=>`<li><span class="mn ${k}">${k==='boss'?boss.g:NODE[k].g}</span>${NODE[k].n}</li>`).join('')}</ul>
 ${mapHTML()}
 <div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${relic?`<span>お守り：${relic.n}（${relic.d}）</span>`:''}</div><div class="strip">${strip}</div>
-<div class="btns"><button class="btn ghost" data-go="edit">デッキ編成</button><button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p>
+<div class="btns"><button class="btn ghost" data-go="edit">デッキ編成</button><button class="btn ghost" data-a="menu" data-t="rules">メニュー</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p>
 <div class="mapbar">${bar}</div></div>`);
  // 進めるマスが見えるところまでスクロール
  const el=scr.querySelector('.mn.on')||scr.querySelector('.mn.reach');

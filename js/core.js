@@ -4,13 +4,16 @@
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
-const wait=ms=>new Promise(r=>setTimeout(r,window.__fast?0:ms));
+// BID＝戦いの番号。戦いを途中でやめたら番号を進め、止まっている進行（待ち時間）を二度と再開させない
+let BID=0;
+const wait=ms=>{ const b=BID; return new Promise(r=>setTimeout(()=>{ if(b===BID) r(); },window.__fast?0:ms)); };
 const opp=k=>k==='p'?'e':'p';
 const has=(c,k)=>C[c.id].k.includes(k);
 
 let RUN=null,G=null,uid=0,rewardOpts=[],rewardSel=null,relicSel=null,starterSel=null;
 // mode=入力待ちの種類 sel=選んだ札 info=詳細表示中の札 confirm=確認ダイアログ menu=メニュー peek=憑依の判断中に盤面を見る
-const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false};
+// look=戦い以外の画面で、札のくわしい説明を出している札の種類
+const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false,look:null};
 // o=もともとの持ち主（'p' か 'e'）
 const mk=(id,o)=>({u:++uid,id,o,ex:false,t:0});
 

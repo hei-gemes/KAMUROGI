@@ -87,10 +87,10 @@ function aiFrenzy(a){ return atkScore(a)>0; }
 async function aiAct(){
  await wait(800);
  const e=G.e,p=G.p,opts=[];
- if(e.field.length<5) for(const c of e.hand){
+ if(e.field.length<FIELD_MAX) for(const c of e.hand){
   const v=val(c,'e');
   let sc=v*0.55+1.5;
-  if(p.bugs>0&&p.field.length<5) sc-=Math.max(0,v-7)*0.7;
+  if(p.bugs>0&&p.field.length<FIELD_MAX) sc-=Math.max(0,v-7)*0.7;
   if(!e.field.length) sc+=3;
   opts.push({t:'play',u:c.u,sc});
  }

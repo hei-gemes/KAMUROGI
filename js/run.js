@@ -3,7 +3,7 @@
 
 const scr=$('#scr');
 function showScreen(html){
- UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false;
+ UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false; UI.look=null;
  $('#sheet').classList.remove('on');
  $('#fxl').innerHTML=''; $('#fxl').dataset.t='';
  scr.innerHTML=html; scr.classList.add('on'); scr.scrollTop=0;
@@ -13,7 +13,7 @@ function hideScreen(){ scr.classList.remove('on'); scr.innerHTML=''; }
 const def=id=>({u:0,id,ex:false,t:0});
 
 function showTitle(){
- G=null;
+ G=null; RUN=null;
  const s=loadRun();
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
@@ -23,7 +23,7 @@ function showTitle(){
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
 function drawStarter(){
- showScreen(`<div class="wrap"><h2>デッキを選ぶ</h2><p class="lead">最初の10枚を選ぼう。戦い方がそれぞれ違います。勝つたびに札が増えていきます。</p>${STARTERS.map(s=>{const on=starterSel===s.id,ids=s.deck.slice().sort((a,b)=>C[a].p-C[b].p);return `<div class="sdk${on?' on':''}" data-starter="${s.id}" role="button" tabindex="0" aria-pressed="${on}"><div class="sdh"><span class="seal">${s.g}</span><div><b>${s.n}</b><p>${s.d}</p></div></div>${on?`<p class="tip">${s.tip}</p>`:''}<div class="strip">${ids.map(id=>cardHTML(def(id),'',true)).join('')}</div></div>`;}).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="starter-ok" ${starterSel?'':'disabled'}>このデッキで始める</button><button class="btn ghost" data-go="title">タイトルへ戻る</button></div><p class="note">札のくわしい説明は「あそびかた」の札一覧で見られます。</p></div>`);
+ showScreen(`<div class="wrap"><h2>デッキを選ぶ</h2><p class="lead">最初の10枚を選ぼう。戦い方がそれぞれ違います。勝つたびに札が増えていきます。</p>${STARTERS.map(s=>{const on=starterSel===s.id,ids=s.deck.slice().sort((a,b)=>C[a].p-C[b].p);return `<div class="sdk${on?' on':''}" data-starter="${s.id}" role="button" tabindex="0" aria-pressed="${on}"><div class="sdh"><span class="seal">${s.g}</span><div><b>${s.n}</b><p>${s.d}</p></div></div>${on?`<p class="tip">${s.tip}</p>`:''}<div class="strip">${ids.map(id=>`<button class="mc" data-look="${id}" aria-label="${C[id].n}のくわしい説明">${cardHTML(def(id),'',true)}</button>`).join('')}</div></div>`;}).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="starter-ok" ${starterSel?'':'disabled'}>このデッキで始める</button><button class="btn ghost" data-go="title">タイトルへ戻る</button></div><p class="note">札をタップすると、くわしい説明が出ます。</p></div>`);
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
@@ -33,6 +33,20 @@ function startRun(){
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
 function askRestart(){ UI.confirm={title:'はじめから遊ぶ？',sub:'今の続きのデータは消えます',fn:()=>{ clearRun(); newRun(); },ok:'はじめから'}; renderModal(); }
 // マップ画面は map.js
+
+/* ---------- ランの途中でやめる（メニューから） ---------- */
+// 中断：セーブを残してタイトルへ（戦いの途中なら、次はその戦いの最初から）
+function suspendRun(){
+ const sub=G?'「つづきから」で再開できます。この戦いは最初からやり直しになります':'「つづきから」で、ここから再開できます';
+ UI.confirm={title:'中断してタイトルへ？',sub,fn:()=>leaveRun(true),ok:'中断する'}; render();
+}
+// あきらめる：セーブを消してタイトルへ（設定で確認をオフにしていても、必ず確認する）
+function quitRun(){ UI.confirm={title:'このランをやめる？',sub:'今の進み具合は消えて、タイトルに戻ります',fn:()=>leaveRun(false),ok:'やめる'}; render(); }
+function leaveRun(keep){
+ BID++; UI.res=null; UI.data=null;
+ if(!keep) clearRun();
+ showTitle();
+}
 
 /* ---------- デッキ編成（固定する札を選ぶ） ---------- */
 function showDeckEdit(){

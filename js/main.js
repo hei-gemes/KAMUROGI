@@ -15,6 +15,7 @@ function onTap(t){
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
  if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
+ if(ds.look){ UI.look=ds.look; return renderModal(); }
  if(go){
   if(go==='new') newRun();
   else if(go==='cont') resumeRun();
@@ -32,13 +33,15 @@ function onTap(t){
   else if(go==='starter-ok') startRun();
   else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }
   else if(go==='title') showTitle();
+  else if(go==='suspend') suspendRun();
+  else if(go==='quit') quitRun();
   return;
  }
  if(a){
   const m=UI.mode;
   switch(a){
    case 'menu': UI.menu={tab:ds.t||'rules',pick:null}; return render();
-   case 'x': UI.menu=null; return render();
+   case 'x': UI.menu=null; UI.look=null; return render();
    case 'cf-ok': { const f=UI.confirm&&UI.confirm.fn; UI.confirm=null; if(f) f(); return render(); }
    case 'cf-no': UI.confirm=null; return render();
    case 'close': UI.sel=null; UI.info=null; return render();
@@ -65,7 +68,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look]';
 document.addEventListener('click',e=>{
  const t=e.target.closest(TAPPABLE);
  if(t){ if(!t.disabled) onTap(t); return; }
@@ -74,6 +77,7 @@ document.addEventListener('click',e=>{
   if(UI.confirm){ UI.confirm=null; return render(); }
   if(G&&UI.mode==='steal'){ UI.peek=true; return render(); }
   if(UI.menu){ UI.menu=null; return render(); }
+  if(UI.look){ UI.look=null; return render(); }
   return;
  }
  // 詳細シートの外側をタップ → シートを閉じる
@@ -84,7 +88,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='spell'){ e.preventDefault(); chant(); return; }
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u],[data-starter]')){ e.preventDefault(); onTap(e.target); }
  if(e.key==='Escape'){
-  if(UI.confirm) UI.confirm=null; else if(UI.menu) UI.menu=null; else { UI.sel=null; UI.info=null; }
+  if(UI.confirm) UI.confirm=null; else if(UI.menu) UI.menu=null; else if(UI.look) UI.look=null; else { UI.sel=null; UI.info=null; }
   render();
  }
 });

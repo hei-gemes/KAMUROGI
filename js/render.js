@@ -25,7 +25,7 @@ function barHTML(sk){
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i<s.life?'':'off'}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${G.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
- const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span><button class="ic" data-a="menu" data-t="rules" aria-label="あそびかたとキーワード">？</button>`:`<span class="st">山札${s.deck.length}</span><button class="ic" data-a="menu" data-t="deck">デッキ</button>`;
+ const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span><button class="ic" data-a="menu" data-t="rules" aria-label="メニュー（あそびかた・中断）">≡</button>`:`<span class="st">山札${s.deck.length}</span><button class="ic" data-a="menu" data-t="deck">デッキ</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
 function midHTML(){
@@ -68,7 +68,7 @@ function sheetHTML(){
  const d=C[c.id],cs=(UI.data&&UI.data.cs)||[];
  let act='',pv='';
  if(UI.sel&&UI.mode==='act'){
-  if(G.p.hand.includes(c)) act=G.p.field.length<5?'<button class="btn" data-a="play">この札を出す</button>':'<button class="btn" disabled>場がいっぱい（最大5体）</button>';
+  if(G.p.hand.includes(c)) act=G.p.field.length<FIELD_MAX?'<button class="btn" data-a="play">この札を出す</button>':`<button class="btn" disabled>場がいっぱい（最大${FIELD_MAX}体）</button>`;
   else if(G.p.field.includes(c)) act='<button class="btn" data-a="atk">この妖怪で攻撃</button>';
  }
  if(UI.sel&&cs.includes(c.u)){
@@ -93,7 +93,9 @@ function menuHTML(){
  const m=UI.menu,tabs=G?['rules','kw','deck','log']:['rules','kw','deck'];
  if(!tabs.includes(m.tab)) m.tab='rules';
  const body={rules:rulesTab,kw:kwTab,deck:deckTab,log:logTab}[m.tab]();
- return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab${t===m.tab?' on':''}" role="tab" aria-selected="${t===m.tab}" data-tab="${t}">${TABS[t]}</button>`).join('')}</div>${body}<div class="btns" style="margin-top:16px"><button class="btn" data-a="x">閉じる</button></div></div>`;
+ // ランの途中（マップ・戦い）は、中断とやめるボタンを出す
+ const ops=RUN?`<div class="runops"><button class="btn ghost" data-go="suspend">中断してタイトルへ</button><button class="btn ghost warn" data-go="quit">このランをやめる</button></div>`:'';
+ return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab${t===m.tab?' on':''}" role="tab" aria-selected="${t===m.tab}" data-tab="${t}">${TABS[t]}</button>`).join('')}</div>${body}<div class="mfoot"><div class="btns"><button class="btn" data-a="x">閉じる</button></div>${ops}</div></div>`;
 }
 function rulesTab(){
  return `<h3>目的</h3><p>相手のライフを0にしたら勝ち。</p>
@@ -101,7 +103,7 @@ function rulesTab(){
 <h3>手番にできること（どちらか1つ）</h3><ul><li>手札から札を1枚出す</li><li>場の妖怪1体で攻撃する</li></ul>
 <h3>憑依（ひょうい）</h3><p>相手が札を出した瞬間に、その札を奪って自分の場に出せます。プレイ効果も奪った側が使います。奪われた側は、すぐにもう1回手番になります。</p>
 <h3>攻撃とブロック</h3><p>守る側は1体でブロックするか選べます。しなければライフ-1。ブロックしたらパワーの低い方が破壊、同じなら両方破壊。</p>
-<h3>そのほか</h3><ul><li>自分の手番に何もできないと負け</li><li>場に出せるのは最大5体</li><li>「奪」の印は、奪って（奪われて）場にいる札</li></ul>
+<h3>そのほか</h3><ul><li>自分の手番に何もできないと負け</li><li>場に出せるのは最大${FIELD_MAX}体（6体目からは2段に並びます）</li><li>「奪」の印は、奪って（奪われて）場にいる札</li></ul>
 <h3>設定</h3><label class="sw"><input type="checkbox" id="opt-confirm" ${SETTINGS.confirm?'checked':''}><span>決定の前に確認を出す</span></label>`;
 }
 function kwTab(){
@@ -134,6 +136,11 @@ function deckTab(){
 function logTab(){
  return `<ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
 }
+// 戦い以外の画面（デッキ選びなど）で、札をタップしたときの説明
+function lookHTML(){
+ const id=UI.look,d=C[id];
+ return `<div class="box" role="dialog" aria-modal="true">${cardHTML(def(id),'big',true)}<h2>${d.n}</h2><div class="sx look">${infoHTML(def(id))}</div><div class="btns"><button class="btn" data-a="x">閉じる</button></div></div>`;
+}
 let lastModal={h:'',k:''};
 function renderModal(){
  const m=$('#modal');
@@ -141,6 +148,7 @@ function renderModal(){
  if(UI.confirm){ h=confirmHTML(); k='cf'; }
  else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
  else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab; }
+ else if(UI.look){ h=lookHTML(); k='look'; }
  if(h===lastModal.h) return;
  // 同じタブを開いたまま中身だけ変わったときは、スクロール位置を保つ
  const old=m.querySelector('.box'),y=old&&k===lastModal.k?old.scrollTop:0;
@@ -158,7 +166,10 @@ function render(){
   $('#ebar').classList.toggle('hit',hit==='e');
   $('#pbar').classList.toggle('hit',hit==='p');
   $('#ef').innerHTML=G.e.field.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">相手の場</span>';
-  $('#pf').innerHTML=G.p.field.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">あなたの場（最大5体）</span>';
+  $('#pf').innerHTML=G.p.field.map(c=>cardHTML(c,cls(c))).join('')||`<span class="empty">あなたの場（最大${FIELD_MAX}体）</span>`;
+  // 6体目からは2段（1段に5体まで）
+  $('#ef').classList.toggle('two',G.e.field.length>5);
+  $('#pf').classList.toggle('two',G.p.field.length>5);
   $('#hand').innerHTML=G.p.hand.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">手札なし</span>';
   $('#mid').innerHTML=midHTML();
   const sh=sheetHTML();
