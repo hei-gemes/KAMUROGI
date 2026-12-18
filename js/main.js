@@ -7,7 +7,10 @@ function onTap(t){
  // メニューのタブと札
  if(ds.tab){ UI.menu.tab=ds.tab; UI.menu.pick=null; return render(); }
  if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
- // 報酬・お守り・デッキ編成
+ // マップ・「？」マス・報酬・お守り・デッキ編成
+ if(ds.node!==undefined) return selectNode(+ds.node);
+ if(ds.evpick){ evSel=ds.evpick; return drawEvent(); }
+ if(ds.burn!==undefined){ evSel=evSel===ds.burn?null:ds.burn; const y=scr.scrollTop; drawEvent(); scr.scrollTop=y; return; }
  if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
  if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
@@ -15,7 +18,12 @@ function onTap(t){
   if(go==='new') newRun();
   else if(go==='cont') resumeRun();
   else if(go==='restart') askRestart();
-  else if(go==='fight') startBattle();
+  else if(go==='enter'){ if(mapSel!=null) enterNode(mapSel); }
+  else if(go==='ev-take'){ if(evSel){ RUN.deck.push(evSel); eventDone(); } }
+  else if(go==='ev-leave') confirmThen('このまま進む？','このマスでは何も受け取りません',eventDone,'進む');
+  else if(go==='burn-ok'){ if(evSel!=null){ const i=+evSel; confirmThen('この札を手放す？',`「${C[RUN.deck[i]].n}」がデッキからなくなります`,()=>{ burnCard(i); eventDone(); },'手放す'); } }
+  else if(go==='chant') chant();
+  else if(go==='ambush') startAmbush();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
   else if(go==='take'){ if(rewardSel){ RUN.deck.push(rewardSel); afterReward(); } }
@@ -55,7 +63,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-node],[data-evpick],[data-burn]';
 document.addEventListener('click',e=>{
  const t=e.target.closest(TAPPABLE);
  if(t){ if(!t.disabled) onTap(t); return; }
@@ -71,6 +79,7 @@ document.addEventListener('click',e=>{
  if(UI.sel||UI.info){ UI.sel=null; UI.info=null; render(); }
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.id==='spell'){ e.preventDefault(); chant(); return; }
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u]')){ e.preventDefault(); onTap(e.target); }
  if(e.key==='Escape'){
   if(UI.confirm) UI.confirm=null; else if(UI.menu) UI.menu=null; else { UI.sel=null; UI.info=null; }
@@ -84,7 +93,7 @@ window.__dbg={get G(){return G;},get UI(){return UI;},get RUN(){return RUN;},ans
 
 // 起動するとタイトル画面。セーブがあれば、タイトルに「つづきから」が出る
 function start(data){
- if(data&&data.run&&Array.isArray(data.run.deck)){ RUN=data.run; RUN.pins=RUN.pins||[]; showMap(); }
+ if(data&&data.run&&Array.isArray(data.run.deck)&&data.run.map){ RUN=data.run; RUN.pins=RUN.pins||[]; showMap(); }
  else showTitle();
 }
 window.claude?.hot?.snapshot?.(()=>({run:RUN}));

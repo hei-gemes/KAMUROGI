@@ -1,4 +1,4 @@
-// カード・ステージ・お守りのデータ
+// カード・敵・マップ・お守りのデータ
 // バランス調整は基本的にこのファイルだけ触ればOK
 //   n=名前 g=札の真ん中の漢字 p=パワー k=キーワード fx=効果
 //   効果の種類は README の「効果の種類」を参照
@@ -37,11 +37,68 @@ const C={
 const PIN_MAX=3;
 
 const STARTER=['tanuki','hitotsume','azuki','ittan','kappa','kamaitachi','yukionna','rokuro','nurikabe','tengu'];
-const STAGES=[
- {name:'河童の沼',foe:'河童の親分',g:'河',life:3,bugs:1,desc:'猛毒持ちが多い。憑依は1回だけ',deck:['kappa','kappa','yamabiko','kamaitachi','azuki','hitotsume','bakeneko','tsuchigumo','nekomata','umibouzu']},
- {name:'天狗の山',foe:'大天狗',g:'天',life:3,bugs:2,desc:'狩猟と隠密で攻めてくる',deck:['tengu','kamaitachi','nue','rokuro','ittan','kitsune','amanojaku','oni','hitotsume','azuki']},
- {name:'八岐大蛇の社',foe:'八岐大蛇',g:'蛇',life:4,bugs:2,desc:'ボス。ライフ4で大物ぞろい',deck:['orochi','shuten','gasha','ushioni','kyubi','tsuchigumo','yukionna','bakeneko','tanuki','zashiki']}
-];
+// 敵。id → name=名前 g=印の漢字 life=ライフ bugs=憑依の回数 desc=説明 deck=山札（10枚）
+const FOES={
+ // 最初の1戦（誰でも勝てるくらい）
+ warashi:{name:'迷子の座敷童子',g:'童',life:2,bugs:0,desc:'小さな妖怪ばかり。憑依してこない',deck:['zashiki','zashiki','zashiki','azuki','azuki','amanojaku','amanojaku','amanojaku','yamabiko','kamaitachi']},
+ azukijii:{name:'小豆洗いの爺',g:'豆',life:2,bugs:0,desc:'小さな妖怪ばかり。憑依してこない',deck:['azuki','azuki','azuki','azuki','zashiki','zashiki','amanojaku','amanojaku','yamabiko','kamaitachi']},
+ // 1階のザコ（前半）
+ hitotsume_mure:{name:'一つ目小僧の群れ',g:'目',life:2,bugs:1,desc:'小さな妖怪の群れ。猛毒に注意',deck:['hitotsume','tanuki','azuki','azuki','amanojaku','zashiki','amanojaku','kamaitachi','zashiki','azuki']},
+ neko_kobun:{name:'化け猫の子分',g:'猫',life:2,bugs:1,desc:'狩猟で狙ってくる',deck:['bakeneko','kamaitachi','azuki','azuki','tanuki','amanojaku','ittan','zashiki','hitotsume','kappa']},
+ // 1階のザコ（後半）
+ kappa_kobun:{name:'河童の子分',g:'河',life:3,bugs:1,desc:'猛毒の河童が2体',deck:['kappa','kappa','hitotsume','azuki','amanojaku','kamaitachi','bakeneko','azuki','zashiki','tanuki']},
+ rokurokubi:{name:'ろくろ首',g:'首',life:3,bugs:1,desc:'攻撃するだけでライフを削ってくる',deck:['rokuro','kamaitachi','azuki','zashiki','tanuki','zashiki','bakeneko','amanojaku','hitotsume','azuki']},
+ // 1階のエリート
+ tsuchigumo_e:{name:'土蜘蛛',g:'蜘',life:3,bugs:1,desc:'猛毒の群れ。ブロックは命がけ',deck:['tsuchigumo','tsuchigumo','kappa','hitotsume','hitotsume','yukionna','bakeneko','azuki','yamabiko','zashiki']},
+ nekomata_e:{name:'猫又',g:'又',life:3,bugs:1,desc:'狂乱で2回攻撃してくる',deck:['nekomata','kamaitachi','bakeneko','azuki','tanuki','azuki','zashiki','yamabiko','zashiki','hitotsume']},
+ // 1階のボス
+ kappa_oyabun:{name:'河童の親分',g:'河',life:3,bugs:1,desc:'猛毒持ちが多い。憑依は1回だけ',deck:['kappa','kappa','yamabiko','kamaitachi','azuki','hitotsume','bakeneko','tsuchigumo','nekomata','umibouzu']},
+ // 2階のザコ
+ ittan_z:{name:'一反木綿',g:'布',life:3,bugs:1,desc:'隠密で止めにくい',deck:['ittan','tanuki','yukionna','zashiki','bakeneko','azuki','kamaitachi','azuki','nurikabe','kappa']},
+ yukionna_z:{name:'雪女',g:'雪',life:3,bugs:1,desc:'場に出た妖怪を凍らせて壊す',deck:['yukionna','yukionna','kitsune','rokuro','nurikabe','kappa','zashiki','azuki','amanojaku','bakeneko']},
+ // 2階のエリート
+ ushioni_e:{name:'牛鬼',g:'牛',life:3,bugs:2,desc:'大きくてしぶとい',deck:['ushioni','umibouzu','tsuchigumo','nurikabe','bakeneko','kappa','yukionna','rokuro','azuki','zashiki']},
+ oni_e:{name:'鬼の一団',g:'鬼',life:3,bugs:2,desc:'狂乱で暴れまわる',deck:['oni','kappa','kamaitachi','kamaitachi','bakeneko','rokuro','bakeneko','yamabiko','azuki','tanuki']},
+ // 2階のボス
+ daitengu:{name:'大天狗',g:'天',life:3,bugs:2,desc:'狩猟と隠密で攻めてくる',deck:['tengu','kamaitachi','nue','rokuro','ittan','kitsune','amanojaku','oni','hitotsume','azuki']},
+ // 3階のザコ
+ kitsune_z:{name:'妖狐',g:'狐',life:3,bugs:2,desc:'場の妖怪を奪ってくる',deck:['kitsune','kappa','yukionna','nue','ittan','tanuki','rokuro','nurikabe','yamabiko','azuki']},
+ umibouzu_z:{name:'海坊主',g:'海',life:3,bugs:2,desc:'強靭で倒れにくい',deck:['umibouzu','nurikabe','gasha','kappa','tsuchigumo','zashiki','azuki','yukionna','bakeneko','hitotsume']},
+ // 3階のエリート
+ shuten_e:{name:'酒呑童子',g:'酒',life:4,bugs:2,desc:'鬼の頭領',deck:['shuten','oni','ushioni','nekomata','tengu','kamaitachi','rokuro','zashiki','azuki','yamabiko']},
+ gasha_e:{name:'がしゃどくろ',g:'骨',life:4,bugs:2,desc:'小さな妖怪をまとめて壊す',deck:['gasha','gasha','ushioni','umibouzu','tsuchigumo','kappa','yukionna','zashiki','tanuki','amanojaku']},
+ // 3階のボス（最後）
+ orochi_b:{name:'八岐大蛇',g:'蛇',life:4,bugs:2,desc:'最後のボス。ライフ4で大物ぞろい',deck:['orochi','shuten','gasha','ushioni','kyubi','tsuchigumo','yukionna','bakeneko','tanuki','zashiki']}
+};
+// どのマスで、どの敵が出るか（リストの中からランダム）
+const ENC={
+ first:['warashi','azukijii'],                    // 1階の1マス目
+ zako:[                                          // ザコ戦（だんだん強くなる）
+  ['hitotsume_mure','neko_kobun'],               // 1階の2〜3マス目
+  ['kappa_kobun','rokurokubi'],                  // 1階の4マス目から
+  ['ittan_z','yukionna_z'],                      // 2階
+  ['kitsune_z','umibouzu_z']                     // 3階
+ ],
+ elite:[['tsuchigumo_e','nekomata_e'],['ushioni_e','oni_e'],['shuten_e','gasha_e']], // 階ごと
+ boss:['kappa_oyabun','daitengu','orochi_b']     // 階ごと
+};
+
+// マップ：FLOORS階まで。1階は MAP_ROWS マス＋ボス。横は MAP_COLS 列、道は MAP_PATHS 本
+const FLOORS=3,MAP_ROWS=7,MAP_COLS=4,MAP_PATHS=4;
+// マスの種類 g=印 n=名前 d=説明
+const NODE={
+ zako:{g:'戦',n:'ザコ戦',d:'ふつうの妖怪と戦う。勝つと札を1枚選べる'},
+ event:{g:'？',n:'「？」',d:'何が起きるかわからない'},
+ elite:{g:'強',n:'エリート',d:'強い妖怪と戦う。勝つとパワー4以上の札から選べる'},
+ boss:{g:'主',n:'ボス',d:'この階のぬし。勝つとパワー6以上の札から選べる'}
+};
+// マスの種類の出やすさ（重み）。1マス目は必ずザコ戦。エリートは ELITE_FROM マス目から
+const NODE_W={zako:50,event:30,elite:20};
+const ELITE_FROM=[4,3,3]; // 階ごと（1階は4マス目から）
+// 「？」マスで起きること（重み）
+const EVENTS={card:35,burn:20,ambush:20,shrine:25};
+// 報酬の札の候補（パワーの下限）
+const REWARD_MIN={zako:0,event:0,elite:4,boss:6};
 const RELICS=[
  {id:'magatama',n:'勾玉',g:'玉',d:'ライフ4で戦いを始める'},
  {id:'kitsunemen',n:'狐の面',g:'面',d:'憑依を3回使える'},
