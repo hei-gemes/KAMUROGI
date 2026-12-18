@@ -50,6 +50,8 @@
 .cd.big .em{font-size:52px}
 .cd.big .kw em{font-size:13px;width:21px;line-height:21px}
 .cd.big .nm{font-size:14px;letter-spacing:0}
+.nm.l7{font-size:9px}.nm.l8{font-size:8px;letter-spacing:-.08em}
+.cd.big .nm.l7{font-size:13px;letter-spacing:-.05em}.cd.big .nm.l8{font-size:12px;letter-spacing:-.06em}
 .cd.big .tg{font-size:12px;width:20px;line-height:19px;top:7px;right:7px}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#0d1330f7;border-top:2px solid var(--shu);border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;align-items:flex-start;transform:translateY(105%);transition:transform .2s;visibility:hidden}
 .sheet.on{transform:none;visibility:visible}

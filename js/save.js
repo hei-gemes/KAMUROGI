@@ -5,7 +5,7 @@
 
 const SAVE_KEY='kamurogi-run';
 // 2＝分岐マップになった形。1（3連戦のころ）のセーブは読み込まない
-const SAVE_VER=2;
+const SAVE_VER=3;
 // phase：map=マップ（デッキ編成もここ） reward=札を選ぶ画面 relic=お守りを選ぶ画面 battle=戦い event=「？」マス
 const PHASES=['map','reward','relic','battle','event'];
 const EV_KINDS=Object.keys(EVENTS);
