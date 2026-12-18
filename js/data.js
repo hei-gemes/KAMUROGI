@@ -36,7 +36,16 @@ const C={
 // デッキ編成で「必ず入れる」と固定できる枚数
 const PIN_MAX=3;
 
-const STARTER=['tanuki','hitotsume','azuki','ittan','kappa','kamaitachi','yukionna','rokuro','nurikabe','tengu'];
+// はじめのデッキ（10枚）。ランの最初に、この中から1つを選ぶ
+//   id=セーブ用の名前 n=デッキ名 g=印の漢字 d=ひとこと説明 tip=戦い方のコツ
+const STARTERS=[
+ {id:'hayate',n:'疾風の群れ',g:'風',d:'狂乱・狩猟・隠密で、先に攻めてライフを削りきる',tip:'小さい妖怪を早めに並べて、どんどん攻撃。ブロックされにくい札が多い',
+  deck:['tanuki','yamabiko','ittan','nue','kamaitachi','kamaitachi','bakeneko','rokuro','nekomata','tengu']},
+ {id:'doku',n:'猛毒の沼',g:'毒',d:'猛毒と強靭で受け止め、大物を相打ちで倒す',tip:'猛毒の妖怪でブロックすれば、どんな大物も道連れ。回復と強靭でじっくり粘る',
+  deck:['hitotsume','ushioni','azuki','zashiki','kappa','kappa','yukionna','nurikabe','tsuchigumo','umibouzu']},
+ {id:'yojutsu',n:'妖術の座',g:'術',d:'出したときの効果で、相手の場を崩して奪う',tip:'相手が強い妖怪を出したら、天邪鬼や雪女で破壊、妖狐で横取り。札を出す順番が大事',
+  deck:['tanuki','hitotsume','zashiki','amanojaku','yamabiko','bakeneko','kitsune','yukionna','ushioni','gasha']}
+];
 // 敵。id → name=名前 g=印の漢字 life=ライフ bugs=憑依の回数 desc=説明 deck=山札（10枚）
 const FOES={
  // 最初の1戦（誰でも勝てるくらい）

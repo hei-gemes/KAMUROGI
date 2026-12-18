@@ -20,7 +20,16 @@ function showTitle(){
  const info=s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'';
  showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('kitsune'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
 }
-function newRun(){ RUN={floor:0,map:null,pos:null,path:[],deck:STARTER.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,relicDue:false}; newFloor(); showMap(); }
+// はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
+function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
+function drawStarter(){
+ showScreen(`<div class="wrap"><h2>デッキを選ぶ</h2><p class="lead">最初の10枚を選ぼう。戦い方がそれぞれ違います。勝つたびに札が増えていきます。</p>${STARTERS.map(s=>{const on=starterSel===s.id,ids=s.deck.slice().sort((a,b)=>C[a].p-C[b].p);return `<div class="sdk${on?' on':''}" data-starter="${s.id}" role="button" tabindex="0" aria-pressed="${on}"><div class="sdh"><span class="seal">${s.g}</span><div><b>${s.n}</b><p>${s.d}</p></div></div>${on?`<p class="tip">${s.tip}</p>`:''}<div class="strip">${ids.map(id=>cardHTML(def(id),'',true)).join('')}</div></div>`;}).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="starter-ok" ${starterSel?'':'disabled'}>このデッキで始める</button><button class="btn ghost" data-go="title">タイトルへ戻る</button></div><p class="note">札のくわしい説明は「あそびかた」の札一覧で見られます。</p></div>`);
+}
+function startRun(){
+ const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,relicDue:false};
+ newFloor(); showMap();
+}
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
 function askRestart(){ UI.confirm={title:'はじめから遊ぶ？',sub:'今の続きのデータは消えます',fn:()=>{ clearRun(); newRun(); },ok:'はじめから'}; renderModal(); }
 // マップ画面は map.js

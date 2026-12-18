@@ -7,6 +7,7 @@
   python tools/autoplay.py "$(pwd)/index.html" 40 smart    # 簡単な作戦で40周
   python tools/autoplay.py "$(pwd)/index.html" 10 ui       # 実際のボタンをタップして10周（確認ダイアログやメニューも通る）
   python tools/autoplay.py "$(pwd)/index.html" 20 save     # ときどきページを読み込み直して「つづきから」で再開し、セーブを確かめる
+  python tools/autoplay.py "$(pwd)/index.html" 40 smart doku  # はじめのデッキを指定（hayate / doku / yojutsu、省略するとランダム）
 
 出力: エラーの有無、進行が止まっていないか、何階で終わったか（floor on end）、どの敵に負けたか（lost to）、クリア数（wins）
 """
@@ -24,6 +25,7 @@ STEP_JS = """
     const q = s => scr.querySelector(s);
     const cf = document.querySelector('#modal.on [data-a=cf-ok]');
     if (cf) { cf.click(); return 'cf'; }
+    if (q('[data-starter]')) { const ss=[...scr.querySelectorAll('[data-starter]')]; const s=(window.__starter&&q('[data-starter='+window.__starter+']'))||ss[Math.floor(Math.random()*ss.length)]; s.click(); q('[data-go=starter-ok]').click(); return 'starter'; }
     if (q('[data-pin]')) { const ps=[...scr.querySelectorAll('[data-pin]')].filter(b=>!b.disabled); if(ps.length) ps[Math.floor(Math.random()*ps.length)].click(); document.querySelector('#scr [data-go=map]').click(); return 'pins'; }
     if (q('.map')) {
       if (!window.__edited && Math.random() < 0.1) { window.__edited = true; q('[data-go=edit]').click(); return 'edit'; }
@@ -135,7 +137,8 @@ with sync_playwright() as pw:
     pg.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type in ('error',) else None)
     MODE = sys.argv[3] if len(sys.argv) > 3 else 'random'
-    pg.add_init_script('window.__fast = true; window.__smart = %s; window.__ui = %s;' % ('true' if MODE == 'smart' else 'false', 'true' if MODE == 'ui' else 'false'))
+    STARTER = sys.argv[4] if len(sys.argv) > 4 else ''
+    pg.add_init_script('window.__fast = true; window.__smart = %s; window.__ui = %s; window.__starter = %s;' % ('true' if MODE == 'smart' else 'false', 'true' if MODE == 'ui' else 'false', json.dumps(STARTER)))
     pg.goto('file://' + PATH)
     pg.wait_for_timeout(300)
     results = []

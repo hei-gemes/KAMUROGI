@@ -126,8 +126,9 @@ function deckTab(){
   ];
   return `<p class="note">この戦いで使っている10枚が、今どこにあるか。</p>${det}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}`;
  }
- const ids=(RUN?RUN.deck:STARTER).slice().sort(byP);
- return `${det}<h3>${RUN?`あなたのデッキ（${ids.length}枚）`:'はじめのデッキ（10枚）'}</h3>${cardRow(ids)}`;
+ if(!RUN) return det+STARTERS.map(s=>`<h3>はじめのデッキ：${s.n}（10枚）</h3>${cardRow(s.deck.slice().sort(byP))}`).join('');
+ const ids=RUN.deck.slice().sort(byP);
+ return `${det}<h3>あなたのデッキ（${ids.length}枚）</h3>${cardRow(ids)}`;
 }
 function logTab(){
  return `<ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
