@@ -9,6 +9,7 @@ function onTap(t){
  if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
  // 報酬・お守り・デッキ編成
  if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
+ if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
  if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(go){
@@ -20,6 +21,7 @@ function onTap(t){
   else if(go==='map') showMap();
   else if(go==='take'){ if(rewardSel){ RUN.deck.push(rewardSel); afterReward(); } }
   else if(go==='skip') confirmThen('札を加えない？','今回のごほうびは受け取りません',afterReward,'加えない');
+  else if(go==='starter-ok') startRun();
   else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }
   else if(go==='title') showTitle();
   return;
@@ -55,7 +57,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-starter],[data-tab],[data-mi],[data-pin]';
 document.addEventListener('click',e=>{
  const t=e.target.closest(TAPPABLE);
  if(t){ if(!t.disabled) onTap(t); return; }
@@ -71,7 +73,7 @@ document.addEventListener('click',e=>{
  if(UI.sel||UI.info){ UI.sel=null; UI.info=null; render(); }
 });
 document.addEventListener('keydown',e=>{
- if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u]')){ e.preventDefault(); onTap(e.target); }
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u],[data-starter]')){ e.preventDefault(); onTap(e.target); }
  if(e.key==='Escape'){
   if(UI.confirm) UI.confirm=null; else if(UI.menu) UI.menu=null; else { UI.sel=null; UI.info=null; }
   render();
