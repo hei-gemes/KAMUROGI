@@ -127,3 +127,19 @@
 .fld.two .nm{font-size:9px}.fld.two .nm.l7{font-size:8px}.fld.two .nm.l8{font-size:7px}
 .fld.two .cd.stolen::before{width:16px;height:16px;font-size:9px;line-height:16px}
 .fld.two .exs{font-size:9px}
+
+/* 戦いの場の背景画像（js/stage.js）。しめ縄が #mid に重なるよう、上と高さはJSで決める */
+#stage{position:absolute;left:0;right:0;top:0;height:100%;z-index:0;background:#0b0d18 center/cover no-repeat;display:none;pointer-events:none}
+#mote{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:none;pointer-events:none}
+#app[data-stage] #stage,#app[data-stage] #mote{display:block}
+#stage{-webkit-mask-image:linear-gradient(#000 88%,#0000);mask-image:linear-gradient(#000 88%,#0000)}
+#app[data-stage=normal]{background:#10141f}
+#app[data-stage=elite]{background:#140908}
+#app[data-stage=boss]{background:#0f0918}
+#app>.bar,#app>.fld,#app>.hand{position:relative;z-index:1}
+#app>.mid{z-index:1}
+/* 背景にしめ縄が描かれているので、CSSの縄と紙垂は消し、場の色かぶせもやめる */
+#app[data-stage] .mid::before,#app[data-stage] .mid::after{display:none}
+#app[data-stage] .fld.e{background:none}
+#app[data-stage] .hand{background:linear-gradient(#0000,#000a)}
+#app[data-stage] .bar{text-shadow:0 1px 3px #000}
