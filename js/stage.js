@@ -1,12 +1,12 @@
 /* ---------- 戦いの場：背景画像と、ただよう光の粒 ---------- */
-// 通常（ザコ・？）は藍、エリートと途中のボスは赤、最終ボスは紫
+// 通常（ザコ・？）は藍、エリートは赤、各階のボスは紫
 const STAGES={
  normal:{img:'img/bg-normal.webp',rgb:[170,205,255]},
  elite:{img:'img/bg-elite.webp',rgb:[255,128,64]},
  boss:{img:'img/bg-boss.webp',rgb:[196,128,255]}
 };
 const MOTE_N=26,TAIL=18,BG_RATIO=1672/941; // 背景画像の 縦÷横
-const stageOf=()=>!RUN?'normal':RUN.kind==='boss'?(RUN.floor>=FLOORS-1?'boss':'elite'):RUN.kind==='elite'?'elite':'normal';
+const stageOf=()=>!RUN?'normal':RUN.kind==='boss'?'boss':RUN.kind==='elite'?'elite':'normal';
 
 const stageEl=$('#stage'),moteCv=$('#mote'),moteCx=moteCv.getContext('2d');
 let stageNow=null,motes=[],moteW=0,moteH=0,moteLast=0;
@@ -26,19 +26,18 @@ function placeStage(){
  moteCx.setTransform(dpr,0,0,dpr,0,0);
 }
 
-// 粒は左右のふち（灯籠のあたり）に多めに生まれ、ゆらゆら上へのぼって消える
-function newMote(fresh){
- const side=Math.random()<0.6,x=side?(Math.random()<0.5?Math.random()*0.22:1-Math.random()*0.22):Math.random();
- return {x:x*moteW,y:fresh?Math.random()*moteH:moteH+10+Math.random()*40,
-  vy:-(12+Math.random()*18),sw:6+Math.random()*16,ph:Math.random()*6.3,fq:0.4+Math.random()*0.8,
-  r:0.8+Math.random()*1.6,a:0.35+Math.random()*0.5,age:0,life:7+Math.random()*9,tr:[],tk:0};
+// 粒は画面のどこかでふっと生まれ、向きを気ままに変えながら漂って、寿命がくると消える
+// 向き（ang）を毎フレーム少しずつランダムに曲げるので、左右に規則性なく流れる
+function newMote(){
+ return {x:Math.random()*moteW,y:Math.random()*moteH,ang:Math.random()*6.283,turn:0,
+  sp:10+Math.random()*16,r:0.8+Math.random()*1.6,a:0.35+Math.random()*0.5,age:0,life:6+Math.random()*8,tr:[],tk:0};
 }
 
 function setStage(k){
  if(k===stageNow) return;
  stageNow=k;
  if(k) $('#app').dataset.stage=k; else delete $('#app').dataset.stage;
- if(k){ stageEl.style.backgroundImage=`url("${STAGES[k].img}")`; placeStage(); motes=Array.from({length:MOTE_N},()=>newMote(true)); }
+ if(k){ stageEl.style.backgroundImage=`url("${STAGES[k].img}")`; placeStage(); motes=Array.from({length:MOTE_N},()=>{const m=newMote(); m.age=Math.random()*m.life*0.7; return m;}); }
 }
 function syncStage(){ setStage(G?stageOf():null); if(stageNow) placeStage(); }
 
@@ -51,14 +50,16 @@ function moteFrame(t){
  const [r,g,b]=STAGES[stageNow].rgb;
  moteCx.globalCompositeOperation='lighter'; moteCx.lineCap='round';
  motes.forEach((m,i)=>{
-  m.age+=dt; m.y+=m.vy*dt;
-  const x=m.x+Math.sin(m.ph+m.age*m.fq)*m.sw;
+  m.age+=dt;
+  m.turn+=(Math.random()-0.5)*6*dt; m.turn*=0.97; m.ang+=m.turn*dt*3;
+  m.x+=Math.cos(m.ang)*m.sp*dt; m.y+=(Math.sin(m.ang)*m.sp-3)*dt;
+  const x=m.x;
   // 尾の点は 0.07秒ごとに残す（フレームの速さに左右されない長さ）
   m.tk+=dt; if(m.tk>=0.07||!m.tr.length){ m.tk=0; m.tr.push(x,m.y); if(m.tr.length>TAIL*2) m.tr.splice(0,2); }
   else{ m.tr[m.tr.length-2]=x; m.tr[m.tr.length-1]=m.y; }
   // 生まれてすぐと消える前はうすく
   const fade=Math.min(1,m.age/1.5,(m.life-m.age)/2)*m.a;
-  if(fade<=0||m.y<-20){ motes[i]=newMote(false); return; }
+  if(fade<=0||m.y<-20||m.y>moteH+20||x<-20||x>moteW+20){ motes[i]=newMote(); return; }
   // 尾：古い点ほど細く、うすく
   const n=m.tr.length/2;
   for(let j=1;j<n;j++){
