@@ -182,5 +182,6 @@ function render(){
    fx.innerHTML=b?`<div class="burst ${b.kind}"><b>${b.word}</b>${b.sub?`<span>${b.sub}</span>`:''}</div>`:'';
   }
  }
+ syncStage();
  renderModal();
 }
