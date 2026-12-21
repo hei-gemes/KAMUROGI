@@ -3,7 +3,7 @@
 
 const scr=$('#scr');
 function showScreen(html){
- UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false; UI.look=null;
+ UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false; UI.look=null; UI.zoom=null;
  $('#sheet').classList.remove('on');
  $('#fxl').innerHTML=''; $('#fxl').dataset.t='';
  scr.innerHTML=html; scr.classList.add('on'); scr.scrollTop=0;

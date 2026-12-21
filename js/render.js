@@ -3,10 +3,26 @@
 
 /* ---------- 札 ---------- */
 // 札の絵・共通の枠・文字は js/card.js の cardFace で重ねる。ここでは状態の印（消耗など）を足す
+// 'big' の札だけ名前や効果の文字まで出す。それ以外（手札・場・一覧）は小さい表示
 function cardHTML(c,x,noTap){
  const d=C[c.id],inF=ctrlOf(c),v=inF?pw(c):d.p;
  const fresh=c.t&&Date.now()-c.t<380?' fresh':'';
- return `<div class="cd ${x||''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p)}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
+ return `<div class="cd ${x||''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
+}
+// くわしく見る札：右下に虫眼鏡。押すと札を画面いっぱいに表示（鑑賞用）
+const ZOOM_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
+function zoomCardHTML(c){
+ const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
+ return `<div class="zw">${cardHTML(c,'big',true)}<button class="zm" data-zoom="${c.id}" data-zv="${v}" aria-label="${d.n}を大きく見る">${ZOOM_ICON}</button></div>`;
+}
+function renderZoom(){
+ const z=$('#zoom'),k=UI.zoom?UI.zoom.id+'|'+UI.zoom.v:'';
+ if(z.dataset.k===k) return;
+ z.dataset.k=k;
+ if(!UI.zoom){ z.innerHTML=''; z.classList.remove('on'); return; }
+ const {id,v}=UI.zoom,d=C[id];
+ z.innerHTML=`<div class="cd big zoomed" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
+ z.classList.add('on');
 }
 function cls(c){
  const d=UI.data||{},a=[],sk=ctrlOf(c);
@@ -25,7 +41,7 @@ function barHTML(sk){
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i<s.life?'':'off'}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${G.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
- const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span><button class="ic" data-a="menu" data-t="rules" aria-label="メニュー（あそびかた・中断）">≡</button>`:`<span class="st">山札${s.deck.length}</span><button class="ic" data-a="menu" data-t="deck">デッキ</button>`;
+ const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span><button class="ic" data-a="menu" data-t="rules" aria-label="メニュー（あそびかた・中断）">≡</button>`:`<span class="st">山札${s.deck.length}</span><button class="ic q" data-a="menu" data-t="kw" aria-label="アイコンの説明">？</button><button class="ic" data-a="menu" data-t="deck">デッキ</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
 function midHTML(){
@@ -76,19 +92,19 @@ function sheetHTML(){
   act=`<button class="btn" data-a="pick">${verb}</button>`;
   if(UI.mode==='block'||UI.mode==='hunt') pv=previewHTML(c);
  }
- return `${cardHTML(c,'big',true)}<div class="sx"><h3>${d.n}</h3>${infoHTML(c)}${pv}<div class="btns">${act}<button class="btn ghost" data-a="close">閉じる</button></div></div>`;
+ return `${zoomCardHTML(c)}<div class="sx"><h3>${d.n}</h3>${infoHTML(c)}${pv}<div class="btns">${act}<button class="btn ghost" data-a="close">閉じる</button></div></div>`;
 }
 
 /* ---------- ダイアログ（憑依・確認・メニュー） ---------- */
 function stealHTML(){
  const c=UI.data.c,d=C[c.id];
- return `<div class="box"><h2>${G.e.name}が札を出した</h2>${cardHTML(c,'big',true)}<p class="fx"><b>${d.n}</b>（パワー${d.p}）${d.k.length?' / '+d.k.join('・'):''}</p>${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:''}<p>憑依で奪いますか？（のこり${G.p.bugs}回）</p><div class="btns"><button class="btn" data-a="steal-yes">憑依する</button><button class="btn ghost" data-a="steal-no">見送る</button></div><p class="note">奪うと、プレイ効果もあなたが使えます。奪われた相手はもう1回手番になります。外側の暗いところをタップすると盤面を確認できます。</p></div>`;
+ return `<div class="box"><h2>${G.e.name}が札を出した</h2>${zoomCardHTML(c)}<p class="fx"><b>${d.n}</b>（パワー${d.p}）${d.k.length?' / '+d.k.join('・'):''}</p>${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:''}<p>憑依で奪いますか？（のこり${G.p.bugs}回）</p><div class="btns"><button class="btn" data-a="steal-yes">憑依する</button><button class="btn ghost" data-a="steal-no">見送る</button></div><p class="note">奪うと、プレイ効果もあなたが使えます。奪われた相手はもう1回手番になります。外側の暗いところをタップすると盤面を確認できます。</p></div>`;
 }
 function confirmHTML(){
  const c=UI.confirm;
  return `<div class="box cf" role="dialog" aria-modal="true"><h2>${c.title}</h2>${c.sub?`<p class="cfs">${c.sub}</p>`:''}<div class="btns"><button class="btn" data-a="cf-ok">${c.ok||'決定'}</button><button class="btn ghost" data-a="cf-no">戻る</button></div></div>`;
 }
-const TABS={rules:'あそびかた',kw:'キーワード',deck:'デッキ',log:'記録'};
+const TABS={rules:'あそびかた',kw:'アイコン',deck:'デッキ',log:'記録'};
 function menuHTML(){
  const m=UI.menu,tabs=G?['rules','kw','deck','log']:['rules','kw','deck'];
  if(!tabs.includes(m.tab)) m.tab='rules';
@@ -106,9 +122,12 @@ function rulesTab(){
 <h3>そのほか</h3><ul><li>自分の手番に何もできないと負け</li><li>場に出せるのは最大${FIELD_MAX}体（6体目からは2段に並びます）</li><li>「奪」の印は、奪って（奪われて）場にいる札</li></ul>
 <h3>設定</h3><label class="sw"><input type="checkbox" id="opt-confirm" ${SETTINGS.confirm?'checked':''}><span>決定の前に確認を出す</span></label>`;
 }
+// 小さい札のアイコンの説明（≡メニューやタイトルの「あそびかた」から、いつでも見られる）
+const iconKW=k=>`<span class="ico ik">${KW[k]}</span>`,iconFX=t=>`<span class="ico it">${TRG[t]}</span>`;
 function kwTab(){
- return `<h3>キーワード</h3><table class="kt">${Object.keys(KW).map(k=>`<tr><td>${KW[k]}　${k}</td><td>${KWD[k]}</td></tr>`).join('')}</table>
-<h3>札の右上の印（効果が出るタイミング）</h3><table class="kt"><tr><td>プ　プレイ</td><td>場に出たとき</td></tr><tr><td>攻　攻撃</td><td>攻撃したとき（ブロックが決まる前）</td></tr><tr><td>戦　戦死</td><td>破壊されて捨て札に行ったとき</td></tr><tr><td>常　いつも</td><td>場にいるあいだずっと</td></tr></table>`;
+ return `<p class="note">手札や場の小さい札は、イラスト・パワー・アイコンだけを表示します。札をタップすると名前と効果、虫眼鏡で札全体を大きく見られます。</p>
+<h3>キーワード（丸いアイコン）</h3><table class="kt">${Object.keys(KW).map(k=>`<tr><td>${iconKW(k)}${k}</td><td>${KWD[k]}</td></tr>`).join('')}</table>
+<h3>効果が出るタイミング（四角いアイコン）</h3><table class="kt"><tr><td>${iconFX('P')}プレイ</td><td>場に出たとき</td></tr><tr><td>${iconFX('A')}攻撃</td><td>攻撃したとき（ブロックが決まる前）</td></tr><tr><td>${iconFX('D')}戦死</td><td>破壊されて捨て札に行ったとき</td></tr><tr><td>${iconFX('S')}常時</td><td>場にいるあいだずっと</td></tr></table>`;
 }
 const byP=(a,b)=>C[a].p-C[b].p;
 function cardRow(ids){
@@ -116,7 +135,7 @@ function cardRow(ids){
 }
 function deckTab(){
  const pk=UI.menu.pick;
- const det=pk?`<div class="mdet">${cardHTML(def(pk),'',true)}<div><b>${C[pk].n}</b>${infoHTML(def(pk))}</div></div>`:'<p class="note">札をタップすると、くわしい説明が出ます。</p>';
+ const det=pk?`<div class="mdet">${zoomCardHTML(def(pk))}<div><b>${C[pk].n}</b>${infoHTML(def(pk))}</div></div>`:'<p class="note">札をタップすると、くわしい説明が出ます。</p>';
  if(G){
   const p=G.p,e=G.e;
   const groups=[
@@ -139,7 +158,7 @@ function logTab(){
 // 戦い以外の画面（デッキ選びなど）で、札をタップしたときの説明
 function lookHTML(){
  const id=UI.look,d=C[id];
- return `<div class="box" role="dialog" aria-modal="true">${cardHTML(def(id),'big',true)}<h2>${d.n}</h2><div class="sx look">${infoHTML(def(id))}</div><div class="btns"><button class="btn" data-a="x">閉じる</button></div></div>`;
+ return `<div class="box" role="dialog" aria-modal="true">${zoomCardHTML(def(id))}<h2>${d.n}</h2><div class="sx look">${infoHTML(def(id))}</div><div class="btns"><button class="btn" data-a="x">閉じる</button></div></div>`;
 }
 let lastModal={h:'',k:''};
 function renderModal(){
@@ -149,6 +168,7 @@ function renderModal(){
  else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
  else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab; }
  else if(UI.look){ h=lookHTML(); k='look'; }
+ renderZoom();
  if(h===lastModal.h) return;
  // 同じタブを開いたまま中身だけ変わったときは、スクロール位置を保つ
  const old=m.querySelector('.box'),y=old&&k===lastModal.k?old.scrollTop:0;
