@@ -2,11 +2,11 @@
 'use strict';
 
 /* ---------- 札 ---------- */
-// 名前が長い札（7文字以上）は、札からはみ出さないように文字を小さくする（css の .nm.l7 / .nm.l8）
+// 札の絵・共通の枠・文字は js/card.js の cardFace で重ねる。ここでは状態の印（消耗など）を足す
 function cardHTML(c,x,noTap){
- const d=C[c.id],inF=ctrlOf(c),v=inF?pw(c):d.p,f=d.fx;
+ const d=C[c.id],inF=ctrlOf(c),v=inF?pw(c):d.p;
  const fresh=c.t&&Date.now()-c.t<380?' fresh':'';
- return `<div class="cd ${x||''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}"><b class="pw${v>d.p?' up':''}">${v}</b>${f?`<s class="tg">${TRG[f.t[0]]}</s>`:''}<i class="em">${d.g}</i><span class="kw">${d.k.map(k=>`<em>${KW[k]}</em>`).join('')}</span><span class="nm${d.n.length>=7?' l'+Math.min(d.n.length,8):''}">${d.n}</span>${c.ex?'<u class="exs">消耗</u>':''}</div>`;
+ return `<div class="cd ${x||''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p)}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
 }
 function cls(c){
  const d=UI.data||{},a=[],sk=ctrlOf(c);
