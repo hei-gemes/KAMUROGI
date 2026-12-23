@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="504" viewBox="0 0 360 504">
+  <title>和風カード共通レイアウト</title>
+  <desc>透明なカード枠、朱印、御札、半透明の情報欄。文字とキャラクターイラストは含まない。</desc>
+
+  <!-- Power: cinnabar seal -->
+  <g id="power-frame">
+    <rect x="13" y="13" width="50" height="50" rx="4.5" fill="#922d29" stroke="#642621" stroke-width="1.2"/>
+    <rect x="17.5" y="17.5" width="41" height="41" rx="2" fill="none" stroke="#efd1a0" stroke-width="0.9"/>
+  </g>
+
+  <!-- Name: small ofuda -->
+  <g id="name-frame" opacity="0.95">
+    <path d="M305 13H347V131L326 140L305 131Z" fill="#eee2c6" stroke="#9b875f" stroke-width="1"/>
+    <path d="M309.62 17.62H342.38V126.38L326 131.684L309.62 126.38Z" fill="none" stroke="#aa9676" stroke-width="0.8"/>
+  </g>
+
+  <!-- Keywords and effects: translucent washi -->
+  <g id="effect-frame">
+    <rect x="11" y="397" width="338" height="96" rx="3" fill="#f3e6cb" fill-opacity="0.77" stroke="#b4a078" stroke-width="1.1" stroke-opacity="0.77"/>
+    <path d="M21 427.72H339" stroke="#7f6a4b" stroke-opacity="0.385" stroke-width="0.8"/>
+  </g>
+
+  <!-- Thin perimeter -->
+  <g id="outer-frame" opacity="0.88">
+    <rect x="2" y="2" width="356" height="500" rx="9" fill="none" stroke="#312e28" stroke-width="2"/>
+    <rect x="5" y="5" width="350" height="494" rx="7" fill="none" stroke="#d7b981" stroke-width="0.8"/>
+  </g>
+</svg>

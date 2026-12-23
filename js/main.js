@@ -16,6 +16,7 @@ function onTap(t){
  if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.look){ UI.look=ds.look; return renderModal(); }
+ if(ds.zoom){ UI.zoom={id:ds.zoom,v:+ds.zv}; return renderZoom(); }
  if(go){
   if(go==='new') newRun();
   else if(go==='cont') resumeRun();
@@ -68,8 +69,10 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom]';
 document.addEventListener('click',e=>{
+ // 大きな表示は、どこをタップしても閉じる
+ if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }
  const t=e.target.closest(TAPPABLE);
  if(t){ if(!t.disabled) onTap(t); return; }
  // ダイアログの外側（暗いところ）をタップ
@@ -88,6 +91,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='spell'){ e.preventDefault(); chant(); return; }
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u],[data-starter]')){ e.preventDefault(); onTap(e.target); }
  if(e.key==='Escape'){
+  if(UI.zoom){ UI.zoom=null; return renderZoom(); }
   if(UI.confirm) UI.confirm=null; else if(UI.menu) UI.menu=null; else if(UI.look) UI.look=null; else { UI.sel=null; UI.info=null; }
   render();
  }
