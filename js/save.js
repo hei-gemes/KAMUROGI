@@ -9,6 +9,7 @@ const SAVE_VER=3;
 // phase：map=マップ（デッキ編成もここ） reward=札を選ぶ画面 relic=お守りを選ぶ画面 battle=戦い event=「？」マス
 const PHASES=['map','reward','relic','battle','event'];
 const EV_KINDS=Object.keys(EVENTS);
+const EV_CARDS=['card','rare']; // 札がもらえるできごと（opts に札が入る）
 
 function saveRun(phase,extra){
  if(!RUN) return;
@@ -20,7 +21,8 @@ function saveRun(phase,extra){
 function clearRun(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 
 // 読み込み。中身がおかしいときは null（壊れたデータで止まらないように、1つずつ確かめる）
-const okIds=a=>Array.isArray(a)&&a.length>0&&a.every(id=>typeof id==='string'&&C[id]);
+// 変わり札の id は、ここで regCard が中身を読み取って C に登録する
+const okIds=a=>Array.isArray(a)&&a.length>0&&a.every(regCard);
 const okInt=(i,max)=>Number.isInteger(i)&&i>=0&&i<max;
 function okMap(m){
  if(!m||!FOES[m.boss]||!Array.isArray(m.nodes)||m.nodes.length<2) return false;
@@ -39,7 +41,7 @@ function loadRun(){
  const pos=okInt(r.pos,L)?r.pos:null;
  const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),relic:RELICS.some(x=>x.id===r.relic)?r.relic:null,
   pins:(Array.isArray(r.pins)?r.pins:[]).filter((i,k,a)=>okInt(i,r.deck.length)&&a.indexOf(i)===k).slice(0,PIN_MAX),
-  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,relicDue:!!r.relicDue};
+  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,relicDue:!!r.relicDue,cleared:!!r.cleared&&d.phase==='reward'};
  const out={phase:d.phase,run,opts:null,battle:null};
  if(d.phase==='reward') out.opts=okIds(d.opts)?d.opts.slice(0,3):null;
  if(d.phase==='battle'){
@@ -49,7 +51,7 @@ function loadRun(){
  }
  if(d.phase==='event'){
   const e=r.ev;
-  if(e&&EV_KINDS.includes(e.k)&&(e.k!=='card'||okIds(e.opts))&&pos!=null) run.ev={k:e.k,opts:e.k==='card'?e.opts.slice(0,2):null};
+  if(e&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&pos!=null) run.ev={k:e.k,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):null};
   else out.phase='map';
  }
  // お守りを選び終えていたら、お守りの画面はマップに読み替える
@@ -68,7 +70,7 @@ function resumeRun(){
  const s=loadRun();
  if(!s){ showTitle(); return; }
  RUN=s.run; mapSel=null;
- if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=pickRewardOpts(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
+ if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=makeReward(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
  else if(s.phase==='relic'){ relicSel=null; saveRun('relic'); drawRelic(); }
  else if(s.phase==='battle') startBattle(s.battle);
  else if(s.phase==='event'){ evSel=null; evMsg=''; saveRun('event'); drawEvent(); }

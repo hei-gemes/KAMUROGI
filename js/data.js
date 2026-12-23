@@ -32,7 +32,7 @@ const C={
  nue:{n:'鵺',r:'ぬえ',g:'鵺',p:6,k:['隠密']},
  shuten:{n:'酒呑童子',r:'しゅてんどうじ',g:'酒',p:9,k:['強靭']},
  tamuramaro:{n:'坂上田村麻呂',r:'さかのうえのたむらまろ',g:'田',p:4,k:[],fx:{t:'P_KILL_GE',n:7}},
- raiko:{n:'源頼光',r:'みなもとのらいこう',g:'頼',p:5,k:['狩猟'],fx:{t:'D_KILL'}},
+ raiko:{n:'源頼光',r:'みなもとのよりみつ',g:'頼',p:5,k:['狩猟'],fx:{t:'D_KILL'}},
  tamamo:{n:'玉藻前',r:'たまものまえ',g:'玉',p:4,k:[],fx:{t:'P_STEAL_LE',n:5}},
  gasha:{n:'がしゃどくろ',g:'骨',p:7,k:[],fx:{t:'P_SWEEP_LE',n:3}},
  ushioni:{n:'牛鬼',r:'うしおに',g:'牛',p:7,k:[],fx:{t:'D_KILL'}},
@@ -123,16 +123,14 @@ const FLOORS=3,MAP_ROWS=7,MAP_COLS=4,MAP_PATHS=4;
 const NODE={
  zako:{g:'戦',n:'ザコ戦',d:'ふつうの妖怪と戦う。勝つと札を1枚選べる'},
  event:{g:'？',n:'「？」',d:'何が起きるかわからない'},
- elite:{g:'強',n:'エリート',d:'強い妖怪と戦う。勝つとパワー4以上の札から選べる'},
- boss:{g:'主',n:'ボス',d:'この階のぬし。勝つとパワー6以上の札から選べる'}
+ elite:{g:'強',n:'エリート',d:'強い妖怪と戦う。勝つと札を1枚選べる'},
+ boss:{g:'主',n:'ボス',d:'この階のぬし。勝つと強い「変わり札」が1枚もらえる'}
 };
 // マスの種類の出やすさ（重み）。1マス目は必ずザコ戦。エリートは ELITE_FROM マス目から
 const NODE_W={zako:50,event:30,elite:20};
 const ELITE_FROM=[4,3,3]; // 階ごと（1階は4マス目から）
-// 「？」マスで起きること（重み）
-const EVENTS={card:35,burn:20,ambush:20,shrine:25};
-// 報酬の札の候補（パワーの下限）
-const REWARD_MIN={zako:0,event:0,elite:4,boss:6};
+// 「？」マスで起きること（重み）。rare＝変わり札（中身は rnd.js）が1枚もらえる
+const EVENTS={card:25,rare:20,burn:20,ambush:15,shrine:20};
 const RELICS=[
  {id:'magatama',n:'勾玉',g:'玉',d:'ライフ4で戦いを始める'},
  {id:'kitsunemen',n:'狐の面',g:'面',d:'憑依を3回使える'},
@@ -153,6 +151,8 @@ function fxText(f){
   P_KILL_LE:`プレイ：相手のパワー${n}以下の妖怪1体を破壊`,
   P_STEAL_LE:`プレイ：相手のパワー${n}以下の妖怪1体を奪う`,
   P_SWEEP_LE:`プレイ：相手のパワー${n}以下の妖怪をすべて破壊`,
+  P_SELF:`プレイ：自分はライフを${n}失う`,
+  P_DROP:`プレイ：自分の手札をランダムに${n}枚捨てる`,
   A_DMG:`攻撃：相手はライフを${n}失う`,
   D_KILL:'戦死：相手の妖怪1体を破壊',
   S_MYTURN:`自分の手番中はパワー+${n}`,

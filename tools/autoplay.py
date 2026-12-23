@@ -35,6 +35,9 @@ STEP_JS = """
       rs[Math.floor(Math.random()*rs.length)].click(); return 'node';
     }
     if (q('[data-go=ambush]')) { q('[data-go=ambush]').click(); return 'ev-ambush'; }
+    if (q('[data-go=ev-flip]')) { q(Math.random() < 0.1 ? '[data-go=ev-leave]' : '[data-go=ev-flip]').click(); return 'ev-flip'; }
+    if (q('.rare') && q('[data-go=ev-take]')) { q(Math.random() < 0.2 ? '[data-go=ev-leave]' : '[data-go=ev-take]').click(); return 'ev-rare'; }
+    if (q('.rare') && q('[data-go=take]')) { q(window.__ui && Math.random() < 0.2 ? '[data-go=skip]' : '[data-go=take]').click(); return 'rare'; }
     if (q('[data-evpick]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-card'; } const ps = scr.querySelectorAll('[data-evpick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=ev-take]').click(); return 'ev-card'; }
     if (q('[data-burn]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-burn'; } const ps = scr.querySelectorAll('[data-burn]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=burn-ok]').click(); return 'ev-burn'; }
     if (q('#spell')) { q('#spell').value = 'ひらけごま'; q('[data-go=chant]').click(); q('[data-go=ev-leave]').click(); return 'ev-shrine'; }

@@ -10,6 +10,8 @@ function fxVal(f,sk){
   case 'P_DMG': return 3+(o.life<=f.n?30:0);
   case 'P_HEAL': return s.life<=1?3:1.5;
   case 'P_DIS': return o.hand.length?1.5:0;
+  case 'P_SELF': return s.life<=f.n?-30:-3;
+  case 'P_DROP': return s.hand.length?-1.5:0;
   case 'P_RECALL': return s.disc.length?2:0;
   case 'P_KILL_GE': { const cs=o.field.filter(x=>pw(x)>=f.n); return cs.length?2+best(cs)*0.8:0; }
   case 'P_KILL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?1+best(cs)*0.8:0; }

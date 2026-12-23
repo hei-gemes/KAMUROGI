@@ -18,7 +18,7 @@ function showTitle(){
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
  const info=s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'';
- showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('amaterasu'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
+ showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('amaterasu'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button><button class="btn ghost" data-go="try">変わり札の試し引き</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
@@ -88,20 +88,43 @@ function startBattle(saved){
 }
 
 /* ---------- 報酬とお守り ---------- */
-// kind＝どこで手に入れるか（zako/elite/boss/event）。REWARD_MIN のパワー以上の札から3枚
-const pickRewardOpts=kind=>shuffle(Object.keys(C).filter(id=>C[id].p>=(REWARD_MIN[kind]||0))).slice(0,3);
-const REWARD_LEAD={zako:'勝利のごほうび。選んだ札がデッキに加わります。',elite:'エリートを倒した！パワー4以上の札から選べます。',boss:'ボスを倒した！パワー6以上の札から選べます。'};
-// opts＝先に決めておいた3枚（なければここで選ぶ）
+// ザコ戦・エリート：普通の札から3枚（1枚えらぶ）。ボス：変わり札が1枚だけ（rnd.js）
+// エリートならではのごほうびは、あとで決める
+const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
+const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
+const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',last:'最後のぬしが消えたあとに、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。'};
+// opts＝先に決めておいた札（なければここで選ぶ）
 function showReward(opts){
  G=null;
- rewardOpts=opts||pickRewardOpts(RUN.kind); rewardSel=null;
+ rewardOpts=opts||makeReward(RUN.kind); rewardSel=null;
  saveRun('reward');
  drawReward();
 }
 function drawReward(){
- showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">${REWARD_LEAD[RUN.kind]||REWARD_LEAD.zako}</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div></div>`);
+ // 変わり札は1枚だけなので、選ばせずにそのまま見せる
+ if(isRnd(rewardOpts[0])){
+  rewardSel=rewardOpts[0];
+  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div></div>`);
+ }
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div></div>`);
 }
-function afterReward(){ if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
+// 変わり札を1枚、大きく見せる（ごほうび・「？」マス・試し引きで共通）
+function rareHTML(id,lead){
+ return `<div class="rare"><h2>変わり札</h2><p class="lead">${lead}</p>${zoomCardHTML(def(id))}<h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id))}</div></div>`;
+}
+// 裏向きの変わり札（「？」マス）。札かボタンを押すとめくれる
+function rareBackHTML(tale,go){
+ return `<div class="rare"><h2>裏向きの札</h2><p class="lead tale">${tale}</p><div class="zw"><button class="cd big rnd back" data-go="${go}" aria-label="裏向きの札をめくる">？</button></div></div>`;
+}
+// 試し引き（試作用）：タイトルから、変わり札がどんな感じで出るかを何度でも見られる。デッキやセーブには影響しない
+// 「？」は、本番と同じように裏向きから始まる（open＝めくったあと）
+function showTry(where,open){
+ const b=(w,t)=>`<button class="btn${w===where?'':' ghost'}" data-try="${w}">${t}</button>`;
+ const body=where==='event'&&!open?rareBackHTML(pickOf(RND_TALES),'try-flip')+'<div class="btns" style="margin-bottom:12px"><button class="btn" data-go="try-flip">札をめくる</button></div>':where?rareHTML(rollCard(where),RARE_LEAD[where]):'<h2>変わり札の試し引き</h2><p class="lead">同じ妖怪でも、パワー・キーワード・効果が毎回変わります。引きたい場所を選んでください。ここで引いた札はデッキには入りません。</p>';
+ showScreen(`<div class="wrap">${body}<div class="btns">${b('boss','ボス')}${b('event','「？」')}</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-go="title">タイトルへ戻る</button></div></div>`);
+}
+// 最後のボスのあとは、これで旅がおわり（結果の画面へ）
+function afterReward(){ if(RUN.cleared) showEnd(true); else if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
 function drawRelic(){
  showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">1階のぬしを倒したしるしに、お守りを1つ持っていけます。最後まで効果が続きます。</p>${RELICS.map(r=>`<button class="rel${relicSel===r.id?' on':''}" data-relic="${r.id}" aria-pressed="${relicSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="relic-ok" ${relicSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
 }
@@ -109,5 +132,5 @@ function drawRelic(){
 function showEnd(win){
  G=null;
  clearRun();
- showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length}枚で挑戦</p><div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
+ showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
 }

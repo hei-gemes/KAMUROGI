@@ -84,6 +84,13 @@ async function onPlay(sk,c){
   refill(o);
   say(out.length?`「${n}」：${nm(ok)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
  }
+ else if(f.t==='P_SELF'){ say(`「${n}」：${nm(sk)}のライフ-${f.n}`); hurt(sk,f.n); }
+ else if(f.t==='P_DROP'){
+  const out=[];
+  for(let k=0;k<f.n&&s.hand.length;k++){ const d=s.hand.splice(rnd(s.hand.length),1)[0]; s.disc.push(d.id); out.push(C[d.id].n); }
+  refill(s);
+  say(out.length?`「${n}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
+ }
  else if(f.t==='P_RECALL'){
   if(s.disc.length){ const id=s.disc.splice(rnd(s.disc.length),1)[0]; const nc=mk(id,sk); s.hand.push(nc); say(`「${n}」：捨て札から「${C[id].n}」を手札に戻した`); }
   else say(`「${n}」：捨て札がまだない`);
@@ -184,17 +191,17 @@ async function finishBattle(){
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
  render();
  // 結果はすぐセーブする（勝敗の演出中に閉じても、戦いをやり直せないように）
- // ボスに勝ったら次の階へ（最後の階なら踏破）。1階のボスのあとは、お守りを選べる
- let opts=null,cleared=false;
+ // ボスに勝ったら次の階へ（最後の階なら踏破。変わり札をもらってから、結果の画面へ）。1階のボスのあとは、お守りを選べる
+ let opts=null;
  if(win){
   if(RUN.kind==='boss'){
-   if(RUN.floor>=FLOORS-1) cleared=true;
+   if(RUN.floor>=FLOORS-1) RUN.cleared=true;
    else { RUN.floor++; newFloor(); if(!RUN.relic) RUN.relicDue=true; }
   }
-  if(cleared) clearRun(); else { rewardOpts=opts=pickRewardOpts(RUN.kind); saveRun('reward'); }
+  rewardOpts=opts=makeReward(RUN.kind); saveRun('reward');
  }
  else clearRun();
  await wait(1800);
- if(win){ if(cleared) showEnd(true); else showReward(opts); }
+ if(win) showReward(opts);
  else showEnd(false);
 }
