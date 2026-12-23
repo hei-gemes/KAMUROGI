@@ -7,7 +7,7 @@
 function cardHTML(c,x,noTap){
  const d=C[c.id],inF=ctrlOf(c),v=inF?pw(c):d.p;
  const fresh=c.t&&Date.now()-c.t<380?' fresh':'';
- return `<div class="cd ${x||''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
+ return `<div class="cd ${x||''}${d.rnd?' rnd':''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
 }
 // くわしく見る札：右下に虫眼鏡。押すと札を画面いっぱいに表示（鑑賞用）
 const ZOOM_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
@@ -21,7 +21,7 @@ function renderZoom(){
  z.dataset.k=k;
  if(!UI.zoom){ z.innerHTML=''; z.classList.remove('on'); return; }
  const {id,v}=UI.zoom,d=C[id];
- z.innerHTML=`<div class="cd big zoomed" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
+ z.innerHTML=`<div class="cd big zoomed${d.rnd?' rnd':''}" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
  z.classList.add('on');
 }
 function cls(c){
@@ -62,10 +62,16 @@ function findU(u){
  for(const c of [...G.p.hand,...G.p.field,...G.e.field]) if(c.u===u) return c;
  return G.pend&&G.pend.c.u===u?G.pend.c:null;
 }
+// 変わり札のとき：もとの札とくらべられるように、ふだんの姿を添える
+function rndNote(id){
+ if(!isRnd(id)) return '';
+ const b=C[baseId(id)];
+ return `<p class="rk"><b>変わり札</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
+}
 function infoHTML(c){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
  const kl=d.k.map(k=>`<li><b>${k}</b>${KWD[k]}</li>`).join('');
- return `<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl?'':'<p class="fx">効果なし</p>')}`;
+ return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl?'':'<p class="fx">効果なし</p>')}`;
 }
 // ブロック・狩猟の指名で、選んだ札と攻撃役が戦ったときの結果の予想
 function previewHTML(c){

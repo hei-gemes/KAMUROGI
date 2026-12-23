@@ -84,6 +84,13 @@ async function onPlay(sk,c){
   refill(o);
   say(out.length?`「${n}」：${nm(ok)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
  }
+ else if(f.t==='P_SELF'){ say(`「${n}」：${nm(sk)}のライフ-${f.n}`); hurt(sk,f.n); }
+ else if(f.t==='P_DROP'){
+  const out=[];
+  for(let k=0;k<f.n&&s.hand.length;k++){ const d=s.hand.splice(rnd(s.hand.length),1)[0]; s.disc.push(d.id); out.push(C[d.id].n); }
+  refill(s);
+  say(out.length?`「${n}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
+ }
  else if(f.t==='P_RECALL'){
   if(s.disc.length){ const id=s.disc.splice(rnd(s.disc.length),1)[0]; const nc=mk(id,sk); s.hand.push(nc); say(`「${n}」：捨て札から「${C[id].n}」を手札に戻した`); }
   else say(`「${n}」：捨て札がまだない`);
@@ -191,7 +198,7 @@ async function finishBattle(){
    if(RUN.floor>=FLOORS-1) cleared=true;
    else { RUN.floor++; newFloor(); if(!RUN.relic) RUN.relicDue=true; }
   }
-  if(cleared) clearRun(); else { rewardOpts=opts=pickRewardOpts(RUN.kind); saveRun('reward'); }
+  if(cleared) clearRun(); else { rewardOpts=opts=makeReward(RUN.kind); saveRun('reward'); }
  }
  else clearRun();
  await wait(1800);

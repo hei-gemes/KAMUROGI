@@ -116,8 +116,8 @@ function fxLayout(body){
 // mini=手札・場などの小さい札：名前と効果の文字は読めないので出さず、イラスト＋大きめの朱印＋アイコンだけにする
 //   （くわしくはタップしたときの説明や、虫眼鏡の大きな表示で見る）
 function cardFace(id,d,value,up,mini){
- const art=ART.includes(id)
-  ?`<img class="card-art" src="img/cards/${id}.webp" alt="" draggable="false" decoding="async">`
+ const art=ART.includes(baseId(id))
+  ?`<img class="card-art" src="img/cards/${baseId(id)}.webp" alt="" draggable="false" decoding="async">`
   :`<svg class="card-art ph" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true"><text x="180" y="${mini?236:262}" text-anchor="middle" dominant-baseline="central" font-size="150">${esc(d.g)}</text></svg>`;
  if(mini) return art+miniSVG(id,d,value,up);
  return art+`<img class="card-frame" src="img/card_frame.svg" alt="" draggable="false">`+cardTextSVG(id,d,value,up);
@@ -160,6 +160,6 @@ function cardTextSVG(id,d,value,up){
 function relayoutCards(){
  document.querySelectorAll('svg.card-text[data-id]').forEach(el=>{
   const id=el.dataset.id;
-  if(C[id]) el.outerHTML=(el.dataset.mini?miniSVG:cardTextSVG)(id,C[id],el.dataset.v,!!el.dataset.up);
+  if(regCard(id)) el.outerHTML=(el.dataset.mini?miniSVG:cardTextSVG)(id,C[id],el.dataset.v,!!el.dataset.up);
  });
 }

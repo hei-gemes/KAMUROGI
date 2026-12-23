@@ -13,6 +13,7 @@ function onTap(t){
  if(ds.burn!==undefined){ evSel=evSel===ds.burn?null:ds.burn; const y=scr.scrollTop; drawEvent(); scr.scrollTop=y; return; }
  if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
+ if(ds.try) return showTry(ds.try);
  if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.look){ UI.look=ds.look; return renderModal(); }
@@ -34,6 +35,7 @@ function onTap(t){
   else if(go==='starter-ok') startRun();
   else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }
   else if(go==='title') showTitle();
+  else if(go==='try') showTry(null);
   else if(go==='suspend') suspendRun();
   else if(go==='quit') quitRun();
   return;
@@ -69,7 +71,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-try]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }
@@ -103,7 +105,7 @@ window.__dbg={get G(){return G;},get UI(){return UI;},get RUN(){return RUN;},ans
 
 // 起動するとタイトル画面。セーブがあれば、タイトルに「つづきから」が出る
 function start(data){
- if(data&&data.run&&Array.isArray(data.run.deck)&&data.run.map){ RUN=data.run; RUN.pins=RUN.pins||[]; showMap(); }
+ if(data&&data.run&&okIds(data.run.deck)&&data.run.map){ RUN=data.run; RUN.pins=RUN.pins||[]; showMap(); }
  else showTitle();
 }
 window.claude?.hot?.snapshot?.(()=>({run:RUN}));

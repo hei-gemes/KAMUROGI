@@ -9,6 +9,7 @@ const SAVE_VER=3;
 // phase：map=マップ（デッキ編成もここ） reward=札を選ぶ画面 relic=お守りを選ぶ画面 battle=戦い event=「？」マス
 const PHASES=['map','reward','relic','battle','event'];
 const EV_KINDS=Object.keys(EVENTS);
+const EV_CARDS=['card','rare']; // 札がもらえるできごと（opts に札が入る）
 
 function saveRun(phase,extra){
  if(!RUN) return;
@@ -20,7 +21,8 @@ function saveRun(phase,extra){
 function clearRun(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 
 // 読み込み。中身がおかしいときは null（壊れたデータで止まらないように、1つずつ確かめる）
-const okIds=a=>Array.isArray(a)&&a.length>0&&a.every(id=>typeof id==='string'&&C[id]);
+// 変わり札の id は、ここで regCard が中身を読み取って C に登録する
+const okIds=a=>Array.isArray(a)&&a.length>0&&a.every(regCard);
 const okInt=(i,max)=>Number.isInteger(i)&&i>=0&&i<max;
 function okMap(m){
  if(!m||!FOES[m.boss]||!Array.isArray(m.nodes)||m.nodes.length<2) return false;
@@ -49,7 +51,7 @@ function loadRun(){
  }
  if(d.phase==='event'){
   const e=r.ev;
-  if(e&&EV_KINDS.includes(e.k)&&(e.k!=='card'||okIds(e.opts))&&pos!=null) run.ev={k:e.k,opts:e.k==='card'?e.opts.slice(0,2):null};
+  if(e&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&pos!=null) run.ev={k:e.k,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):null};
   else out.phase='map';
  }
  // お守りを選び終えていたら、お守りの画面はマップに読み替える
@@ -68,7 +70,7 @@ function resumeRun(){
  const s=loadRun();
  if(!s){ showTitle(); return; }
  RUN=s.run; mapSel=null;
- if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=pickRewardOpts(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
+ if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=makeReward(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
  else if(s.phase==='relic'){ relicSel=null; saveRun('relic'); drawRelic(); }
  else if(s.phase==='battle') startBattle(s.battle);
  else if(s.phase==='event'){ evSel=null; evMsg=''; saveRun('event'); drawEvent(); }

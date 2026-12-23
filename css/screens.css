@@ -102,3 +102,15 @@
 .runops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .runops .btn{font-size:14px}
 .btn.warn{color:#ffb4a6;border-color:#d0735f}
+
+/* 変わり札をもらう画面 */
+.rare{text-align:center;margin-bottom:16px}
+.rare .zw{display:block;width:max-content;margin:6px auto 18px;animation:rarein .7s cubic-bezier(.2,.9,.3,1.2)}
+.rare .zw .cd.big{width:190px;cursor:default}
+.rare .zw::before{content:"";position:absolute;inset:-46px;border-radius:50%;background:radial-gradient(circle,#ffd45e66,#ffd45e00 68%);pointer-events:none}
+.rare h3{margin:0 0 4px;font:400 26px/1.2 "Yuji Syuku",serif}
+.rare .lead{margin-bottom:12px}
+@keyframes rarein{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.rare .zw{animation:none}}
+.rk{margin:0 0 6px;font-size:13px;line-height:1.45;color:var(--dim)}
+.rk b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:8px;background:#ffd45e;color:#3a2a08;font-size:12px}
