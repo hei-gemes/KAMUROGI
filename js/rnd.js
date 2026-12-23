@@ -31,25 +31,26 @@ const RFX={
  17:{fx:{t:'S_ALLY',n:1},p:[1,8],v:2},
  18:{fx:{t:'S_ALLY',n:2},p:[1,7],v:4},
  // ここから欠点つき（「癖あり」だけに出る）
- 19:{fx:{t:'P_SELF',n:1},p:[7,10],v:-2.5,bad:true},
- 20:{fx:{t:'P_DROP',n:2},p:[7,10],v:-1.5,bad:true}
+ 19:{fx:{t:'P_SELF',n:1},p:[4,10],v:-2.5,bad:true},
+ 20:{fx:{t:'P_DROP',n:2},p:[4,10],v:-1.5,bad:true}
 };
-// 変わり札になるキャラ → no=番号 k=付くかもしれないキーワード f=付くかもしれない効果（RFX の番号）
-//   そのキャラらしい候補だけを書く。まずは6キャラで試作
+// 変わり札になるキャラ → no=番号 p=パワーの候補 k=付くかもしれないキーワード f=付くかもしれない効果（RFX の番号）
+//   そのキャラらしい候補だけを書き、その中から抽選する。パワーは、候補のうち効果ごとの範囲（RFX の p）にも入るものだけが出る
+//   まずは6キャラで試作
 const RND={
- shuten:{no:1,k:['','強靭','狂乱','隠密','狂乱+強靭'],f:[0,9,11,12,14,20]},            // 鬼の頭領。人さらい、酔って手札を落とす
- tamamo:{no:2,k:['','隠密','猛毒','隠密+強靭'],f:[4,5,7,9,10,14,19]},                  // 傾国の美女、のちに殺生石
- yatagarasu:{no:3,k:['隠密','狩猟','隠密+狩猟','隠密+狂乱'],f:[0,1,2,6,13,17,18,20]},  // 導きの烏
- kappa:{no:4,k:['猛毒','強靭','猛毒+隠密','猛毒+強靭'],f:[0,2,3,4,5,9,19]},            // 河童の妙薬、尻子玉、皿の水
- nekomata:{no:5,k:['狂乱','隠密','狂乱+隠密','狂乱+狩猟','狂乱+強靭'],f:[0,6,14,15,16,20]}, // 猫に九生、死者をあやつる
- amaterasu:{no:6,k:['','強靭','狩猟'],f:[2,3,11,13,15,16,17,18,20]}                    // 日の光、岩戸がくれ
+ shuten:{no:1,p:[6,7,8,9,10],k:['','強靭','狂乱','隠密','狂乱+強靭'],f:[0,9,11,12,14,20]},            // 鬼の頭領。人さらい、酔って手札を落とす
+ tamamo:{no:2,p:[2,3,4,5,6],k:['','隠密','猛毒','隠密+強靭'],f:[4,5,7,9,10,14,19]},                  // 傾国の美女、のちに殺生石
+ yatagarasu:{no:3,p:[1,2,3,4,5],k:['隠密','狩猟','隠密+狩猟','隠密+狂乱'],f:[0,1,2,6,13,17,18,20]},  // 導きの烏
+ kappa:{no:4,p:[1,2,3,4,5],k:['猛毒','強靭','猛毒+隠密','猛毒+強靭'],f:[0,2,3,4,5,9,19]},            // 河童の妙薬、尻子玉、皿の水
+ nekomata:{no:5,p:[3,4,5,6,7],k:['狂乱','隠密','狂乱+隠密','狂乱+狩猟','狂乱+強靭'],f:[0,6,14,15,16,20]}, // 猫に九生、死者をあやつる
+ amaterasu:{no:6,p:[6,7,8,9,10],k:['','強靭','狩猟'],f:[2,3,11,13,15,16,17,18,20]}                    // 日の光、岩戸がくれ
 };
-// どこで出たかによる強さ（点数の範囲）。点数の目安：普通の札で強いもの（酒呑童子・がしゃどくろ）が10.5、河童が6
-const RND_TIER={weak:[3.5,6.5],elite:[8,10],boss:[11,13],odd:[6,11.5]};
+// 強さの段階（点数の範囲）。weak=弱い mid=それなり boss=強い odd=癖あり。点数の目安：普通の札で強いもの（酒呑童子・がしゃどくろ）が10.5、河童が6
+const RND_TIER={weak:[3.5,6.5],mid:[8,10],boss:[11,13],odd:[3.5,11.5]};
 // ボスの札だけ、効果ごとのパワーの上限をこれだけ超えられる
 const BOSS_UP=2;
 // 「？」マスで出る強さの割合（重み）
-const RND_EVENT_W={weak:30,elite:30,boss:15,odd:25};
+const RND_EVENT_W={weak:30,mid:30,boss:15,odd:25};
 
 const kwList=s=>s?s.split('+'):[];
 const kwNo=ks=>ks.reduce((t,k)=>t+KW_BIT[k],0);
@@ -58,7 +59,7 @@ const baseId=id=>isRnd(id)?id.split('~')[0]:id;
 const KW_V={狂乱:2,狩猟:1.5,隠密:2,強靭:1.5};
 // 札の強さの点数＝パワー＋キーワード＋効果
 function rndScore(p,ks,f){ return p+ks.reduce((t,k)=>t+(k==='猛毒'?(p<=4?3:2):KW_V[k]),0)+RFX[f].v; }
-// 癖あり＝欠点つきの大物か、小さいのにキーワードが2つ
+// 癖あり＝欠点つきか、小さいのにキーワードが2つ
 const rndOdd=(p,ks,f)=>!!RFX[f].bad||(p<=2&&ks.length>=2);
 
 // id から札のデータを作って C に登録する。おかしな id なら false
@@ -88,7 +89,8 @@ function rndPool(ch,tier){
   const ks=kwList(s),r=RFX[f];
   if(r.ng&&r.ng.some(k=>ks.includes(k))) continue;
   const max=Math.min(10,r.p[1]-ks.reduce((t,k)=>t+KW_DOWN[k],0)+(tier==='boss'?BOSS_UP:0)),ids=[];
-  for(let p=r.p[0];p<=max;p++){
+  for(const p of RND[ch].p){
+   if(p<r.p[0]||p>max) continue;
    const sc=rndScore(p,ks,f);
    if(sc>=lo&&sc<=hi&&rndOdd(p,ks,f)===(tier==='odd')&&!sameAsBase(ch,p,ks,f)) ids.push(`${ch}~${RND_VER}.${kwNo(ks)}.${f}.${p}`);
   }
@@ -96,10 +98,11 @@ function rndPool(ch,tier){
  }
  return rndCache[key]=out;
 }
-// 1枚つくる：キャラ → 能力 → パワー の順に抽選。where＝elite / boss / event
+// 1枚つくる：キャラ → 能力 → パワー の順に抽選。where＝boss / event
 function rollCard(where){
  const tier=where==='event'?wpick(RND_EVENT_W):where;
- const ch=pickOf(Object.keys(RND).filter(c=>rndPool(c,tier).length));
+ // その強さの組み合わせがほとんどないキャラは外す（同じ札ばかり出ないように。例：弱い酒呑童子）
+ const ch=pickOf(Object.keys(RND).filter(c=>rndPool(c,tier).length>=3));
  const id=pickOf(pickOf(rndPool(ch,tier)));
  regCard(id);
  return id;

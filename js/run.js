@@ -88,10 +88,11 @@ function startBattle(saved){
 }
 
 /* ---------- 報酬とお守り ---------- */
-// ザコ戦：普通の札から3枚（1枚えらぶ）。エリート・ボス：変わり札が1枚だけ（rnd.js）
+// ザコ戦・エリート：普通の札から3枚（1枚えらぶ）。ボス：変わり札が1枚だけ（rnd.js）
+// エリートならではのごほうびは、あとで決める
 const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
-const makeReward=kind=>kind==='elite'||kind==='boss'?[rollCard(kind)]:pickRewardOpts();
-const RARE_LEAD={elite:'エリートが、ふしぎな札を落とした。',boss:'ボスが、強い力を宿した札を落とした！',event:'道ばたの石の下で、札がひとりでに光っている。'};
+const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
+const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',event:'道ばたの石の下で、札がひとりでに光っている。'};
 // opts＝先に決めておいた札（なければここで選ぶ）
 function showReward(opts){
  G=null;
@@ -103,7 +104,7 @@ function drawReward(){
  // 変わり札は1枚だけなので、選ばせずにそのまま見せる
  if(isRnd(rewardOpts[0])){
   rewardSel=rewardOpts[0];
-  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RARE_LEAD[RUN.kind]||RARE_LEAD.elite)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div></div>`);
+  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div></div>`);
  }
  showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div></div>`);
 }
@@ -115,7 +116,7 @@ function rareHTML(id,lead){
 function showTry(where){
  const b=(w,t)=>`<button class="btn${w===where?'':' ghost'}" data-try="${w}">${t}</button>`;
  const body=where?rareHTML(rollCard(where),RARE_LEAD[where]):'<h2>変わり札の試し引き</h2><p class="lead">同じ妖怪でも、パワー・キーワード・効果が毎回変わります。引きたい場所を選んでください。ここで引いた札はデッキには入りません。</p>';
- showScreen(`<div class="wrap">${body}<div class="btns">${b('elite','エリート')}${b('boss','ボス')}${b('event','「？」')}</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-go="title">タイトルへ戻る</button></div></div>`);
+ showScreen(`<div class="wrap">${body}<div class="btns">${b('boss','ボス')}${b('event','「？」')}</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-go="title">タイトルへ戻る</button></div></div>`);
 }
 function afterReward(){ if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
 function drawRelic(){
