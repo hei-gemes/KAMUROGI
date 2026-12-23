@@ -51,7 +51,7 @@ function loadRun(){
  }
  if(d.phase==='event'){
   const e=r.ev;
-  if(e&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&pos!=null) run.ev={k:e.k,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):null};
+  if(e&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&pos!=null) run.ev={k:e.k,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):null};
   else out.phase='map';
  }
  // お守りを選び終えていたら、お守りの画面はマップに読み替える

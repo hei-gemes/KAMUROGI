@@ -92,7 +92,7 @@ function startBattle(saved){
 // エリートならではのごほうびは、あとで決める
 const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
 const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
-const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',event:'道ばたの石の下で、札がひとりでに光っている。'};
+const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',event:'札をめくると、妖しい光とともに姿をあらわした。'};
 // opts＝先に決めておいた札（なければここで選ぶ）
 function showReward(opts){
  G=null;
@@ -112,10 +112,15 @@ function drawReward(){
 function rareHTML(id,lead){
  return `<div class="rare"><h2>変わり札</h2><p class="lead">${lead}</p>${zoomCardHTML(def(id))}<h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id))}</div></div>`;
 }
+// 裏向きの変わり札（「？」マス）。札かボタンを押すとめくれる
+function rareBackHTML(tale,go){
+ return `<div class="rare"><h2>裏向きの札</h2><p class="lead tale">${tale}</p><div class="zw"><button class="cd big rnd back" data-go="${go}" aria-label="裏向きの札をめくる">？</button></div></div>`;
+}
 // 試し引き（試作用）：タイトルから、変わり札がどんな感じで出るかを何度でも見られる。デッキやセーブには影響しない
-function showTry(where){
+// 「？」は、本番と同じように裏向きから始まる（open＝めくったあと）
+function showTry(where,open){
  const b=(w,t)=>`<button class="btn${w===where?'':' ghost'}" data-try="${w}">${t}</button>`;
- const body=where?rareHTML(rollCard(where),RARE_LEAD[where]):'<h2>変わり札の試し引き</h2><p class="lead">同じ妖怪でも、パワー・キーワード・効果が毎回変わります。引きたい場所を選んでください。ここで引いた札はデッキには入りません。</p>';
+ const body=where==='event'&&!open?rareBackHTML(pickOf(RND_TALES),'try-flip')+'<div class="btns" style="margin-bottom:12px"><button class="btn" data-go="try-flip">札をめくる</button></div>':where?rareHTML(rollCard(where),RARE_LEAD[where]):'<h2>変わり札の試し引き</h2><p class="lead">同じ妖怪でも、パワー・キーワード・効果が毎回変わります。引きたい場所を選んでください。ここで引いた札はデッキには入りません。</p>';
  showScreen(`<div class="wrap">${body}<div class="btns">${b('boss','ボス')}${b('event','「？」')}</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-go="title">タイトルへ戻る</button></div></div>`);
 }
 function afterReward(){ if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }

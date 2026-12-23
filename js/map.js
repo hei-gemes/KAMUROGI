@@ -122,7 +122,7 @@ function enterNode(i){
 function startEvent(){
  let k=wpick(EVENTS);
  if(k==='burn'&&RUN.deck.length<=10) k='card'; // デッキが10枚以下なら手放せないので、札を拾うほうに
- RUN.ev={k,opts:k==='card'?pickRewardOpts().slice(0,2):k==='rare'?[rollCard('event')]:null};
+ RUN.ev={k,tale:rnd(RND_TALES.length),open:false,opts:k==='card'?pickRewardOpts().slice(0,2):k==='rare'?[rollCard('event')]:null};
  evSel=null; evMsg='';
  saveRun('event');
  drawEvent();
@@ -133,8 +133,10 @@ function drawEvent(){
  if(ev.k==='card'){
   body=`<h2>道ばたの札</h2><p class="lead">古い札が2枚落ちている。1枚だけ持っていけそうだ。</p><div class="picks two">${ev.opts.map(id=>{const d=C[id];return `<button class="pick${evSel===id?' on':''}" data-evpick="${id}" aria-pressed="${evSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="ev-take" ${evSel?'':'disabled'}>この札を持っていく</button><button class="btn ghost" data-go="ev-leave">何も持たずに進む</button></div>`;
  } else if(ev.k==='rare'){
-  evSel=ev.opts[0];
-  body=`${rareHTML(evSel,RARE_LEAD.event)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`;
+  // まず裏向きで見せて、めくったら中身がわかる
+  evSel=ev.open?ev.opts[0]:null;
+  body=!ev.open?`${rareBackHTML(RND_TALES[ev.tale],'ev-flip')}<div class="btns"><button class="btn" data-go="ev-flip">札をめくる</button><button class="btn ghost" data-go="ev-leave">触らずに進む</button></div>`
+   :`${rareHTML(evSel,RARE_LEAD.event)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`;
  } else if(ev.k==='burn'){
   const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
   body=`<h2>お焚き上げ</h2><p class="lead">火の燃える寺に着いた。デッキの札を1枚、お焚き上げして手放せる。デッキが絞れて、ほしい札を引きやすくなる。</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=evSel===String(i);return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-burn="${i}" aria-pressed="${on}">${on?'選択中':'選ぶ'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><button class="btn" data-go="burn-ok" ${evSel!=null?'':'disabled'}>この札を手放す</button><button class="btn ghost" data-go="ev-leave">手放さずに進む</button></div>`;
@@ -146,6 +148,7 @@ function drawEvent(){
  }
  showScreen(`<div class="wrap ev"><p class="evk">「？」のマス</p>${body}</div>`);
 }
+function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); drawEvent(); } }
 function chant(){
  const v=($('#spell')||{}).value||'';
  if(!v.trim()) evMsg='呪文を入力してください';

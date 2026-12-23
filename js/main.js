@@ -24,6 +24,8 @@ function onTap(t){
   else if(go==='restart') askRestart();
   else if(go==='enter'){ if(mapSel!=null) enterNode(mapSel); }
   else if(go==='ev-take'){ if(evSel){ RUN.deck.push(evSel); eventDone(); } }
+  else if(go==='ev-flip') flipCard();
+  else if(go==='try-flip') showTry('event',true);
   else if(go==='ev-leave') confirmThen('このまま進む？','このマスでは何も受け取りません',eventDone,'進む');
   else if(go==='burn-ok'){ if(evSel!=null){ const i=+evSel; confirmThen('この札を手放す？',`「${C[RUN.deck[i]].n}」がデッキからなくなります`,()=>{ burnCard(i); eventDone(); },'手放す'); } }
   else if(go==='chant') chant();
