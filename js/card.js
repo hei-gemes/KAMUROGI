@@ -63,14 +63,23 @@ function powerLayout(value,S=1){
 
 /* ---------- 名前・振り仮名（御札に縦書き） ---------- */
 // 御札の尖った下端を除いた範囲（y 17.6〜126.4）の中で上下中央。長い名前は文字を小さくする
-const OFUDA={top:17.62,bottom:126.38,pad:4};
+// 縦書きは CSS の writing-mode を使わず、1文字ずつ自分で位置を決めて置く
+//   （iPhone の Safari は、縦書きの字送りが Chrome より広く、名前が御札からはみ出すため）
+const OFUDA={top:17.62,bottom:126.38,pad:4,cx:326};
+// 縦書きで、マスの右上に寄せる小さい字
+const SMALL_KANA='ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ';
 function vertText(str,x,base,cls){
  if(!str) return '';
- const room=OFUDA.bottom-OFUDA.top-OFUDA.pad*2;
- const n=[...str].length;
- const size=+Math.min(base,room/n).toFixed(2);
- const cy=+((OFUDA.top+OFUDA.bottom)/2).toFixed(2);
- return `<text class="${cls}" x="${x}" y="${cy}" font-size="${size}" text-anchor="middle">${esc(str)}</text>`;
+ const ch=[...str],room=OFUDA.bottom-OFUDA.top-OFUDA.pad*2;
+ const size=Math.min(base,room/ch.length);
+ const top=(OFUDA.top+OFUDA.bottom)/2-size*ch.length/2;
+ const f=v=>+v.toFixed(2);
+ return `<g class="${cls}" font-size="${f(size)}" text-anchor="middle">`+ch.map((c,i)=>{
+  const s=SMALL_KANA.includes(c)?size*0.1:0,cy=top+size*(i+0.5);
+  // 和文の字の中心は、基準線から 0.38 文字ぶん上
+  const rot=c==='ー'?` transform="rotate(90 ${f(x)} ${f(cy)})"`:'';
+  return `<text x="${f(x+s)}" y="${f(cy+size*0.38-s)}"${rot}>${esc(c)}</text>`;
+ }).join('')+'</g>';
 }
 
 /* ---------- キーワード・固有効果（下の情報欄） ---------- */
@@ -153,7 +162,7 @@ function cardTextSVG(id,d,value,up){
  }
  return `<svg class="card-text" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true" data-id="${id}" data-v="${esc(value)}"${up?' data-up="1"':''}>`
   +`<text class="pwr${up?' up':''}" x="${p.x}" y="${p.y}" font-size="${p.size}" text-anchor="middle">${esc(value)}</text>`
-  +`<g class="vt">${vertText(d.n,321.8,22,'nmv')}${vertText(d.r,338.18,10,'ruby')}</g>`
+  +`<g class="vt">${vertText(d.n,d.r?321.8:OFUDA.cx,22,'nmv')}${vertText(d.r,337.4,9,'ruby')}</g>`
   +kw+fx+`</svg>`;
 }
 // フォントが読み込まれた後など：画面に出ている札の文字だけを測り直して置き直す

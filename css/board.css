@@ -37,7 +37,7 @@
 .card-text{overflow:hidden}
 .card-text .pwr{font-family:Georgia,"Times New Roman",serif;font-weight:700;fill:#fff0d2}
 .card-text .pwr.up{fill:#ffd45e}
-.card-text .vt text{writing-mode:vertical-rl;text-orientation:upright;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
+.card-text .vt text{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
 .card-text .nmv{font-weight:700;fill:#382d26}
 .card-text .ruby{font-weight:400;fill:#614c35}
 .card-text .kw{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;font-weight:700;fill:#322b23}
