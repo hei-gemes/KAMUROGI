@@ -32,7 +32,7 @@ const C={
  nue:{n:'鵺',r:'ぬえ',g:'鵺',p:6,k:['隠密']},
  shuten:{n:'酒呑童子',r:'しゅてんどうじ',g:'酒',p:9,k:['強靭']},
  tamuramaro:{n:'坂上田村麻呂',r:'さかのうえのたむらまろ',g:'田',p:4,k:[],fx:{t:'P_KILL_GE',n:7}},
- raiko:{n:'源頼光',r:'みなもとのらいこう',g:'頼',p:5,k:['狩猟'],fx:{t:'D_KILL'}},
+ raiko:{n:'源頼光',r:'みなもとのよりみつ',g:'頼',p:5,k:['狩猟'],fx:{t:'D_KILL'}},
  tamamo:{n:'玉藻前',r:'たまものまえ',g:'玉',p:4,k:[],fx:{t:'P_STEAL_LE',n:5}},
  gasha:{n:'がしゃどくろ',g:'骨',p:7,k:[],fx:{t:'P_SWEEP_LE',n:3}},
  ushioni:{n:'牛鬼',r:'うしおに',g:'牛',p:7,k:[],fx:{t:'D_KILL'}},

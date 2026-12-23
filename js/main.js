@@ -32,7 +32,7 @@ function onTap(t){
   else if(go==='ambush') startAmbush();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
-  else if(go==='take'){ if(rewardSel){ RUN.deck.push(rewardSel); afterReward(); } }
+  else if(go==='take'){ if(rewardSel){ RUN.deck.push(rewardSel); if(RUN.cleared) RUN.prize=rewardSel; afterReward(); } }
   else if(go==='skip') confirmThen('札を加えない？','今回のごほうびは受け取りません',afterReward,'加えない');
   else if(go==='starter-ok') startRun();
   else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }

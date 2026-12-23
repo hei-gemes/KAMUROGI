@@ -41,7 +41,7 @@ function loadRun(){
  const pos=okInt(r.pos,L)?r.pos:null;
  const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),relic:RELICS.some(x=>x.id===r.relic)?r.relic:null,
   pins:(Array.isArray(r.pins)?r.pins:[]).filter((i,k,a)=>okInt(i,r.deck.length)&&a.indexOf(i)===k).slice(0,PIN_MAX),
-  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,relicDue:!!r.relicDue};
+  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,relicDue:!!r.relicDue,cleared:!!r.cleared&&d.phase==='reward'};
  const out={phase:d.phase,run,opts:null,battle:null};
  if(d.phase==='reward') out.opts=okIds(d.opts)?d.opts.slice(0,3):null;
  if(d.phase==='battle'){

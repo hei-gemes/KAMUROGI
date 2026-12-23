@@ -118,3 +118,4 @@
 .cd.back{display:grid;place-items:center;padding:0;border:0;color:#ffd45e;font:400 84px/1 "Yuji Syuku",serif;background:repeating-linear-gradient(45deg,#ffd45e14 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#ffd45e14 0 2px,transparent 2px 14px),#3a1a2a}
 .rare .zw .cd.big.back{cursor:pointer}
 .cd.back:focus-visible{outline:4px solid var(--wa);outline-offset:3px}
+.ttl .zw{align-self:center;margin-bottom:14px}
