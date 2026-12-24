@@ -10,7 +10,6 @@ function closeTop(){
 const CAND_MODES=['target','hunt','block'];
 function onTap(t){
  const ds=t.dataset,go=ds.go,a=ds.a;
- if(ds.fxd) return fxDemo(ds.fxd);
  // メニューのタブと札
  if(ds.tab){ UI.menu.tab=ds.tab; UI.menu.pick=null; return render(); }
  if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
@@ -20,7 +19,6 @@ function onTap(t){
  if(ds.burn!==undefined){ evSel=evSel===ds.burn?null:ds.burn; const y=scr.scrollTop; drawEvent(); scr.scrollTop=y; return; }
  if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
- if(ds.try) return showTry(ds.try);
  if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.look){ UI.look=ds.look; return renderModal(); }
@@ -33,13 +31,10 @@ function onTap(t){
   else if(go==='enter'){ if(mapSel!=null) enterNode(mapSel); }
   else if(go==='ev-take'){ if(evSel)gainCard(evSel,eventDone,RUN.ev.k==='shrine'); }
   else if(go==='ev-flip') flipCard();
-  else if(go==='try-flip') flipWith(()=>showTry('event',true));
-  else if(go==='fxdemo') showFxDemo();
   else if(go==='ev-leave'&&$('#spell')&&!$('#spell').value.trim()) eventDone();
   else if(go==='ev-leave') confirmThen('このまま進む？','ここでは何も受け取りません',eventDone,'進む');
   else if(go==='burn-ok'){ if(evSel!=null){ const i=+evSel; confirmThen('この札を手放す？',`「${C[RUN.deck[i]].n}」がデッキからなくなります`,()=>{ burnCard(i); eventDone(); },'手放す'); } }
   else if(go==='chant') chant();
-  else if(go==='try-chant') showTryChant($('#spell').value||' ');
   else if(go==='ambush') startAmbush();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
@@ -48,7 +43,6 @@ function onTap(t){
   else if(go==='starter-ok') startRun();
   else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }
   else if(go==='title') showTitle();
-  else if(go==='try') showTry(null);
   else if(go==='suspend') suspendRun();
   else if(go==='quit') quitRun();
   return;
@@ -89,7 +83,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-try],[data-copy],[data-fxd]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }

@@ -68,7 +68,7 @@ function rndNote(id){
  const b=C[baseId(id)];
  return `<p class="rk"><b>変わり札</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
-// plain＝呪文を出さない（まだもらっていない札・試し引き）
+// plain＝呪文を出さない（まだもらっていない札）
 function infoHTML(c,plain){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
  const kl=d.k.map(k=>`<li><b>${k}</b>${KWD[k]}</li>`).join('');
