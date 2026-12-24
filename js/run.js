@@ -18,7 +18,7 @@ function showTitle(){
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
  const info=s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'';
- showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('amaterasu'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button><button class="btn ghost" data-go="try">変わり札の試し引き</button><button class="btn ghost" data-go="fxdemo">演出の見本</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
+ showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('amaterasu'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
@@ -113,27 +113,13 @@ function drawReward(){
  }
  showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div></div>`);
 }
-// 変わり札を1枚、大きく見せる（ごほうび・「？」マス・試し引きで共通）
+// 変わり札を1枚、大きく見せる（ごほうび・「？」マス・祠で共通）
 function rareHTML(id,lead){
  return `<div class="rare"><h2>変わり札</h2><p class="lead">${lead}</p>${zoomCardHTML(def(id))}<h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div>`;
 }
 // 裏向きの変わり札（「？」マス）。札かボタンを押すとめくれる
 function rareBackHTML(tale,go){
  return `<div class="rare"><h2>裏向きの札</h2><p class="lead tale">${tale}</p><div class="zw"><button class="cd big rnd back" data-go="${go}" aria-label="裏向きの札をめくる">？</button></div></div>`;
-}
-// 試し引き（試作用）：タイトルから、変わり札がどんな感じで出るかを何度でも見られる。デッキやセーブには影響しない
-// 「？」は、本番と同じように裏向きから始まる（open＝めくったあと）
-function showTry(where,open){
- if(where==='chant') return showTryChant('');
- const b=(w,t)=>`<button class="btn${w===where?'':' ghost'}" data-try="${w}">${t}</button>`;
- const body=where==='event'&&!open?rareBackHTML(pickOf(RND_TALES),'try-flip')+'<div class="btns" style="margin-bottom:12px"><button class="btn" data-go="try-flip">札をめくる</button></div>':where?rareHTML(rollCard(where),RARE_LEAD[where]):'<h2>変わり札の試し引き</h2><p class="lead">同じ妖怪でも、パワー・キーワード・効果が毎回変わります。引きたい場所を選んでください。ここで引いた札はデッキには入りません。</p>';
- showScreen(`<div class="wrap">${body}<div class="btns">${b('boss','ボス')}${b('event','「？」')}${b('chant','呪文を唱える')}</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-go="title">タイトルへ戻る</button></div></div>`);
-}
-// 呪文の練習：唱えるとどんな札が出るかを見るだけ
-function showTryChant(v){
- const r=v?readSpell(v):{};
- showScreen(`<div class="wrap">${r.id?rareHTML(r.id,RARE_LEAD.shrine):'<h2>呪文を唱える</h2><p class="lead">呪文を入れると、どんな札が出るかを見られます。ここで出した札はデッキには入りません。</p>'}${spellForm('try-chant',r.err)}<div class="btns"><button class="btn ghost" data-go="try">試し引きへ戻る</button></div></div>`);
- if(r.err) $('#spell').value=v;
 }
 // 最後のボスのあとは、これで旅がおわり（結果の画面へ）
 function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.includes(RUN.kind)) startChant(); else afterChant(); }
