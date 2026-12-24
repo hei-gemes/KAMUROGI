@@ -41,7 +41,7 @@ function barHTML(sk){
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i<s.life?'':'off'}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${G.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
- const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span><button class="ic" data-a="menu" data-t="rules" aria-label="メニュー（あそびかた・中断）">≡</button>`:`<span class="st">山札${s.deck.length}</span><button class="ic q" data-a="menu" data-t="kw" aria-label="アイコンの説明">？</button><button class="ic" data-a="menu" data-t="deck">デッキ</button>`;
+ const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span>`:`<span class="st">山札${s.deck.length}</span><button class="ic q" data-a="menu" data-t="kw" aria-label="アイコンの説明">？</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
 function midHTML(){
@@ -111,14 +111,47 @@ function confirmHTML(){
  const c=UI.confirm;
  return `<div class="box cf" role="dialog" aria-modal="true"><h2>${c.title}</h2>${c.sub?`<p class="cfs">${c.sub}</p>`:''}<div class="btns"><button class="btn" data-a="cf-ok">${c.ok||'決定'}</button><button class="btn ghost" data-a="cf-no">戻る</button></div></div>`;
 }
+/* ---------- 右上のアイコン（マップ・デッキ・メニュー） ---------- */
+// 旅のあいだは、どの画面でも上に出す。開いた画面を閉じると、もとの画面にそのまま戻る
+const NAV_ICON={
+ map:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 3.5v14.5M15 6v14.5"/></svg>',
+ deck:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="11.5" height="16" rx="1.8"/><path d="M5.5 6v13.2a2.3 2.3 0 0 0 2.3 2.3H16"/></svg>',
+ menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/></svg>'
+};
+// 開いている画面が、どのアイコンのものか
+const navOf=t=>t==='map'||t==='deck'?t:'menu';
+function hereLabel(){
+ const n=RUN.pos==null?null:RUN.map.nodes[RUN.pos];
+ return `${RUN.floor+1}階・${!n?'入口':n.t==='boss'?'ボス':`${n.r+1}マス目`}`;
+}
+function renderNav(){
+ const el=$('#nav'),on=!!RUN&&!RUN.done;
+ $('#app').classList.toggle('run',on);
+ el.classList.toggle('off',!!UI.confirm); // 確認の途中は押せない
+ const cur=UI.menu?navOf(UI.menu.tab):'';
+ const b=(k,t,lab,num)=>`<button class="nv${cur===k?' on':''}" data-a="menu" data-t="${t}" data-nav="${k}" aria-label="${lab}" aria-expanded="${cur===k}"${UI.confirm?' disabled':''}>${NAV_ICON[k]}${num!=null?`<i>${num}</i>`:''}</button>`;
+ const h=on?`<span class="here">${hereLabel()}</span>${b('map','map','マップを見る')}${b('deck','deck',`デッキを見る（${RUN.deck.length}枚）`,RUN.deck.length)}${b('menu','rules','メニュー（あそびかた・設定・中断）')}`:'';
+ if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; }
+}
+// マップを見るだけの画面
+function mapView(){
+ const boss=FOES[RUN.map.boss];
+ return `<p class="note">この階のボス：${boss.name}（${boss.desc}）</p>${legendHTML()}${mapHTML(true)}`;
+}
 const TABS={rules:'あそびかた',kw:'アイコン',deck:'デッキ',log:'記録'};
 function menuHTML(){
- const m=UI.menu,tabs=G?['rules','kw','deck','log']:['rules','kw','deck'];
+ const m=UI.menu;
+ // 旅のあいだのマップとデッキは、右上のアイコンからひとつの画面として開く
+ if(RUN&&(m.tab==='map'||m.tab==='deck')){
+  const isMap=m.tab==='map';
+  return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs vh"><h2>${isMap?`マップ<small>${hereLabel()}</small>`:`デッキ<small>${RUN.deck.length}枚</small>`}</h2></div>${isMap?mapView():deckTab()}<div class="mfoot">${isMap?'':pickHTML()}<div class="btns"><button class="btn" data-a="x">閉じる</button></div></div></div>`;
+ }
+ const tabs=RUN?(G?['rules','kw','log']:['rules','kw']):['rules','kw','deck'];
  if(!tabs.includes(m.tab)) m.tab='rules';
  const body={rules:rulesTab,kw:kwTab,deck:deckTab,log:logTab}[m.tab]();
  // ランの途中（マップ・戦い）は、中断とやめるボタンを出す
  const ops=RUN?`<div class="runops"><button class="btn ghost" data-go="suspend">中断してタイトルへ</button><button class="btn ghost warn" data-go="quit">このランをやめる</button></div>`:'';
- return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab${t===m.tab?' on':''}" role="tab" aria-selected="${t===m.tab}" data-tab="${t}">${TABS[t]}</button>`).join('')}</div>${body}<div class="mfoot"><div class="btns"><button class="btn" data-a="x">閉じる</button></div>${ops}</div></div>`;
+ return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab${t===m.tab?' on':''}" role="tab" aria-selected="${t===m.tab}" data-tab="${t}">${TABS[t]}</button>`).join('')}</div>${body}<div class="mfoot">${m.tab==='deck'?pickHTML():''}<div class="btns"><button class="btn" data-a="x">閉じる</button></div>${ops}</div></div>`;
 }
 function rulesTab(){
  return `<h3>目的</h3><p>相手のライフを0にしたら勝ち。</p>
@@ -140,9 +173,14 @@ const byP=(a,b)=>C[a].p-C[b].p;
 function cardRow(ids){
  return ids.length?`<div class="mrow">${ids.map(id=>`<button class="mc${UI.menu.pick===id?' on':''}" data-mi="${id}" aria-label="${C[id].n}">${cardHTML(def(id),'',true)}</button>`).join('')}</div>`:'<p class="none">なし</p>';
 }
-function deckTab(){
+// 選んだ札の説明。一覧のどこをタップしても見えるように、画面の下に出す
+function pickHTML(){
  const pk=UI.menu.pick;
- const det=pk?`<div class="mdet">${zoomCardHTML(def(pk))}<div><b>${C[pk].n}</b>${infoHTML(def(pk))}</div></div>`:'<p class="note">札をタップすると、くわしい説明が出ます。</p>';
+ return pk?`<div class="mdet">${zoomCardHTML(def(pk))}<div><b>${C[pk].n}</b>${infoHTML(def(pk))}</div></div>`:'';
+}
+function deckTab(){
+ const tip='<p class="note">札をタップすると、くわしい説明が出ます。</p>';
+ const rel=RUN&&RUN.relic?RELICS.find(r=>r.id===RUN.relic):null,charm=rel?`<p class="note">お守り：${rel.n}（${rel.d}）</p>`:'';
  if(G){
   const p=G.p,e=G.e;
   const groups=[
@@ -153,11 +191,11 @@ function deckTab(){
    ['捨て札',p.disc.slice()],
    ['相手に奪われた札',e.field.filter(c=>c.o==='p').map(c=>c.id).concat(p.gone)]
   ];
-  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。</p>${det}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${spellListHTML()}`;
+  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。札をタップすると、くわしい説明が出ます。</p>${charm}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${G.rest.length?`<h3>この戦いでは使わない札（${G.rest.length}）</h3>${cardRow(G.rest.slice().sort(byP))}`:''}${spellListHTML()}`;
  }
- if(!RUN) return det+STARTERS.map(s=>`<h3>はじめのデッキ：${s.n}（10枚）</h3>${cardRow(s.deck.slice().sort(byP))}`).join('');
+ if(!RUN) return tip+STARTERS.map(s=>`<h3>はじめのデッキ：${s.n}（10枚）</h3>${cardRow(s.deck.slice().sort(byP))}`).join('');
  const ids=RUN.deck.slice().sort(byP);
- return `${det}<h3>あなたのデッキ（${ids.length}枚）</h3>${cardRow(ids)}${spellListHTML()}`;
+ return `${tip}${charm}${cardRow(ids)}${spellListHTML()}`;
 }
 function logTab(){
  return `<ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
@@ -172,16 +210,19 @@ function renderModal(){
  const m=$('#modal');
  let h='',k='';
  if(UI.confirm){ h=confirmHTML(); k='cf'; }
- else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
  else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab; }
+ else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
  else if(UI.learn){ h=learnHTML(); k='learn'; }
  else if(UI.look){ h=lookHTML(); k='look'; }
+ renderNav();
  renderZoom();
  if(h===lastModal.h) return;
  // 同じタブを開いたまま中身だけ変わったときは、スクロール位置を保つ
  const old=m.querySelector('.box'),y=old&&k===lastModal.k?old.scrollTop:0;
  m.innerHTML=h; m.classList.toggle('on',!!h);
+ const fresh=k!==lastModal.k;
  lastModal={h,k};
+ if(fresh&&k==='menu:map') scrollToHere(m.querySelector('.box'));
  if(y){ const nb=m.querySelector('.box'); if(nb) nb.scrollTop=y; }
 }
 

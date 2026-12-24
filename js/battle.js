@@ -2,7 +2,7 @@
 'use strict';
 
 /* ---------- 入力待ち ---------- */
-function ask(mode,data){ return new Promise(res=>{ UI.mode=mode; UI.data=data||{}; UI.res=res; UI.sel=null; UI.info=null; UI.peek=false; UI.confirm=null; UI.menu=null; render(); }); }
+function ask(mode,data){ return new Promise(res=>{ UI.mode=mode; UI.data=data||{}; UI.res=res; UI.sel=null; UI.info=null; UI.peek=false; UI.confirm=null; render(); }); }
 function answer(v){ const r=UI.res; UI.mode='wait'; UI.data=null; UI.res=null; UI.sel=null; UI.info=null; UI.peek=false; UI.confirm=null; render(); if(r) r(v); }
 // 確認ダイアログ（設定でオフなら、すぐ実行）
 function confirmThen(title,sub,fn,ok){ if(!SETTINGS.confirm) return fn(); UI.confirm={title,sub,fn,ok}; render(); }

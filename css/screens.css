@@ -133,3 +133,10 @@
 .spls small{display:block;color:var(--dim);font-size:12px}
 .spls .spl{font-size:17px;flex:none}
 .spls .note{margin:0 0 8px}
+
+/* 見るだけのマップ（右上のアイコンから開いたとき） */
+.box .legend{margin:8px 0 10px;padding:0}
+.box .legend li{margin:0;font-size:13px}
+.map.view .mn{cursor:default}
+.map.view .mn.reach{animation:none}
+.map.view .mn.cur::after{content:"今ここ";position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);background:var(--shu);color:#fff;font:700 10px/15px "Zen Maru Gothic",sans-serif;padding:0 6px;border-radius:8px;white-space:nowrap}

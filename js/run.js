@@ -72,11 +72,14 @@ function battleDeck(){
 // 戦いの途中はセーブできないので、閉じたらその戦いを同じ配り方で最初からやり直す
 function startBattle(saved){
  const st=FOES[RUN.foe];
- uid=0;
+ uid=0; UI.menu=null;
  const pl=RUN.relic==='magatama'?4:3,pb=RUN.relic==='kitsunemen'?3:2;
  const b=saved||{turn:Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
- G={turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
+ // rest＝デッキのうち、この戦いでは使わない札
+ const rest=RUN.deck.slice();
+ for(const id of b.pDeck){ const i=rest.indexOf(id); if(i>=0) rest.splice(i,1); }
+ G={rest,turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
   p:{key:'p',name:'あなた',life:pl,max:pl,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
   e:{key:'e',name:st.name,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
  refill(G.p); refill(G.e);
@@ -84,7 +87,7 @@ function startBattle(saved){
  UI.mode='wait';
  say(`${saved?'（続きから）':''}${RUN.floor+1}階・${NODE[RUN.kind].n}：${st.name}との勝負！先攻は${nm(G.turn)}`);
  render();
- setTimeout(battleLoop,window.__fast?0:1300);
+ wait(1300).then(battleLoop);
 }
 
 /* ---------- 報酬とお守り ---------- */
@@ -139,7 +142,7 @@ function drawRelic(){
 }
 
 function showEnd(win){
- G=null;
+ G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）
  clearRun();
  showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
 }

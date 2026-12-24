@@ -170,3 +170,27 @@
 #app[data-stage] .hand{background:linear-gradient(#0000,#000a)}
 #app[data-stage] .bar{text-shadow:0 1px 3px #000}
 .mdet .zw{display:inline-block;margin:0}
+
+/* 旅のあいだ、いつも上に出ている帯：今いるところと、マップ・デッキ（枚数）・メニューのアイコン */
+#nav{display:none}
+#app.run{--nav:44px}
+#app.run #nav{position:relative;z-index:60;flex:none;height:var(--nav);display:flex;align-items:center;gap:4px;padding:0 8px 0 14px;background:var(--deep);border-bottom:1px solid var(--edge)}
+.here{margin-right:auto;font-size:13px;font-weight:700;color:var(--dim)}
+.nv{position:relative;width:48px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--wa);padding:0;cursor:pointer}
+.nv svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.nv i{position:absolute;right:1px;bottom:1px;min-width:19px;height:17px;padding:0 4px;border-radius:9px;background:var(--shu);color:#fff;font:700 11px/17px "Zen Maru Gothic",sans-serif;text-align:center}
+.nv.on{background:var(--wa);color:var(--ink)}
+.nv:focus-visible{outline:3px solid var(--wa);outline-offset:-1px}
+#nav.off .nv{opacity:.4;cursor:default}
+#app.run #scr{top:calc(var(--nav) + env(safe-area-inset-top,0px));padding-top:20px}
+#app.run .modal{padding-top:calc(var(--nav) + env(safe-area-inset-top,0px) + 12px)}
+.tabs.vh{padding:14px 0 10px}
+.tabs.vh h2{margin:0}
+.tabs.vh small{margin-left:10px;font:700 14px/1 "Zen Maru Gothic",sans-serif;color:var(--dim)}
+.mfoot .mdet{margin:0 0 12px;max-height:42vh;overflow:auto}
+/* 背の低い画面（iPhone SE など）では、帯が増えたぶん場の余白をつめる */
+@media (max-height:620px){#app.run{--nav:40px}.nv{height:36px}#app.run .bar{padding-top:4px;padding-bottom:4px}#app.run .fld{min-height:104px;padding-top:4px;padding-bottom:4px}}
+@media (max-height:700px){#app.run .fld.two .cd{width:48px}}
+@media (max-height:620px){#app.run .fld.two{gap:4px 5px}#app.run .fld.two .cd{width:40px}#app.run .mid{min-height:60px;padding:4px 12px}}
+/* 札の一覧は1段に5枚 */
+.mrow .mc .cd{width:56px;margin:0}

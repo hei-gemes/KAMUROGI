@@ -54,7 +54,12 @@ function onTap(t){
  if(a){
   const m=UI.mode;
   switch(a){
-   case 'menu': UI.menu={tab:ds.t||'rules',pick:null}; return render();
+   case 'menu':
+    // 右上のアイコン：同じものをもう一度押したら閉じる。マップの画面では、今いるところへスクロール
+    if(ds.nav&&UI.menu&&navOf(UI.menu.tab)===ds.nav) UI.menu=null;
+    else if(ds.nav==='map'&&!G&&scr.querySelector('.map')){ UI.menu=null; render(); return scrollToHere(scr); }
+    else UI.menu={tab:ds.t||'rules',pick:null};
+    return render();
    case 'x': closeTop(); return render();
    case 'cf-ok': { const f=UI.confirm&&UI.confirm.fn; UI.confirm=null; if(f) f(); return render(); }
    case 'cf-no': UI.confirm=null; return render();
@@ -91,8 +96,8 @@ document.addEventListener('click',e=>{
  // ダイアログの外側（暗いところ）をタップ
  if(e.target.id==='modal'){
   if(UI.confirm){ UI.confirm=null; return render(); }
-  if(G&&UI.mode==='steal'){ UI.peek=true; return render(); }
-  closeTop(); render();
+  if(!closeTop()&&G&&UI.mode==='steal') UI.peek=true;
+  render();
   return;
  }
  // 詳細シートの外側をタップ → シートを閉じる

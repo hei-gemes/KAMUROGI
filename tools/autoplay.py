@@ -25,6 +25,17 @@ STEP_JS = """
     const q = s => scr.querySelector(s);
     const cf = document.querySelector('#modal.on [data-a=cf-ok]');
     if (cf) { cf.click(); return 'cf'; }
+    // ui モード：ときどき右上のアイコン（マップ・デッキ・メニュー）を開いて閉じ、もとの画面が変わっていないかを確かめる
+    if (window.__ui && d.RUN && !d.RUN.done && Math.random() < 0.2) {
+      const nv = [...document.querySelectorAll('#nav .nv')], before = scr.innerHTML, learn = d.UI.learn;
+      if (nv.length !== 3) return 'nav-missing!';
+      nv[Math.floor(Math.random()*3)].click();
+      if (d.UI.menu) {
+        const mi = document.querySelector('#modal [data-mi]'); if (mi) mi.click();
+        document.querySelector('#modal [data-a=x]').click();
+      }
+      return d.UI.menu || scr.innerHTML !== before || d.UI.learn !== learn ? 'nav-changed!' : 'nav';
+    }
     if (q('[data-starter]')) { const ss=[...scr.querySelectorAll('[data-starter]')]; const s=(window.__starter&&q('[data-starter='+window.__starter+']'))||ss[Math.floor(Math.random()*ss.length)]; s.click(); q('[data-go=starter-ok]').click(); return 'starter'; }
     if (q('[data-pin]')) { const ps=[...scr.querySelectorAll('[data-pin]')].filter(b=>!b.disabled); if(ps.length) ps[Math.floor(Math.random()*ps.length)].click(); document.querySelector('#scr [data-go=map]').click(); return 'pins'; }
     if (q('.map')) {
@@ -67,8 +78,8 @@ STEP_JS = """
     const qa = s => document.querySelector(s);
     const click = s => { const el = qa(s); if (!el) return false; el.click(); return true; };
     if (qa('#modal.on [data-a=cf-ok]')) { click('#modal [data-a=cf-ok]'); return 'cf'; }
-    if (UI.menu && qa('#modal.on [data-tab]')) { if (Math.random()<0.5) { const ts=[...document.querySelectorAll('#modal [data-tab]')]; ts[Math.floor(Math.random()*ts.length)].click(); const mi=document.querySelector('#modal [data-mi]'); if (mi) mi.click(); } if (Math.random()<0.5) click('#modal [data-a=x]'); else qa('#modal').click(); return 'menu'; }
-    if (Math.random() < 0.03 && m !== 'wait' && !qa('#modal.on')) { click('[data-a=menu]'); return 'open-menu'; }
+    if (UI.menu) { if (Math.random()<0.5) { const ts=[...document.querySelectorAll('#modal [data-tab]')]; if (ts.length) ts[Math.floor(Math.random()*ts.length)].click(); const mi=document.querySelector('#modal [data-mi]'); if (mi) mi.click(); } if (Math.random()<0.5) click('#modal [data-a=x]'); else qa('#modal').click(); return 'menu'; }
+    if (Math.random() < 0.05 && m !== 'none') { const nv = [...document.querySelectorAll('#nav .nv')]; nv[Math.floor(Math.random()*nv.length)].click(); return 'open-menu'; }
     const sheetBtn = qa('#sheet.on [data-a=play], #sheet.on [data-a=atk], #sheet.on [data-a=pick]');
     if (sheetBtn && !sheetBtn.disabled) { sheetBtn.click(); return 'sheet'; }
     if (m === 'act') {
@@ -171,7 +182,7 @@ with sync_playwright() as pw:
                     print('STUCK', snap, r); break
             else:
                 same = 0; last = snap
-        if 'no-options' in r or 'no-cand' in r or 'no-reach' in r:
+        if 'no-options' in r or 'no-cand' in r or 'no-reach' in r or r.startswith('nav-'):
             print('BAD', r, pg.evaluate(SNAP_JS)); break
         # save モード：ときどきページを読み込み直して、「つづきから」で同じ進み具合に戻るか確かめる
         if MODE == 'save' and steps % 211 == 0:
