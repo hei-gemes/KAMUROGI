@@ -71,6 +71,13 @@ async function doPlay(sk,u){
  }
  return stolen;
 }
+// sk が手札をランダムに n 枚捨てる（by＝効果を出した札の名前）
+function discard(by,sk,n){
+ const s=G[sk],out=[];
+ for(let k=0;k<n&&s.hand.length;k++){ const d=s.hand.splice(rnd(s.hand.length),1)[0]; s.disc.push(d.id); out.push(C[d.id].n); }
+ refill(s);
+ say(out.length?`「${by}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${by}」：捨てる手札がない`);
+}
 async function onPlay(sk,c){
  const f=C[c.id].fx;
  if(!f||f.t[0]!=='P') return;
@@ -79,17 +86,22 @@ async function onPlay(sk,c){
  if(f.t==='P_DMG'){ say(`「${n}」：${nm(ok)}のライフ-${f.n}`); hurt(ok,f.n); }
  else if(f.t==='P_HEAL'){ s.life=Math.min(5,s.life+f.n); say(`「${n}」：${nm(sk)}のライフ+${f.n}`); }
  else if(f.t==='P_DIS'){
-  const out=[];
-  for(let k=0;k<f.n&&o.hand.length;k++){ const d=o.hand.splice(rnd(o.hand.length),1)[0]; o.disc.push(d.id); out.push(C[d.id].n); }
-  refill(o);
-  say(out.length?`「${n}」：${nm(ok)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
+  discard(n,ok,f.n);
  }
  else if(f.t==='P_SELF'){ say(`「${n}」：${nm(sk)}のライフ-${f.n}`); hurt(sk,f.n); }
  else if(f.t==='P_DROP'){
-  const out=[];
-  for(let k=0;k<f.n&&s.hand.length;k++){ const d=s.hand.splice(rnd(s.hand.length),1)[0]; s.disc.push(d.id); out.push(C[d.id].n); }
-  refill(s);
-  say(out.length?`「${n}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
+  discard(n,sk,f.n);
+ }
+ else if(f.t==='P_BOUNCE'){
+  const cs=o.field.slice();
+  if(cs.length){
+   render();
+   const t=await pick(sk,cs,`「${n}」：相手の手札に戻す妖怪を選ぼう`,'この妖怪を手札に戻す');
+   o.field.splice(o.field.indexOf(t),1); o.hand.push(mk(t.id,ok));
+   if(t.o&&t.o!==ok) G[t.o].gone.push(t.id);
+   say(`「${n}」：「${C[t.id].n}」を${nm(ok)}の手札に戻した`);
+  }
+  else say(`「${n}」：対象の妖怪がいない`);
  }
  else if(f.t==='P_RECALL'){
   if(s.disc.length){ const id=s.disc.splice(rnd(s.disc.length),1)[0]; const nc=mk(id,sk); s.hand.push(nc); say(`「${n}」：捨て札から「${C[id].n}」を手札に戻した`); }
@@ -133,6 +145,12 @@ async function kill(list){
    const t=await pick(sk,G[opp(sk)].field.slice(),'戦死効果：破壊する相手の妖怪を選ぼう','この妖怪を破壊する');
    await kill([t]);
   }
+  if(f&&f.t==='D_DIS'){
+   say(`「${C[c.id].n}」の戦死効果！`);
+   await burst(C[c.id].n,fxText(f),null,'fx');
+   discard(C[c.id].n,opp(sk),f.n);
+   render(); await wait(700);
+  }
  }
 }
 async function doAttack(sk,u){
@@ -144,6 +162,16 @@ async function doAttack(sk,u){
   render(); await wait(700);
   const f=C[a.id].fx;
   if(f&&f.t==='A_DMG'){ say(`「${C[a.id].n}」の攻撃効果：${nm(ok)}のライフ-${f.n}`); await burst(C[a.id].n,fxText(f),a.u,'fx'); hurt(ok,f.n); render(); await wait(500); if(G.over) break; }
+  if(f&&f.t==='A_DIS'){ await burst(C[a.id].n,fxText(f),a.u,'fx'); discard(C[a.id].n,ok,f.n); render(); await wait(700); }
+  if(f&&f.t==='A_SWEEP_LE'){
+   const cs=o.field.filter(x=>pw(x)<=f.n);
+   if(cs.length){
+    await burst(C[a.id].n,fxText(f),a.u,'fx');
+    await kill(cs);
+    // 倒した札の戦死効果で、攻撃役がいなくなることがある
+    if(!s.field.includes(a)) break;
+   }
+  }
   let b=null;
   if(has(a,'狩猟')&&o.field.length){
    if(sk==='p'){ const v=await ask('hunt',{cs:o.field.map(c=>c.u),prompt:'狩猟：ブロックさせる相手を選べる'}); b=v?o.field.find(c=>c.u===v):null; }

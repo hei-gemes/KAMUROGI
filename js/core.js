@@ -31,6 +31,7 @@ function pw(c){
  const d=C[c.id],sk=ctrlOf(c); let v=d.p;
  if(sk){
   if(d.fx&&d.fx.t==='S_MYTURN'&&G.turn===sk) v+=d.fx.n;
+  if(d.fx&&d.fx.t==='S_OPTURN'&&G.turn!==sk) v+=d.fx.n;
   for(const o of G[sk].field){ const f=C[o.id].fx; if(o!==c&&f&&f.t==='S_ALLY') v+=f.n; }
   if(sk==='p'&&RUN&&RUN.relic==='kozuchi') v+=1;
  }

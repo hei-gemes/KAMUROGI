@@ -2,6 +2,7 @@
 // バランス調整は基本的にこのファイルだけ触ればOK
 //   n=名前 r=振り仮名（漢字の名前だけ。カタカナ・ひらがなの名前はなし） g=絵がない札の仮の漢字 p=パワー k=キーワード fx=効果
 //   効果の種類は README の「効果の種類」を参照
+//   どの札にも持ち味があるように、ただの上位互換・下位互換は作らない（node tools/test_cards.js で確かめる）
 'use strict';
 
 const KW={狂乱:'狂',狩猟:'狩',猛毒:'毒',隠密:'隠',強靭:'靭'};
@@ -11,18 +12,18 @@ const C={
  amaterasu:{n:'アマテラス',g:'日',p:8,k:[],fx:{t:'S_ALLY',n:1}},
  susanoo:{n:'スサノオ',g:'嵐',p:8,k:['狂乱']},
  tsukuyomi:{n:'ツクヨミ',g:'月',p:5,k:['隠密'],fx:{t:'P_DIS',n:1}},
- kushinada:{n:'クシナダ',g:'櫛',p:2,k:[],fx:{t:'P_HEAL',n:1}},
+ kushinada:{n:'クシナダ',g:'櫛',p:2,k:['強靭'],fx:{t:'P_HEAL',n:1}},
  izanagi:{n:'イザナギ',g:'凪',p:6,k:[],fx:{t:'P_RECALL'}},
  izanami:{n:'イザナミ',g:'冥',p:7,k:[],fx:{t:'P_KILL_LE',n:4}},
  okuninushi:{n:'オオクニヌシ',g:'国',p:5,k:[],fx:{t:'P_HEAL',n:1}},
  sukuna:{n:'スクナビコナ',g:'少',p:1,k:['隠密'],fx:{t:'P_HEAL',n:1}},
- takemikazuchi:{n:'タケミカヅチ',g:'雷',p:7,k:[],fx:{t:'A_DMG',n:1}},
- uzume:{n:'アメノウズメ',g:'舞',p:2,k:[],fx:{t:'S_ALLY',n:1}},
- sarutahiko:{n:'サルタヒコ',g:'導',p:4,k:['狩猟']},
- omoikane:{n:'オモイカネ',g:'思',p:3,k:[],fx:{t:'P_RECALL'}},
+ takemikazuchi:{n:'タケミカヅチ',g:'雷',p:7,k:[],fx:{t:'S_MYTURN',n:3}},
+ uzume:{n:'アメノウズメ',g:'舞',p:2,k:[],fx:{t:'S_ALLY',n:2}},
+ sarutahiko:{n:'サルタヒコ',g:'導',p:4,k:['狩猟'],fx:{t:'S_ALLY',n:1}},
+ omoikane:{n:'オモイカネ',g:'思',p:3,k:[],fx:{t:'P_DIS',n:2}},
  yamato:{n:'ヤマトタケル',g:'剣',p:6,k:['狩猟']},
  tajikarao:{n:'アメノタヂカラオ',g:'力',p:5,k:['強靭'],fx:{t:'S_MYTURN',n:2}},
- watatsumi:{n:'ワタツミ',g:'潮',p:6,k:[],fx:{t:'P_SWEEP_LE',n:2}},
+ watatsumi:{n:'ワタツミ',g:'潮',p:6,k:[],fx:{t:'P_BOUNCE'}},
  // ── 大妖怪・英雄 ──
  orochi:{n:'八岐大蛇',r:'やまたのおろち',g:'蛇',p:10,k:[]},
  yatagarasu:{n:'八咫烏',r:'やたがらす',g:'烏',p:2,k:['隠密'],fx:{t:'P_DMG',n:1}},
@@ -36,21 +37,21 @@ const C={
  tamamo:{n:'玉藻前',r:'たまものまえ',g:'玉',p:4,k:[],fx:{t:'P_STEAL_LE',n:5}},
  gasha:{n:'がしゃどくろ',g:'骨',p:7,k:[],fx:{t:'P_SWEEP_LE',n:3}},
  ushioni:{n:'牛鬼',r:'うしおに',g:'牛',p:7,k:[],fx:{t:'D_KILL'}},
- tsuchigumo:{n:'土蜘蛛',r:'つちぐも',g:'蜘',p:5,k:['猛毒']},
- daidara:{n:'ダイダラボッチ',g:'巨',p:9,k:[]},
- ibaraki:{n:'茨木童子',r:'いばらきどうじ',g:'茨',p:6,k:['狂乱']},
- ura:{n:'温羅',r:'うら',g:'温',p:7,k:['狂乱']},
+ tsuchigumo:{n:'土蜘蛛',r:'つちぐも',g:'蜘',p:5,k:['猛毒'],fx:{t:'S_OPTURN',n:2}},
+ daidara:{n:'ダイダラボッチ',g:'巨',p:9,k:[],fx:{t:'A_SWEEP_LE',n:2}},
+ ibaraki:{n:'茨木童子',r:'いばらきどうじ',g:'茨',p:6,k:['狂乱'],fx:{t:'D_KILL'}},
+ ura:{n:'温羅',r:'うら',g:'温',p:7,k:['狂乱','強靭']},
  // ── 妖怪 ──
- kappa:{n:'河童',r:'かっぱ',g:'河',p:3,k:['猛毒']},
+ kappa:{n:'河童',r:'かっぱ',g:'河',p:3,k:['猛毒'],fx:{t:'P_HEAL',n:1}},
  zashiki:{n:'座敷童子',r:'ざしきわらし',g:'童',p:2,k:['強靭'],fx:{t:'P_RECALL'}},
  nurarihyon:{n:'ぬらりひょん',g:'瓢',p:3,k:['隠密'],fx:{t:'S_ALLY',n:1}},
- kamaitachi:{n:'鎌鼬',r:'かまいたち',g:'鎌',p:3,k:['狂乱']},
- umibouzu:{n:'海坊主',r:'うみぼうず',g:'海',p:7,k:['強靭']},
+ kamaitachi:{n:'鎌鼬',r:'かまいたち',g:'鎌',p:3,k:['狂乱'],fx:{t:'S_MYTURN',n:2}},
+ umibouzu:{n:'海坊主',r:'うみぼうず',g:'海',p:7,k:['強靭'],fx:{t:'P_DIS',n:1}},
  nurikabe:{n:'塗壁',r:'ぬりかべ',g:'壁',p:5,k:['強靭'],fx:{t:'S_ALLY',n:1}},
- nekomata:{n:'猫又',r:'ねこまた',g:'猫',p:5,k:['狂乱']},
+ nekomata:{n:'猫又',r:'ねこまた',g:'猫',p:5,k:['狂乱'],fx:{t:'P_RECALL'}},
  ittan:{n:'一反木綿',r:'いったんもめん',g:'布',p:2,k:['隠密'],fx:{t:'S_MYTURN',n:3}},
- hitotsume:{n:'一つ目小僧',r:'ひとつめこぞう',g:'目',p:1,k:['猛毒']},
- sunekosuri:{n:'すねこすり',g:'脛',p:1,k:['隠密'],fx:{t:'P_DIS',n:1}},
+ hitotsume:{n:'一つ目小僧',r:'ひとつめこぞう',g:'目',p:1,k:['猛毒'],fx:{t:'D_DIS',n:1}},
+ sunekosuri:{n:'すねこすり',g:'脛',p:1,k:['隠密'],fx:{t:'A_DIS',n:1}},
  gaki:{n:'餓鬼',r:'がき',g:'餓',p:2,k:[],fx:{t:'A_DMG',n:1}}
 };
 // イラストがある札（img/cards/<id>.webp を置いたら、ここに id を足す。推奨 1000×1400px、文字や枠は描かない）
@@ -153,11 +154,16 @@ function fxText(f){
   P_KILL_LE:`プレイ：相手のパワー${n}以下の妖怪1体を破壊`,
   P_STEAL_LE:`プレイ：相手のパワー${n}以下の妖怪1体を奪う`,
   P_SWEEP_LE:`プレイ：相手のパワー${n}以下の妖怪をすべて破壊`,
+  P_BOUNCE:'プレイ：相手の妖怪1体を相手の手札に戻す',
   P_SELF:`プレイ：自分はライフを${n}失う`,
   P_DROP:`プレイ：自分の手札をランダムに${n}枚捨てる`,
   A_DMG:`攻撃：相手はライフを${n}失う`,
+  A_DIS:`攻撃：相手は手札をランダムに${n}枚捨てる`,
+  A_SWEEP_LE:`攻撃：相手のパワー${n}以下の妖怪をすべて破壊`,
+  D_DIS:`戦死：相手は手札をランダムに${n}枚捨てる`,
   D_KILL:'戦死：相手の妖怪1体を破壊',
   S_MYTURN:`自分の手番中はパワー+${n}`,
+  S_OPTURN:`相手の手番中はパワー+${n}`,
   S_ALLY:`自分の場のほかの妖怪はパワー+${n}`
  })[f.t];
 }
