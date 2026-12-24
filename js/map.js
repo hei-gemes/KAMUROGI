@@ -120,10 +120,8 @@ function enterNode(i){
 
 /* ---------- 「？」マス ---------- */
 function startEvent(){
- // 祠で札をもらえるのは、1回の旅で1枚まで。もらったあとは、祠は出ない
- let k=!RUN.spelled&&RUN.dry>=SHRINE_WAIT&&loadBook().some(s=>!RUN.deck.includes(readSpell(s).id))?'shrine':wpick({...EVENTS,shrine:RUN.spelled?0:EVENTS.shrine});
+ let k=wpick(EVENTS);
  if(k==='burn'&&RUN.deck.length<=10) k='card'; // デッキが10枚以下なら手放せないので、札を拾うほうに
- RUN.dry=k==='shrine'?0:RUN.dry+1;
  RUN.ev={k,tale:rnd(RND_TALES.length),open:false,opts:k==='card'?pickRewardOpts().slice(0,2):k==='rare'?[rollCard('event')]:null};
  evSel=null; evMsg='';
  saveRun('event');
@@ -146,18 +144,18 @@ function drawEvent(){
   // 呪文が通ると、opts に札が入る（spell.js の readSpell）
   evSel=ev.opts?ev.opts[0]:null;
   body=evSel?`${rareHTML(evSel,RARE_LEAD.shrine)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`
-   :`<h2>古い祠</h2><p class="lead">苔むした祠がある。ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p><div class="spell"><input id="spell" type="text" inputmode="text" maxlength="24" placeholder="ひらがなで呪文を入力" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="呪文"><button class="btn" data-go="chant">唱える</button></div>${evMsg?`<p class="hint" role="status">${evMsg}</p>`:''}<div class="btns"><button class="btn ghost" data-go="book">呪文帳を見る</button><button class="btn ghost" data-go="ev-leave">立ち去る</button></div>`;
+   :`<h2>${ev.from?'呪文の祠':'古い祠'}</h2><p class="lead">${ev.from?`${ev.from==='boss'?'ぬし':'強敵'}が消えたあとに、光る祠があらわれた。`:'苔むした祠がある。'}ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p>${spellForm('chant',evMsg)}<div class="btns"><button class="btn ghost" data-go="ev-leave">唱えずに進む</button></div>`;
  } else {
   body=`<h2>待ち伏せ</h2><p class="lead">草むらから妖怪が飛び出してきた！逃げられそうにない。勝てば札を1枚選べる。</p><div class="btns"><button class="btn" data-go="ambush">戦う</button></div>`;
  }
- showScreen(`<div class="wrap ev"><p class="evk">「？」のマス</p>${body}</div>`);
+ showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`);
 }
 function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); drawEvent(); } }
 function chant(){
  const v=($('#spell')||{}).value||'',r=readSpell(v);
- // 今の旅で手に入れた札を、その場で増やすことはできない
- const have=r.id&&RUN.deck.includes(r.id);
- evMsg=have?`「${C[r.id].n}」の札は、もうデッキにある。別の呪文を唱えよう`:r.err||'';
+ // 同じ札は、1回の旅で1枚まで（強い札1枚の使い回しより、いろいろ集めた人が得をするように）
+ const have=r.id&&RUN.found.includes(r.id);
+ evMsg=have?`この「${C[r.id].n}」は、もうこの旅で手に入れている。別の呪文を唱えよう`:r.err||'';
  if(r.id&&!have){ RUN.ev.opts=[r.id]; saveRun('event'); return drawEvent(); }
  drawEvent();
  const inp=$('#spell'); if(inp) inp.value=v;
@@ -166,7 +164,14 @@ function burnCard(i){
  RUN.deck.splice(i,1);
  RUN.pins=RUN.pins.filter(x=>x!==i).map(x=>x>i?x-1:x);
 }
-function eventDone(){ RUN.ev=null; evSel=null; evMsg=''; showMap(); }
+function eventDone(){ const from=RUN.ev.from; RUN.ev=null; evSel=null; evMsg=''; if(from) afterChant(); else showMap(); }
+// エリートとボスに勝って、ごほうびを選んだあとの祠
+function startChant(){
+ RUN.ev={k:'shrine',from:RUN.kind,opts:null};
+ evSel=null; evMsg='';
+ saveRun('event');
+ drawEvent();
+}
 function startAmbush(){
  RUN.ev=null; RUN.kind='zako';
  RUN.foe=zakoFoe(RUN.map.nodes[RUN.pos]);

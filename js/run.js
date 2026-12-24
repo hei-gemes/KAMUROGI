@@ -3,7 +3,7 @@
 
 const scr=$('#scr');
 function showScreen(html){
- UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false; UI.look=null; UI.zoom=null; UI.learn=null; UI.book=false;
+ UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false; UI.look=null; UI.zoom=null; UI.learn=null;
  $('#sheet').classList.remove('on');
  $('#fxl').innerHTML=''; $('#fxl').dataset.t='';
  scr.innerHTML=html; scr.classList.add('on'); scr.scrollTop=0;
@@ -18,7 +18,7 @@ function showTitle(){
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
  const info=s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'';
- showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('amaterasu'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button><button class="btn ghost" data-go="book">呪文帳</button><button class="btn ghost" data-go="try">変わり札の試し引き</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
+ showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('amaterasu'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button><button class="btn ghost" data-go="try">変わり札の試し引き</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
@@ -27,7 +27,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,relicDue:false,dry:0,spelled:false};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,relicDue:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -119,12 +119,21 @@ function rareBackHTML(tale,go){
 // 試し引き（試作用）：タイトルから、変わり札がどんな感じで出るかを何度でも見られる。デッキやセーブには影響しない
 // 「？」は、本番と同じように裏向きから始まる（open＝めくったあと）
 function showTry(where,open){
+ if(where==='chant') return showTryChant('');
  const b=(w,t)=>`<button class="btn${w===where?'':' ghost'}" data-try="${w}">${t}</button>`;
  const body=where==='event'&&!open?rareBackHTML(pickOf(RND_TALES),'try-flip')+'<div class="btns" style="margin-bottom:12px"><button class="btn" data-go="try-flip">札をめくる</button></div>':where?rareHTML(rollCard(where),RARE_LEAD[where]):'<h2>変わり札の試し引き</h2><p class="lead">同じ妖怪でも、パワー・キーワード・効果が毎回変わります。引きたい場所を選んでください。ここで引いた札はデッキには入りません。</p>';
- showScreen(`<div class="wrap">${body}<div class="btns">${b('boss','ボス')}${b('event','「？」')}</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-go="title">タイトルへ戻る</button></div></div>`);
+ showScreen(`<div class="wrap">${body}<div class="btns">${b('boss','ボス')}${b('event','「？」')}${b('chant','呪文を唱える')}</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-go="title">タイトルへ戻る</button></div></div>`);
+}
+// 呪文の練習：唱えるとどんな札が出るかを見るだけ
+function showTryChant(v){
+ const r=v?readSpell(v):{};
+ showScreen(`<div class="wrap">${r.id?rareHTML(r.id,RARE_LEAD.shrine):'<h2>呪文を唱える</h2><p class="lead">呪文を入れると、どんな札が出るかを見られます。ここで出した札はデッキには入りません。</p>'}${spellForm('try-chant',r.err)}<div class="btns"><button class="btn ghost" data-go="try">試し引きへ戻る</button></div></div>`);
+ if(r.err) $('#spell').value=v;
 }
 // 最後のボスのあとは、これで旅がおわり（結果の画面へ）
-function afterReward(){ if(RUN.cleared) showEnd(true); else if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
+function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.includes(RUN.kind)) startChant(); else afterChant(); }
+// 呪文を唱えおわったら（唱えない戦いのあとは、すぐに）、お守りかマップへ
+function afterChant(){ if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
 function drawRelic(){
  showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">1階のぬしを倒したしるしに、お守りを1つ持っていけます。最後まで効果が続きます。</p>${RELICS.map(r=>`<button class="rel${relicSel===r.id?' on':''}" data-relic="${r.id}" aria-pressed="${relicSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="relic-ok" ${relicSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
 }
@@ -132,5 +141,5 @@ function drawRelic(){
 function showEnd(win){
  G=null;
  clearRun();
- showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${RUN.deck.some(isRnd)?'<p class="sub">変わり札の呪文は、呪文帳に残っています</p>':''}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button>${RUN.deck.some(isRnd)?'<button class="btn ghost" data-go="book">呪文帳</button>':''}<button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
+ showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
 }

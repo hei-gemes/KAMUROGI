@@ -1,10 +1,10 @@
 // タップ操作と起動
 'use strict';
 
-// いちばん手前のダイアログを1つ閉じる（呪文帳から開いた札の説明を閉じると、呪文帳にもどる）
+// いちばん手前のダイアログを1つ閉じる
 function closeTop(){
- const k=['menu','learn','look','book'].find(x=>UI[x]);
- if(k) UI[k]=k==='book'?false:null;
+ const k=['menu','learn','look'].find(x=>UI[x]);
+ if(k) UI[k]=null;
  return !!k;
 }
 const CAND_MODES=['target','hunt','block'];
@@ -24,22 +24,20 @@ function onTap(t){
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.look){ UI.look=ds.look; return renderModal(); }
  if(ds.copy) return copySpell(t,ds.copy);
- if(ds.forget) return forgetSpell(ds.forget);
- if(ds.usespell){ UI.book=false; renderModal(); $('#spell').value=spellText(ds.usespell); return chant(); }
  if(ds.zoom){ UI.zoom={id:ds.zoom,v:+ds.zv}; return renderZoom(); }
  if(go){
   if(go==='new') newRun();
   else if(go==='cont') resumeRun();
   else if(go==='restart') askRestart();
   else if(go==='enter'){ if(mapSel!=null) enterNode(mapSel); }
-  else if(go==='ev-take'){ if(evSel){ if(RUN.ev.k==='shrine') RUN.spelled=true; gainCard(evSel,eventDone); } }
+  else if(go==='ev-take'){ if(evSel)gainCard(evSel,eventDone,RUN.ev.k==='shrine'); }
   else if(go==='ev-flip') flipCard();
   else if(go==='try-flip') showTry('event',true);
-  else if(go==='ev-leave') confirmThen('このまま進む？','このマスでは何も受け取りません',eventDone,'進む');
+  else if(go==='ev-leave'&&$('#spell')&&!$('#spell').value.trim()) eventDone();
+  else if(go==='ev-leave') confirmThen('このまま進む？','ここでは何も受け取りません',eventDone,'進む');
   else if(go==='burn-ok'){ if(evSel!=null){ const i=+evSel; confirmThen('この札を手放す？',`「${C[RUN.deck[i]].n}」がデッキからなくなります`,()=>{ burnCard(i); eventDone(); },'手放す'); } }
   else if(go==='chant') chant();
-  else if(go==='book')openBook();
-  else if(go==='note') noteSpell();
+  else if(go==='try-chant') showTryChant($('#spell').value||' ');
   else if(go==='ambush') startAmbush();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
@@ -84,7 +82,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-try],[data-copy],[data-forget],[data-usespell]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-try],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }
@@ -102,8 +100,7 @@ document.addEventListener('click',e=>{
  if(UI.sel||UI.info){ UI.sel=null; UI.info=null; render(); }
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&e.target.id==='spell'){ e.preventDefault(); chant(); return; }
- if(e.key==='Enter'&&e.target.id==='newspell'){ e.preventDefault(); noteSpell(); return; }
+ if(e.key==='Enter'&&e.target.id==='spell'){ e.preventDefault(); onTap(e.target.nextElementSibling); return; }
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u],[data-starter]')){ e.preventDefault(); onTap(e.target); }
  if(e.key==='Escape'){
   if(UI.zoom){ UI.zoom=null; return renderZoom(); }

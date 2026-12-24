@@ -1,4 +1,4 @@
-// 復活の呪文：変わり札の中身を、ひらがな8文字に変える・もどす。手に入れた呪文は「呪文帳」に残り、ランが終わっても消えない
+// 復活の呪文：変わり札の中身を、ひらがな8文字に変える・もどす。呪文はゲームには保存せず、遊ぶ人がスクショやメモで残す
 //   呪文に入っているのは「版・キャラ・キーワード・効果・パワー」の番号だけ。番号の意味は rnd.js（RND の no、KW_BIT、RFX）で決まるので、
 //   能力の数値を調整すると、古い呪文から出る札も今の数値になる
 //   守ること：下の SPELL_KANA・ビット数・まぜ方（spellMix）は変えない。変えると、これまでの呪文がすべて使えなくなる
@@ -38,7 +38,9 @@ function normSpell(s){
 }
 // 呪文 → {id} か {err:'理由'}
 function readSpell(text){
- const s=normSpell(text);
+ let s=normSpell(text);
+ // 「コピー」した文（名前＋呪文）をそのまま貼りつけたときは、最後の8文字だけを読む
+ if([...s].length>SPELL_LEN&&readSpell([...s].slice(-SPELL_LEN).join('')).id) s=[...s].slice(-SPELL_LEN).join('');
  if(!s) return {err:'呪文を入力してください'};
  if(!/^[\u3041-\u3096ー]+$/.test(s)) return {err:'呪文はひらがなで唱えよう'};
  const n=[...s].length;
@@ -57,58 +59,34 @@ function readSpell(text){
 }
 const spellText=s=>s.slice(0,4)+'　'+s.slice(4);
 
-/* ---------- 呪文帳（このブラウザに保存。ランのセーブとは別なので、負けても消えない） ---------- */
-const BOOK_KEY='kamurogi-spells';
-// 札の id ではなく呪文のまま保存する（あとで id の形が変わっても読めるように）。新しいものが先頭
-function loadBook(){
- try{ const a=JSON.parse(localStorage.getItem(BOOK_KEY)||'[]'); return Array.isArray(a)?a.filter(s=>typeof s==='string'&&readSpell(s).id):[]; }catch(e){ return []; }
-}
-function saveBook(a){ try{ localStorage.setItem(BOOK_KEY,JSON.stringify(a)); }catch(e){} }
-// 呪文帳に書く。初めての呪文なら true
-function learnSpell(id){
- const s=spellOf(id),a=loadBook();
- if(!s||a.includes(s)) return false;
- saveBook([s,...a]);
- return true;
-}
-// 札をデッキに加える。変わり札なら呪文帳にも残し、next（次の画面）のうえに呪文を大きく見せる
-function gainCard(id,next){
+/* ---------- 呪文を見せる・唱える ---------- */
+// 札をデッキに加える。変わり札なら、next（次の画面）のうえに呪文を大きく見せる（known＝呪文で出した札なので、見せなくてよい）
+//   RUN.found＝この旅で手に入れた変わり札（手放したものも含む）。同じ札は、同じ旅で2枚は出せない
+function gainCard(id,next,known){
  RUN.deck.push(id);
- const fresh=learnSpell(id);
+ if(isRnd(id)&&!RUN.found.includes(id)) RUN.found.push(id);
  next();
- if(fresh){ UI.learn=id; renderModal(); }
+ if(isRnd(id)&&!known){ UI.learn=id; renderModal(); }
 }
-
-const copyBtn=s=>`<button class="btn ghost" data-copy="${s}">コピー</button>`;
+const spellMemo=id=>`${C[id].n}（パワー${C[id].p}） ${spellText(spellOf(id))}`;
+const copyBtn=ids=>`<button class="btn ghost" data-copy="${ids.join(' ')}">${ids.length>1?'まとめてコピー':'コピー'}</button>`;
 function learnHTML(){
- const id=UI.learn,s=spellOf(id);
- return `<div class="box" role="dialog" aria-modal="true"><h2>呪文を授かった</h2><p class="cfs">${C[id].n}（パワー${C[id].p}）の呪文</p><p class="spl big">${spellText(s)}</p><p class="note">呪文帳に書きとめました。次からの旅で「？」マスの「古い祠」に着いたら、この呪文を唱えると同じ札が手に入ります。友達に教えてもOK！</p><div class="btns" style="margin-top:14px"><button class="btn" data-a="x">進む</button>${copyBtn(s)}</div></div>`;
+ const id=UI.learn;
+ return `<div class="box learn" role="dialog" aria-modal="true"><h2>呪文を授かった</h2>${cardHTML(def(id),'big',true)}<p class="cfs">${C[id].n}</p><p class="spl big">${spellText(spellOf(id))}</p><p class="note">この画面をスクショするか、メモに残しておこう。次からの旅で唱えると、同じ札が手に入ります。友達に教えてもOK！</p><div class="btns" style="margin-top:14px"><button class="btn" data-a="x">進む</button>${copyBtn([id])}</div></div>`;
 }
-// 祠で呪文を入力しているところか
-const atShrine=()=>!!(RUN&&RUN.ev&&RUN.ev.k==='shrine'&&$('#spell'));
-function bookHTML(){
- const a=loadBook(),use=atShrine();
- const rows=a.map(s=>{
-  const id=readSpell(s).id,d=C[id];
-  return `<li><button class="mc" data-look="${id}" aria-label="${d.n}のくわしい説明">${cardHTML(def(id),'',true)}</button><div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p><p class="spl">${spellText(s)}</p><div class="btns">${use?`<button class="btn" data-usespell="${s}">これを唱える</button>`:`${copyBtn(s)}<button class="btn ghost" data-forget="${s}" aria-label="${d.n}の呪文を消す">消す</button>`}</div></div></li>`;
- }).join('');
- // 祠の外では、友達に教わった呪文を書きとめておける
- const add=use?'':`<div class="spell"><input id="newspell" type="text" inputmode="text" maxlength="24" placeholder="友達の呪文を入力" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="友達の呪文"><button class="btn" data-go="note">書きとめる</button></div>${bookMsg?`<p class="hint" role="status">${bookMsg}</p>`:''}`;
- return `<div class="box tx book" role="dialog" aria-modal="true"><h2>呪文帳</h2><p class="note">${a.length?'手に入れた変わり札の呪文です。「？」マスの「古い祠」で唱えると、同じ札が手に入ります（1回の旅で1枚まで）。':'まだ何も書かれていません。ボスや「？」マスで変わり札を手に入れると、その呪文がここに残ります。'}</p>${add}${rows?`<ul class="dl">${rows}</ul>`:''}<div class="mfoot"><div class="btns"><button class="btn" data-a="x">閉じる</button></div></div></div>`;
+// この旅で手に入れた呪文の一覧（結果の画面と、メニューの「デッキ」）。1枚のスクショでまとめて残せる
+function spellListHTML(){
+ const a=RUN.found;
+ return a.length?`<div class="spls"><h3>この旅の呪文</h3><ul>${a.map(id=>`<li><span>${C[id].n}<small>パワー${C[id].p}</small></span><span class="spl">${spellText(spellOf(id))}</span></li>`).join('')}</ul><p class="note">スクショかメモで残しておくと、次の旅で唱えられます。</p>${copyBtn(a)}</div>`:'';
 }
-let bookMsg='';
-function openBook(){ bookMsg=''; UI.book=true; renderModal(); }
-function noteSpell(){
- const v=$('#newspell').value,r=readSpell(v);
- bookMsg=r.err||(learnSpell(r.id)?`「${C[r.id].n}」の呪文を書きとめた！`:`「${C[r.id].n}」の呪文は、もう書いてある`);
- renderModal();
- if(r.err) $('#newspell').value=v;
-}
-function forgetSpell(s){ bookMsg=''; confirmThen('この呪文を消す？',`「${C[readSpell(s).id].n}」の呪文が、呪文帳からなくなります`,()=>{ saveBook(loadBook().filter(x=>x!==s)); renderModal(); },'消す'); }
+// 呪文の入力欄（go＝「唱える」を押したときの動き）
+const spellForm=(go,msg)=>`<div class="spell"><input id="spell" type="text" inputmode="text" maxlength="60" placeholder="ひらがなで呪文を入力" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="呪文"><button class="btn" data-go="${go}">唱える</button></div>${msg?`<p class="hint" role="status">${msg}</p>`:''}`;
+
 // iPhoneなどで新しいコピーの機能が使えないときは、昔ながらの方法でコピーする
-async function copySpell(btn,s){
- const t=spellText(s);
+async function copySpell(btn,ids){
+ const t=ids.split(' ').map(spellMemo).join('\n'),label=btn.textContent;
  let ok=false;
+ btn.disabled=true;
  try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){
   const i=document.createElement('textarea');
   i.value=t; i.readOnly=true; i.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';
@@ -117,5 +95,5 @@ async function copySpell(btn,s){
   i.remove();
  }
  btn.textContent=ok?'コピーしました':'コピーできません';
- setTimeout(()=>{ btn.textContent='コピー'; },1600);
+ setTimeout(()=>{ btn.textContent=label; btn.disabled=false; },1600);
 }

@@ -12,8 +12,8 @@ const has=(c,k)=>C[c.id].k.includes(k);
 
 let RUN=null,G=null,uid=0,rewardOpts=[],rewardSel=null,relicSel=null,starterSel=null;
 // mode=入力待ちの種類 sel=選んだ札 info=詳細表示中の札 confirm=確認ダイアログ menu=メニュー peek=憑依の判断中に盤面を見る
-// look=戦い以外の画面で、札のくわしい説明を出している札の種類 learn=手に入れたばかりの呪文を見せている札 book=呪文帳を開いている
-const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false,look:null,zoom:null,learn:null,book:false};
+// look=戦い以外の画面で、札のくわしい説明を出している札の種類 learn=手に入れたばかりの呪文を見せている札
+const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false,look:null,zoom:null,learn:null};
 // o=もともとの持ち主（'p' か 'e'）
 const mk=(id,o)=>({u:++uid,id,o,ex:false,t:0});
 

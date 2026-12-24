@@ -153,11 +153,11 @@ function deckTab(){
    ['捨て札',p.disc.slice()],
    ['相手に奪われた札',e.field.filter(c=>c.o==='p').map(c=>c.id).concat(p.gone)]
   ];
-  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。</p>${det}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}`;
+  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。</p>${det}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${spellListHTML()}`;
  }
  if(!RUN) return det+STARTERS.map(s=>`<h3>はじめのデッキ：${s.n}（10枚）</h3>${cardRow(s.deck.slice().sort(byP))}`).join('');
  const ids=RUN.deck.slice().sort(byP);
- return `${det}<h3>あなたのデッキ（${ids.length}枚）</h3>${cardRow(ids)}`;
+ return `${det}<h3>あなたのデッキ（${ids.length}枚）</h3>${cardRow(ids)}${spellListHTML()}`;
 }
 function logTab(){
  return `<ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
@@ -176,7 +176,6 @@ function renderModal(){
  else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab; }
  else if(UI.learn){ h=learnHTML(); k='learn'; }
  else if(UI.look){ h=lookHTML(); k='look'; }
- else if(UI.book){ h=bookHTML(); k='book'; }
  renderZoom();
  if(h===lastModal.h) return;
  // 同じタブを開いたまま中身だけ変わったときは、スクロール位置を保つ
