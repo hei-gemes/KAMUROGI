@@ -1,0 +1,24 @@
+/* 「ここぞ」の演出（動きは js/fx.js）。infinite の animation は使わない */
+#fxo{position:absolute;inset:0;z-index:23;pointer-events:none;overflow:hidden}
+.cd.ghost-cd{position:absolute;margin:0;transition:none;animation:none;pointer-events:none}
+.cd.possessed{box-shadow:0 0 0 2px #d9c2ff,0 0 26px 10px #8a4fe0,0 0 60px 22px #5b2f8699}
+.cd.burning{box-shadow:0 0 18px 4px #ff6e46}
+
+/* ボス登場 */
+.boss-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,#1a0626f2 30%,#0a0412d9)}
+.boss-in div{display:flex;flex-direction:column;align-items:center;font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;line-height:1.04;color:var(--wa)}
+.boss-in b{display:block;font-weight:400;text-shadow:0 0 22px #a04dff,0 3px 0 #000}
+.boss-in p{order:1;margin:0;text-align:center;font-weight:700;font-size:16px;color:#e1d4ff}
+
+/* 変わり札をめくる */
+.rare .zw.flipping{animation:none}
+.rare .zw.flipping .cd{transition:none}
+#scr{overflow-x:hidden}
+.rare .zw .cd.flip-back{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+.flip-ray,.flip-glow{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;pointer-events:none}
+.flip-ray{background:repeating-conic-gradient(#ffe9a8cc 0 7deg,#ffd45e00 12deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 25%,#0000 70%);mask-image:radial-gradient(circle,#000 25%,#0000 70%)}
+.flip-glow{z-index:4;background:radial-gradient(circle,#fffdf2 0 18%,#ffe08acc 38%,#ffd45e00 70%)}
+
+/* 演出の見本（js/fxdemo.js） */
+#fxd{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px));background:var(--deep);border-top:1px solid var(--edge)}
+#fxd .btn{padding:0 14px;font-size:14px}

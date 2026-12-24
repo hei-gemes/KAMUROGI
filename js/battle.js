@@ -15,12 +15,13 @@ async function pick(sk,cs,prompt,verb){
 
 // 発動演出：判子風の文字（word）と説明（sub）を出し、札（u）を光らせる
 // kind: kw=キーワード fx=札の効果 bug=憑依
-async function burst(word,sub,u,kind){
+// from＝憑依で奪う前の札の写し（grabPend）。奪った札が飛んでくる
+async function burst(word,sub,u,kind,from){
  if(!G) return;
  G.burst={word,sub,kind:kind||'kw',t:Date.now()};
  if(u) G.flash={u,t:Date.now()};
  render();
- if(kind==='bug') sparkCard('bug',u);
+ if(kind==='bug') flySteal(u,from);
  await wait(950);
  if(G){ G.burst=null; render(); }
 }
@@ -58,16 +59,17 @@ async function doPlay(sk,u){
  await wait(sk==='e'?900:650);
  let stolen=false;
  if(o.bugs>0&&o.field.length<FIELD_MAX) stolen=ok==='p'?await ask('steal',{c}):aiSteal(c);
+ const from=stolen?grabPend():null;
  G.pend=null;
  c.t=Date.now();
  if(stolen){
   o.bugs--; o.field.push(c);
   say(`${nm(ok)}が憑依！「${C[c.id].n}」を奪った`);
-  await burst('憑依',`${nm(ok)}が「${C[c.id].n}」を奪った`,c.u,'bug');
+  await burst('憑依',`${nm(ok)}が「${C[c.id].n}」を奪った`,c.u,'bug',from);
   await onPlay(ok,c);
  } else {
   s.field.push(c);
-  render(); sparkCard('play',c.u); await wait(350);
+  render(); slam(c.u); await wait(350);
   await onPlay(sk,c);
  }
  return stolen;
@@ -84,6 +86,7 @@ async function onPlay(sk,c){
  if(!f||f.t[0]!=='P') return;
  const s=G[sk],ok=opp(sk),o=G[ok],n=C[c.id].n;
  await burst(n,fxText(f),c.u,'fx');
+ let after=null; // 最後に画面を描いたあとの演出
  if(f.t==='P_DMG'){ say(`「${n}」：${nm(ok)}のライフ-${f.n}`); hurt(ok,f.n); }
  else if(f.t==='P_HEAL'){ s.life=Math.min(5,s.life+f.n); say(`「${n}」：${nm(sk)}のライフ+${f.n}`); }
  else if(f.t==='P_DIS'){
@@ -115,7 +118,7 @@ async function onPlay(sk,c){
  }
  else if(f.t==='P_STEAL_LE'){
   const cs=o.field.filter(x=>pw(x)<=f.n);
-  if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の妖怪を選ぼう`,'この妖怪を奪う'); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
+  if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の妖怪を選ぼう`,'この妖怪を奪う'); const from=grabCard(t.u); after=()=>flySteal(t.u,from); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
   else say(`「${n}」：奪える妖怪がいない`);
  }
  else if(f.t==='P_SWEEP_LE'){
@@ -123,20 +126,20 @@ async function onPlay(sk,c){
   say(`「${n}」：パワー${f.n}以下の妖怪を一掃！`);
   await kill(cs);
  }
- render(); await wait(700);
+ render(); if(after) after(); await wait(700);
 }
 async function kill(list){
  const dead=[],tough=[];
  for(const c of list){
   const sk=ctrlOf(c); if(!sk) continue;
   if(has(c,'強靭')&&!c.ex){ c.ex=true; tough.push(c); continue; }
-  const at=spotOf(c.u);
+  const at=grabCard(c.u);
   G[sk].field.splice(G[sk].field.indexOf(c),1); G[sk].disc.push(c.id);
   if(c.o&&c.o!==sk) G[c.o].gone.push(c.id);
   dead.push([sk,c,at]);
  }
  for(const c of tough){ say(`「${C[c.id].n}」は強靭で耐えた（消耗）`); await burst('強靭',`「${C[c.id].n}」は1度だけ破壊に耐えた`,c.u); }
- if(dead.length){ say(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された'); render(); dead.forEach(([,,at])=>spark('kill',at)); await wait(900); }
+ if(dead.length){ say(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された'); render(); dead.forEach(([,,at])=>crumble(at)); await wait(900); }
  else render();
  for(const [sk,c] of dead){
   const f=C[c.id].fx;

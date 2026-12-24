@@ -109,6 +109,8 @@
 | `img/` | 戦いの場の背景画像（`bg-normal` 通常、`bg-elite` エリート、`bg-boss` ボス）、全キャラ共通の札の枠 `card_frame.svg` |
 | `img/cards/` | キャラクターのイラスト（`<札のid>.webp`、横5：縦7、推奨1000×1400px、文字や枠は描かない）。置いたら `js/data.js` の `ART` に id を足す |
 | `js/battle.js` | 対戦の進行（札を出す、憑依、攻撃とブロック、効果） |
+| `js/fx.js` | 「ここぞ」の演出（ドンと置く、憑依で飛んでくる、燃えて散る、ボス登場、変わり札をめくる）。見た目は `css/fx.css` |
+| `js/fxdemo.js` | 演出の見本（試作用。タイトルの「演出の見本」） |
 | `js/ai.js` | 相手AIの判断 |
 | `js/run.js` | ローグライトの流れ（タイトル、デッキ編成、戦いの開始、報酬、お守り、結果） |
 | `js/map.js` | 分岐マップ（マップを作る、マップ画面、マスに入る、「？」マス） |
@@ -117,13 +119,13 @@
 | `tools/test_cards.js` | 通常札に上位互換・下位互換の組がないかのテスト |
 | `tools/test_spell.js` | 復活の呪文のテスト |
 
-JSファイルは `index.html` に書いた順番（data → rnd → core → save → spell → card → render → stage → battle → ai → run → map → main）で読み込まれます。順番を入れ替えると動かなくなるので注意してください。
+JSファイルは `index.html` に書いた順番（data → rnd → core → save → spell → card → render → stage → fx → battle → ai → run → map → fxdemo → main）で読み込まれます。順番を入れ替えると動かなくなるので注意してください。
 
 ## スマホを熱くしないために
 
 画面を描き直し続けると、スマホが熱くなり電池も減ります。次の形を守ってください。
 
-- 演出は「ここぞ」の瞬間だけ短く出し、終わったら描き直しを完全に止める。`animation` に `infinite` を使わず、`requestAnimationFrame` は粒があるあいだだけ回す（`js/stage.js` の `SPARKS`）
+- 演出は「ここぞ」の瞬間だけ短く出し、終わったら描き直しを完全に止める。`animation` に `infinite` を使わず、`requestAnimationFrame` は粒があるあいだだけ回す（粒は `js/stage.js` の `SPARKS`、札の動きは `js/fx.js`）
 - 新しい動きは、設定の「演出オフ」（`html` に付く `still`）で止まるようにする
 - 背景画像と札のイラストは WebP にする
 
