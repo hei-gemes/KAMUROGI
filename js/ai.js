@@ -10,6 +10,7 @@ function fxVal(f,sk){
   case 'P_DMG': return 3+(o.life<=f.n?30:0);
   case 'P_HEAL': return s.life<=1?3:1.5;
   case 'P_DIS': return o.hand.length?1.5:0;
+  case 'P_BOUNCE': return o.field.length?0.5+best(o.field)*0.4:0;
   case 'P_SELF': return s.life<=f.n?-30:-3;
   case 'P_DROP': return s.hand.length?-1.5:0;
   case 'P_RECALL': return s.disc.length?2:0;
@@ -18,9 +19,13 @@ function fxVal(f,sk){
   case 'P_STEAL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?best(cs)*1.4:0; }
   case 'P_SWEEP_LE': return o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+val(x)*0.8,0);
   case 'A_DMG': return 3;
+  case 'A_DIS': return 2;
+  case 'A_SWEEP_LE': return 2;
+  case 'D_DIS': return 1;
   case 'D_KILL': return 2.5;
   case 'S_MYTURN': return 2;
-  case 'S_ALLY': return 1+s.field.length;
+  case 'S_OPTURN': return 1.5;
+  case 'S_ALLY': return f.n*(1+s.field.length);
  }
  return 1;
 }
@@ -50,6 +55,8 @@ function atkScore(a){
  const sk=ctrlOf(a),o=G[opp(sk)],f=C[a.id].fx;
  let s=0;
  if(f&&f.t==='A_DMG') s+=4+(o.life<=f.n?60:0);
+ if(f&&f.t==='A_DIS'&&o.hand.length) s+=1;
+ if(f&&f.t==='A_SWEEP_LE') s+=o.field.filter(b=>pw(b)<=f.n).length*2;
  if(has(a,'狩猟')){
   const good=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&!r.aD;});
   if(good.length) return s+6+Math.max(...good.map(b=>val(b)))*0.5;

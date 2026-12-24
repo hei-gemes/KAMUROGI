@@ -28,6 +28,10 @@
 .ban{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);font:400 60px/1 "Yuji Syuku",serif;color:var(--wa);text-shadow:0 0 30px var(--shu),0 3px 0 #000;white-space:nowrap;animation:pop .5s ease-out}
 .hand{flex:none;display:flex;justify-content:center;gap:5px;padding:8px 12px 14px;min-height:118px;background:linear-gradient(#0f163000,#0f1630)}
 .cd{position:relative;flex:none;width:min(72px,calc((min(100vw,480px) - 48px)/5));aspect-ratio:5/7;border-radius:2.5%/1.7857%;background:#0b0d18;box-shadow:0 2px 0 #00000080,0 6px 12px #0007;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .18s,box-shadow .18s}
+/* 手札が6枚以上になったとき（札が手札に戻る効果など）は、画面からはみ出さないように札を小さくする */
+.hand:has(.cd:nth-child(6)) .cd{width:min(72px,calc((min(100vw,480px) - 50px)/6))}
+.hand:has(.cd:nth-child(7)) .cd{width:min(72px,calc((min(100vw,480px) - 55px)/7))}
+.hand:has(.cd:nth-child(8)) .cd{width:min(72px,calc((min(100vw,480px) - 60px)/8))}
 /* 札の3層：イラスト → 共通の枠（img/card_frame.svg）→ 文字。どれも札いっぱいに重ね、札の幅だけで拡大縮小する */
 .cd>.card-art,.cd>.card-frame,.cd>.card-text{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none}
 .cd>img.card-art{object-fit:cover;object-position:center}
