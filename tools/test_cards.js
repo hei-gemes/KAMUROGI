@@ -11,7 +11,7 @@ const {C,FOES,STARTERS,fxText}=vm.runInNewContext(src+';({C,FOES,STARTERS,fxText
 function fxGE(a,b){
  if(!b) return true;
  if(!a||a.t!==b.t) return false;
- return a.t==='P_KILL_GE'?a.n<=b.n:(a.n||0)>=(b.n||0);
+ return a.t.endsWith('_GE')?a.n<=b.n:(a.n||0)>=(b.n||0);
 }
 const covers=(a,b)=>a.p>=b.p&&b.k.every(k=>a.k.includes(k))&&fxGE(a.fx,b.fx);
 

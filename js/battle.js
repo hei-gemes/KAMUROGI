@@ -13,6 +13,13 @@ async function pick(sk,cs,prompt,verb){
  return cs.slice().sort((a,b)=>val(b)-val(a))[0];
 }
 
+// 捨て札（idの並び）から1枚選ぶ。返すのは何番目か
+async function pickDisc(sk,ids,prompt){
+ if(sk==='p') return ask('disc',{ids:ids.slice(),prompt,at:null});
+ await wait(500);
+ return ids.reduce((b,id,i)=>val(def(id),sk)>val(def(ids[b]),sk)?i:b,0);
+}
+
 // 発動演出：判子風の文字（word）と説明（sub）を出し、札（u）を光らせる
 // kind: kw=キーワード fx=札の効果 bug=憑依
 // from＝憑依で奪う前の札の写し（grabPend）。奪った札が飛んでくる
@@ -100,12 +107,12 @@ async function onPlay(sk,c){
   const cs=o.field.slice();
   if(cs.length){
    render();
-   const t=await pick(sk,cs,`「${n}」：相手の手札に戻す妖怪を選ぼう`,'この妖怪を手札に戻す');
+   const t=await pick(sk,cs,`「${n}」：相手の手札に戻す札を選ぼう`,'この札を手札に戻す');
    o.field.splice(o.field.indexOf(t),1); o.hand.push(mk(t.id,ok));
    if(t.o&&t.o!==ok) G[t.o].gone.push(t.id);
    say(`「${n}」：「${C[t.id].n}」を${nm(ok)}の手札に戻した`);
   }
-  else say(`「${n}」：対象の妖怪がいない`);
+  else say(`「${n}」：対象の札がない`);
  }
  else if(f.t==='P_RECALL'){
   if(s.disc.length){ const id=s.disc.splice(rnd(s.disc.length),1)[0]; const nc=mk(id,sk); s.hand.push(nc); say(`「${n}」：捨て札から「${C[id].n}」を手札に戻した`); }
@@ -113,26 +120,47 @@ async function onPlay(sk,c){
  }
  else if(f.t==='P_KILL_GE'||f.t==='P_KILL_LE'){
   const cs=o.field.filter(x=>f.t==='P_KILL_GE'?pw(x)>=f.n:pw(x)<=f.n);
-  if(cs.length){ render(); const t=await pick(sk,cs,`「${n}」：破壊する相手の妖怪を選ぼう`,'この妖怪を破壊する'); await kill([t]); }
-  else say(`「${n}」：対象の妖怪がいない`);
+  if(cs.length){ render(); const t=await pick(sk,cs,`「${n}」：破壊する相手の札を選ぼう`,'この札を破壊する'); await kill([t]); }
+  else say(`「${n}」：対象の札がない`);
  }
  else if(f.t==='P_STEAL_LE'){
   const cs=o.field.filter(x=>pw(x)<=f.n);
-  if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の妖怪を選ぼう`,'この妖怪を奪う'); const from=grabCard(t.u); after=()=>flySteal(t.u,from); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
-  else say(`「${n}」：奪える妖怪がいない`);
+  if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の札を選ぼう`,'この札を奪う'); const from=grabCard(t.u); after=()=>flySteal(t.u,from); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
+  else say(`「${n}」：奪える札がない`);
  }
  else if(f.t==='P_SWEEP_LE'){
   const cs=o.field.filter(x=>pw(x)<=f.n);
-  say(`「${n}」：パワー${f.n}以下の妖怪を一掃！`);
+  say(`「${n}」：パワー${f.n}以下の札を一掃！`);
   await kill(cs);
+ }
+ else if(f.t==='P_SWEEP_GE'){
+  const cs=o.field.filter(x=>pw(x)>=f.n);
+  say(cs.length?`「${n}」：パワー${f.n}以上の札を一掃！`:`「${n}」：対象の札がない`);
+  await kill(cs);
+ }
+ else if(f.t==='P_REVIVE'||f.t==='P_ROB'){
+  // 捨て札から選んで場に出す。出した札のプレイ効果も発動する
+  const own=f.t==='P_REVIVE',from=own?s:o;
+  if(!from.disc.length) say(`「${n}」：捨て札がまだない`);
+  else if(s.field.length>=FIELD_MAX) say(`「${n}」：場がいっぱいで出せない`);
+  else {
+   const i=await pickDisc(sk,from.disc,`「${n}」：${own?'自分':'相手'}の捨て札から、場に出す札を選ぼう`);
+   const nc=mk(from.disc.splice(i,1)[0],from.key);
+   nc.t=Date.now(); s.field.push(nc);
+   say(`「${n}」：${own?'':'相手の'}捨て札から「${C[nc.id].n}」を場に出した`);
+   render(); slam(nc.u); await wait(700);
+   return onPlay(sk,nc);
+  }
  }
  render(); if(after) after(); await wait(700);
 }
 async function kill(list){
  const dead=[],tough=[];
+ // 強靭をくれる札（アマテラス）が同時に破壊されても耐えられるように、まとめて先に判定する
+ const guard=new Set(list.filter(c=>has(c,'強靭')&&!c.ex));
  for(const c of list){
   const sk=ctrlOf(c); if(!sk) continue;
-  if(has(c,'強靭')&&!c.ex){ c.ex=true; tough.push(c); continue; }
+  if(guard.has(c)){ c.ex=true; tough.push(c); continue; }
   const at=grabCard(c.u);
   G[sk].field.splice(G[sk].field.indexOf(c),1); G[sk].disc.push(c.id);
   if(c.o&&c.o!==sk) G[c.o].gone.push(c.id);
@@ -147,7 +175,7 @@ async function kill(list){
   if(f&&f.t==='D_KILL'&&G[opp(sk)].field.length){
    say(`「${C[c.id].n}」の戦死効果！`);
    await burst(C[c.id].n,fxText(f),null,'fx');
-   const t=await pick(sk,G[opp(sk)].field.slice(),'戦死効果：破壊する相手の妖怪を選ぼう','この妖怪を破壊する');
+   const t=await pick(sk,G[opp(sk)].field.slice(),'戦死効果：破壊する相手の札を選ぼう','この札を破壊する');
    await kill([t]);
   }
   if(f&&f.t==='D_DIS'){
@@ -168,8 +196,8 @@ async function doAttack(sk,u){
   const f=C[a.id].fx;
   if(f&&f.t==='A_DMG'){ say(`「${C[a.id].n}」の攻撃効果：${nm(ok)}のライフ-${f.n}`); await burst(C[a.id].n,fxText(f),a.u,'fx'); hurt(ok,f.n); render(); await wait(500); if(G.over) break; }
   if(f&&f.t==='A_DIS'){ await burst(C[a.id].n,fxText(f),a.u,'fx'); discard(C[a.id].n,ok,f.n); render(); await wait(700); }
-  if(f&&f.t==='A_SWEEP_LE'){
-   const cs=o.field.filter(x=>pw(x)<=f.n);
+  if(f&&(f.t==='A_SWEEP_LE'||f.t==='A_KILL_RND')){
+   const cs=f.t==='A_KILL_RND'?shuffle(o.field.slice()).slice(0,1):o.field.filter(x=>pw(x)<=f.n);
    if(cs.length){
     await burst(C[a.id].n,fxText(f),a.u,'fx');
     await kill(cs);
@@ -185,9 +213,9 @@ async function doAttack(sk,u){
   }
   if(!b){
    const el=o.field.filter(x=>!has(a,'隠密')||has(x,'隠密'));
-   if(!el.length&&o.field.length&&has(a,'隠密')) await burst('隠密','隠密を持たない妖怪はブロックできない',a.u);
+   if(!el.length&&o.field.length&&has(a,'隠密')) await burst('隠密','隠密を持たない札はブロックできない',a.u);
    if(el.length){
-    if(ok==='p'){ const v=await ask('block',{cs:el.map(c=>c.u),prompt:`「${C[a.id].n}」（パワー${pw(a)}）の攻撃！ブロックする妖怪を選ぶ？`}); b=v?el.find(c=>c.u===v):null; }
+    if(ok==='p'){ const v=await ask('block',{cs:el.map(c=>c.u),prompt:`「${C[a.id].n}」（パワー${pw(a)}）の攻撃！ブロックする札を選ぶ？`}); b=v?el.find(c=>c.u===v):null; }
     else b=aiBlock(a,el);
    }
   }

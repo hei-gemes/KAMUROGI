@@ -6,38 +6,38 @@
 'use strict';
 
 const KW={狂乱:'狂',狩猟:'狩',猛毒:'毒',隠密:'隠',強靭:'靭'};
-const KWD={狂乱:'生き残れば、1回の手番に2回攻撃できる',狩猟:'攻撃するとき、ブロックさせる相手を指名できる',猛毒:'戦った相手を、パワーに関係なく必ず破壊する',隠密:'隠密を持つ妖怪にしかブロックされない',強靭:'1度だけ、破壊される代わりに消耗状態になる'};
+const KWD={狂乱:'生き残れば、1回の手番に2回攻撃できる',狩猟:'攻撃するとき、ブロックさせる相手を指名できる',猛毒:'戦った相手を、パワーに関係なく必ず破壊する',隠密:'隠密を持つ札にしかブロックされない',強靭:'1度だけ、破壊される代わりに消耗状態になる'};
 const C={
  // ── 神さま ──
- amaterasu:{n:'アマテラス',g:'日',p:8,k:[],fx:{t:'S_ALLY',n:1}},
- susanoo:{n:'スサノオ',g:'嵐',p:8,k:['狂乱']},
- tsukuyomi:{n:'ツクヨミ',g:'月',p:5,k:['隠密'],fx:{t:'P_DIS',n:1}},
+ amaterasu:{n:'アマテラス',g:'日',p:8,k:[],fx:{t:'S_SUN',n:1}},
+ susanoo:{n:'スサノオ',g:'嵐',p:8,k:['狂乱'],fx:{t:'A_KILL_RND'}},
+ tsukuyomi:{n:'ツクヨミ',g:'月',p:5,k:['隠密'],fx:{t:'S_MOON'}},
  kushinada:{n:'クシナダ',g:'櫛',p:2,k:['強靭'],fx:{t:'P_HEAL',n:1}},
- izanagi:{n:'イザナギ',g:'凪',p:6,k:[],fx:{t:'P_RECALL'}},
- izanami:{n:'イザナミ',g:'冥',p:7,k:[],fx:{t:'P_KILL_LE',n:4}},
+ izanagi:{n:'イザナギ',g:'凪',p:5,k:[],fx:{t:'P_REVIVE'}},
+ izanami:{n:'イザナミ',g:'冥',p:5,k:[],fx:{t:'P_ROB'}},
  okuninushi:{n:'オオクニヌシ',g:'国',p:5,k:[],fx:{t:'P_HEAL',n:1}},
- sukuna:{n:'スクナビコナ',g:'少',p:1,k:['隠密'],fx:{t:'P_HEAL',n:1}},
+ sukuna:{n:'スクナビコナ',g:'少',p:1,k:['隠密','強靭'],fx:{t:'P_HEAL',n:2}},
  takemikazuchi:{n:'タケミカヅチ',g:'雷',p:7,k:[],fx:{t:'S_MYTURN',n:3}},
  uzume:{n:'アメノウズメ',g:'舞',p:2,k:[],fx:{t:'S_ALLY',n:2}},
  sarutahiko:{n:'サルタヒコ',g:'導',p:4,k:['狩猟'],fx:{t:'S_ALLY',n:1}},
  omoikane:{n:'オモイカネ',g:'思',p:3,k:[],fx:{t:'P_DIS',n:2}},
- yamato:{n:'ヤマトタケル',g:'剣',p:6,k:['狩猟']},
- tajikarao:{n:'アメノタヂカラオ',g:'力',p:5,k:['強靭'],fx:{t:'S_MYTURN',n:2}},
+ yamato:{n:'ヤマトタケル',g:'剣',p:5,k:['狩猟','隠密']},
+ tajikarao:{n:'アメノタヂカラオ',g:'力',p:5,k:['狩猟','強靭'],fx:{t:'S_MYTURN',n:2}},
  watatsumi:{n:'ワタツミ',g:'潮',p:6,k:[],fx:{t:'P_BOUNCE'}},
  // ── 大妖怪・英雄 ──
- orochi:{n:'八岐大蛇',r:'やまたのおろち',g:'蛇',p:10,k:[]},
+ orochi:{n:'八岐大蛇',r:'やまたのおろち',g:'蛇',p:10,k:['狂乱','狩猟','猛毒']},
  yatagarasu:{n:'八咫烏',r:'やたがらす',g:'烏',p:2,k:['隠密'],fx:{t:'P_DMG',n:1}},
- yato:{n:'夜刀神',r:'やとのかみ',g:'夜',p:3,k:['猛毒'],fx:{t:'P_DIS',n:1}},
- otakemaru:{n:'大嶽丸',r:'おおたけまる',g:'嶽',p:8,k:[],fx:{t:'P_DMG',n:1}},
- omukade:{n:'大百足',r:'おおむかで',g:'百',p:6,k:['猛毒']},
+ yato:{n:'夜刀神',r:'やとのかみ',g:'夜',p:3,k:['猛毒','隠密'],fx:{t:'P_DIS',n:1}},
+ otakemaru:{n:'大嶽丸',r:'おおたけまる',g:'嶽',p:8,k:['強靭'],fx:{t:'P_DMG',n:1}},
+ omukade:{n:'大百足',r:'おおむかで',g:'百',p:5,k:['猛毒','強靭']},
  nue:{n:'鵺',r:'ぬえ',g:'鵺',p:6,k:['隠密']},
  shuten:{n:'酒呑童子',r:'しゅてんどうじ',g:'酒',p:9,k:['強靭']},
- tamuramaro:{n:'坂上田村麻呂',r:'さかのうえのたむらまろ',g:'田',p:4,k:[],fx:{t:'P_KILL_GE',n:7}},
- raiko:{n:'源頼光',r:'みなもとのよりみつ',g:'頼',p:5,k:['狩猟'],fx:{t:'D_KILL'}},
- tamamo:{n:'玉藻前',r:'たまものまえ',g:'玉',p:4,k:[],fx:{t:'P_STEAL_LE',n:5}},
+ tamuramaro:{n:'坂上田村麻呂',r:'さかのうえのたむらまろ',g:'田',p:4,k:[],fx:{t:'P_SWEEP_GE',n:7}},
+ raiko:{n:'源頼光',r:'みなもとのよりみつ',g:'頼',p:5,k:['狩猟','強靭'],fx:{t:'D_KILL'}},
+ tamamo:{n:'玉藻前',r:'たまものまえ',g:'玉',p:4,k:[],fx:{t:'P_STEAL_LE',n:6}},
  gasha:{n:'がしゃどくろ',g:'骨',p:7,k:[],fx:{t:'P_SWEEP_LE',n:3}},
  ushioni:{n:'牛鬼',r:'うしおに',g:'牛',p:7,k:[],fx:{t:'D_KILL'}},
- tsuchigumo:{n:'土蜘蛛',r:'つちぐも',g:'蜘',p:5,k:['猛毒'],fx:{t:'S_OPTURN',n:2}},
+ tsuchigumo:{n:'土蜘蛛',r:'つちぐも',g:'蜘',p:5,k:['狩猟','猛毒'],fx:{t:'S_OPTURN',n:2}},
  daidara:{n:'ダイダラボッチ',g:'巨',p:9,k:[],fx:{t:'A_SWEEP_LE',n:2}},
  ibaraki:{n:'茨木童子',r:'いばらきどうじ',g:'茨',p:6,k:['狂乱'],fx:{t:'D_KILL'}},
  ura:{n:'温羅',r:'うら',g:'温',p:7,k:['狂乱','強靭']},
@@ -59,7 +59,7 @@ const C={
 const ART=[];
 // デッキ編成で「必ず入れる」と固定できる枚数
 const PIN_MAX=3;
-// 場に出せる妖怪の上限（本家マインドバグには上限がないが、画面に収めるため10体まで。ふだんは5体前後に収まる）
+// 場に出せる札の上限（本家マインドバグには上限がないが、画面に収めるため10枚まで。ふだんは5枚前後に収まる）
 const FIELD_MAX=10;
 
 // はじめのデッキ（10枚）。ランの最初に、この中から1つを選ぶ
@@ -69,14 +69,14 @@ const STARTERS=[
   deck:['sunekosuri','yatagarasu','ittan','gaki','kamaitachi','sarutahiko','nekomata','yamato','nue','ibaraki']},
  {id:'doku',n:'猛毒の沼',g:'毒',d:'猛毒と強靭で受け止め、大物を相打ちで倒す',tip:'猛毒の札でブロックすれば、どんな大物も道連れ。回復と強靭でじっくり粘る',
   deck:['hitotsume','sukuna','zashiki','kappa','okuninushi','yato','tsuchigumo','nurikabe','umibouzu','ushioni']},
- {id:'yojutsu',n:'妖術の座',g:'術',d:'出したときの効果で、相手の場を崩して奪う',tip:'相手が強い札を出したら、坂上田村麻呂やイザナミで破壊、玉藻前で横取り。札を出す順番が大事',
+ {id:'yojutsu',n:'妖術の座',g:'術',d:'出したときの効果で、相手の場を崩して奪う',tip:'相手が強い札を出したら、坂上田村麻呂で一掃、玉藻前で横取り。イザナミは、倒した相手の札を味方にできる',
   deck:['sunekosuri','hitotsume','zashiki','yatagarasu','omoikane','tamuramaro','tamamo','raiko','izanami','gasha']}
 ];
 // 敵。id → name=名前 g=印の漢字 life=ライフ bugs=憑依の回数 desc=説明 deck=山札（10枚）
 const FOES={
  // 最初の1戦（誰でも勝てるくらい）
  warashi:{name:'迷子の座敷童子',g:'童',life:2,bugs:0,desc:'小さな札ばかり。憑依してこない',deck:['zashiki','zashiki','zashiki','kushinada','kushinada','uzume','uzume','yatagarasu','kamaitachi','sukuna']},
- sukuna_f:{name:'スクナビコナ',g:'少',life:2,bugs:0,desc:'小さな神さま。憑依してこない',deck:['sukuna','sukuna','sukuna','kushinada','kushinada','zashiki','zashiki','uzume','yatagarasu','kamaitachi']},
+ sukuna_f:{name:'スクナビコナ',g:'少',life:2,bugs:0,desc:'小さな神さま。憑依してこない',deck:['sukuna','sunekosuri','sunekosuri','kushinada','kushinada','zashiki','zashiki','uzume','yatagarasu','kamaitachi']},
  // 1階のザコ（前半）
  hitotsume_mure:{name:'一つ目小僧の群れ',g:'目',life:2,bugs:1,desc:'小さな妖怪の群れ。猛毒に注意',deck:['hitotsume','sunekosuri','kushinada','kushinada','uzume','zashiki','gaki','kamaitachi','zashiki','sukuna']},
  kamaitachi_mure:{name:'鎌鼬の群れ',g:'鎌',life:2,bugs:1,desc:'狂乱で2回切りかかってくる',deck:['kamaitachi','kamaitachi','kushinada','sunekosuri','gaki','ittan','zashiki','hitotsume','kappa','uzume']},
@@ -137,7 +137,7 @@ const CHANT_AFTER=['elite','boss'];
 const RELICS=[
  {id:'magatama',n:'勾玉',g:'玉',d:'ライフ4で戦いを始める'},
  {id:'kitsunemen',n:'狐の面',g:'面',d:'憑依を3回使える'},
- {id:'kozuchi',n:'打ち出の小槌',g:'槌',d:'自分の場の妖怪は、すべてパワー+1'}
+ {id:'kozuchi',n:'打ち出の小槌',g:'槌',d:'自分の場の札は、すべてパワー+1'}
 ];
 const TRG={P:'プ',A:'攻',D:'戦',S:'常'};
 
@@ -150,20 +150,26 @@ function fxText(f){
   P_HEAL:`プレイ：自分のライフを${n}回復（最大5）`,
   P_DIS:`プレイ：相手は手札をランダムに${n}枚捨てる`,
   P_RECALL:'プレイ：自分の捨て札からランダムに1枚を手札に戻す',
-  P_KILL_GE:`プレイ：相手のパワー${n}以上の妖怪1体を破壊`,
-  P_KILL_LE:`プレイ：相手のパワー${n}以下の妖怪1体を破壊`,
-  P_STEAL_LE:`プレイ：相手のパワー${n}以下の妖怪1体を奪う`,
-  P_SWEEP_LE:`プレイ：相手のパワー${n}以下の妖怪をすべて破壊`,
-  P_BOUNCE:'プレイ：相手の妖怪1体を相手の手札に戻す',
+  P_KILL_GE:`プレイ：相手のパワー${n}以上の札1枚を選んで破壊`,
+  P_KILL_LE:`プレイ：相手のパワー${n}以下の札1枚を選んで破壊`,
+  P_STEAL_LE:`プレイ：相手のパワー${n}以下の札1枚を選んで奪う`,
+  P_SWEEP_LE:`プレイ：相手のパワー${n}以下の札をすべて破壊`,
+  P_SWEEP_GE:`プレイ：相手のパワー${n}以上の札をすべて破壊`,
+  P_REVIVE:'プレイ：自分の捨て札から1枚を選んで場に出す',
+  P_ROB:'プレイ：相手の捨て札から1枚を選んで自分の場に出す',
+  P_BOUNCE:'プレイ：相手の札1枚を選んで相手の手札に戻す',
   P_SELF:`プレイ：自分はライフを${n}失う`,
   P_DROP:`プレイ：自分の手札をランダムに${n}枚捨てる`,
   A_DMG:`攻撃：相手はライフを${n}失う`,
   A_DIS:`攻撃：相手は手札をランダムに${n}枚捨てる`,
-  A_SWEEP_LE:`攻撃：相手のパワー${n}以下の妖怪をすべて破壊`,
+  A_SWEEP_LE:`攻撃：相手のパワー${n}以下の札をすべて破壊`,
+  A_KILL_RND:'攻撃：相手の札をランダムに1枚破壊',
   D_DIS:`戦死：相手は手札をランダムに${n}枚捨てる`,
-  D_KILL:'戦死：相手の妖怪1体を破壊',
+  D_KILL:'戦死：相手の札1枚を選んで破壊',
   S_MYTURN:`自分の手番中はパワー+${n}`,
   S_OPTURN:`相手の手番中はパワー+${n}`,
-  S_ALLY:`自分の場のほかの妖怪はパワー+${n}`
+  S_ALLY:`自分の場のほかの札はパワー+${n}`,
+  S_SUN:`自分の場のほかの札はパワー+${n}、さらに強靭を持つ`,
+  S_MOON:'自分の場のほかの札は隠密を持つ'
  })[f.t];
 }
