@@ -68,10 +68,11 @@ function rndNote(id){
  const b=C[baseId(id)];
  return `<p class="rk"><b>変わり札</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
-function infoHTML(c){
+// plain＝呪文を出さない（まだもらっていない札・試し引き）
+function infoHTML(c,plain){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
  const kl=d.k.map(k=>`<li><b>${k}</b>${KWD[k]}</li>`).join('');
- return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl?'':'<p class="fx">効果なし</p>')}`;
+ return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
 }
 // ブロック・狩猟の指名で、選んだ札と攻撃役が戦ったときの結果の予想
 function previewHTML(c){
@@ -173,7 +174,9 @@ function renderModal(){
  if(UI.confirm){ h=confirmHTML(); k='cf'; }
  else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
  else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab; }
+ else if(UI.learn){ h=learnHTML(); k='learn'; }
  else if(UI.look){ h=lookHTML(); k='look'; }
+ else if(UI.book){ h=bookHTML(); k='book'; }
  renderZoom();
  if(h===lastModal.h) return;
  // 同じタブを開いたまま中身だけ変わったときは、スクロール位置を保つ

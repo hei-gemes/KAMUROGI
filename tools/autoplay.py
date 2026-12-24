@@ -40,7 +40,14 @@ STEP_JS = """
     if (q('.rare') && q('[data-go=take]')) { q(window.__ui && Math.random() < 0.2 ? '[data-go=skip]' : '[data-go=take]').click(); return 'rare'; }
     if (q('[data-evpick]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-card'; } const ps = scr.querySelectorAll('[data-evpick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=ev-take]').click(); return 'ev-card'; }
     if (q('[data-burn]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-burn'; } const ps = scr.querySelectorAll('[data-burn]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=burn-ok]').click(); return 'ev-burn'; }
-    if (q('#spell')) { q('#spell').value = 'ひらけごま'; q('[data-go=chant]').click(); q('[data-go=ev-leave]').click(); return 'ev-shrine'; }
+    if (q('#spell')) {
+      // 半分はでたらめな呪文、半分は呪文帳の呪文（なければ、新しく作った変わり札の呪文）を唱える
+      const ok = Math.random() < 0.5, book = JSON.parse(localStorage.getItem('kamurogi-spells') || '[]');
+      q('#spell').value = ok ? (book.find(s => !d.RUN.deck.includes(readSpell(s).id)) || spellOf(rollCard('event'))) : 'ひらけごま';
+      q('[data-go=chant]').click();
+      if (!ok) { q('[data-go=ev-leave]').click(); return 'ev-shrine'; }
+      return q('.rare') ? 'ev-shrine-ok' : 'ev-shrine-bad!';
+    }
     if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
     if (q('[data-relic]')) { const rs = scr.querySelectorAll('[data-relic]'); rs[Math.floor(Math.random()*rs.length)].click(); scr.querySelector('[data-go=relic-ok]').click(); return 'relic'; }
     const big = q('.big-r');

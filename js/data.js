@@ -131,6 +131,8 @@ const NODE_W={zako:50,event:30,elite:20};
 const ELITE_FROM=[4,3,3]; // 階ごと（1階は4マス目から）
 // 「？」マスで起きること（重み）。rare＝変わり札（中身は rnd.js）が1枚もらえる
 const EVENTS={card:25,rare:20,burn:20,ambush:15,shrine:20};
+// 呪文帳に呪文があるとき、「？」マスでこの回数つづけて祠が出なければ、次の「？」は必ず祠にする（呪文を唱える機会がないまま旅が終わらないように）
+const SHRINE_WAIT=2;
 const RELICS=[
  {id:'magatama',n:'勾玉',g:'玉',d:'ライフ4で戦いを始める'},
  {id:'kitsunemen',n:'狐の面',g:'面',d:'憑依を3回使える'},

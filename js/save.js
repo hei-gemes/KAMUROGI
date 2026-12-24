@@ -41,7 +41,7 @@ function loadRun(){
  const pos=okInt(r.pos,L)?r.pos:null;
  const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),relic:RELICS.some(x=>x.id===r.relic)?r.relic:null,
   pins:(Array.isArray(r.pins)?r.pins:[]).filter((i,k,a)=>okInt(i,r.deck.length)&&a.indexOf(i)===k).slice(0,PIN_MAX),
-  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,relicDue:!!r.relicDue,cleared:!!r.cleared&&d.phase==='reward'};
+  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,relicDue:!!r.relicDue,cleared:!!r.cleared&&d.phase==='reward',dry:okInt(r.dry,100)?r.dry:0,spelled:!!r.spelled};
  const out={phase:d.phase,run,opts:null,battle:null};
  if(d.phase==='reward') out.opts=okIds(d.opts)?d.opts.slice(0,3):null;
  if(d.phase==='battle'){
@@ -51,7 +51,7 @@ function loadRun(){
  }
  if(d.phase==='event'){
   const e=r.ev;
-  if(e&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&pos!=null) run.ev={k:e.k,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):null};
+  if(e&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&pos!=null) run.ev={k:e.k,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):e.k==='shrine'&&okIds(e.opts)?e.opts.slice(0,1):null};
   else out.phase='map';
  }
  // お守りを選び終えていたら、お守りの画面はマップに読み替える
@@ -70,6 +70,7 @@ function resumeRun(){
  const s=loadRun();
  if(!s){ showTitle(); return; }
  RUN=s.run; mapSel=null;
+ RUN.deck.forEach(learnSpell); // 呪文ができる前に手に入れた変わり札も、呪文帳に残す
  if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=makeReward(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
  else if(s.phase==='relic'){ relicSel=null; saveRun('relic'); drawRelic(); }
  else if(s.phase==='battle') startBattle(s.battle);
