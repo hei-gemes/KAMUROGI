@@ -60,7 +60,8 @@ function reachable(){
 
 /* ---------- マップ画面 ---------- */
 const ROW_H=66;
-function mapHTML(){
+// view＝見るだけ（右上のアイコンから開いたとき。マスは選べない）
+function mapHTML(view){
  const ns=RUN.map.nodes,H=(MAP_ROWS+1)*ROW_H+16,reach=reachable();
  // 少しだけ左右にずらして、手書きの地図っぽくする
  const X=(n,i)=>n.t==='boss'?50:(n.c+0.5)*100/MAP_COLS+((i*37)%7-3)*1.1;
@@ -71,9 +72,15 @@ function mapHTML(){
   const st=RUN.path.includes(i)?(i===RUN.pos?'cur':'done'):reach.includes(i)?'reach':'';
   const g=n.t==='boss'?FOES[RUN.map.boss].g:NODE[n.t].g;
   const lab=`${n.t==='boss'?'ボス：'+FOES[RUN.map.boss].name:NODE[n.t].n}${st==='reach'?'（進める）':st==='cur'?'（今いるところ）':''}`;
-  return `<button class="mn ${n.t} ${st}${mapSel===i?' on':''}" style="left:${X(n,i)}%;top:${Y(n)}px" ${st==='reach'?`data-node="${i}"`:'tabindex="-1"'} aria-label="${lab}">${g}</button>`;
+  return `<button class="mn ${n.t} ${st}${!view&&mapSel===i?' on':''}" style="left:${X(n,i)}%;top:${Y(n)}px" ${st==='reach'&&!view?`data-node="${i}"`:'tabindex="-1"'} aria-label="${lab}">${g}</button>`;
  }).join('');
- return `<div class="map" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${btns}</div>`;
+ return `<div class="map${view?' view':''}" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${btns}</div>`;
+}
+const legendHTML=()=>`<ul class="legend">${Object.keys(NODE).map(k=>`<li><span class="mn ${k}">${k==='boss'?FOES[RUN.map.boss].g:NODE[k].g}</span>${NODE[k].n}</li>`).join('')}</ul>`;
+// 今いるマス（まだなら進めるマス）が見えるところまで、box の中をスクロール
+function scrollToHere(box){
+ const el=box.querySelector('.map .mn.on')||box.querySelector('.map .mn.reach')||box.querySelector('.map .mn.cur');
+ if(el){ const r=el.getBoundingClientRect(),s=box.getBoundingClientRect(); box.scrollTop+=r.top-s.top-s.height*0.45; }
 }
 function showMap(){
  G=null;
@@ -87,14 +94,13 @@ function showMap(){
  const bar=n?`<div><b>${n.t==='boss'?`ボス：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。':''}${NODE[n.t].d}</p></div><button class="btn" data-go="enter">このマスへ進む</button>`
   :`<p>光っているマスから、次に進むマスを選ぼう</p>`;
  showScreen(`<div class="wrap"><h2>${RUN.floor+1}階<small>／${FLOORS}階</small></h2><p class="lead">下から上へ進み、いちばん上のボスを倒すと次の階へ。この階のボス：${boss.name}</p>
-<ul class="legend">${Object.keys(NODE).map(k=>`<li><span class="mn ${k}">${k==='boss'?boss.g:NODE[k].g}</span>${NODE[k].n}</li>`).join('')}</ul>
+${legendHTML()}
 ${mapHTML()}
 <div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${relic?`<span>お守り：${relic.n}（${relic.d}）</span>`:''}</div><div class="strip">${strip}</div>
-<div class="btns"><button class="btn ghost" data-go="edit">デッキ編成</button><button class="btn ghost" data-a="menu" data-t="rules">メニュー</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p>
+<div class="btns"><button class="btn ghost" data-go="edit">デッキ編成</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p>
 <div class="mapbar">${bar}</div></div>`);
  // 進めるマスが見えるところまでスクロール
- const el=scr.querySelector('.mn.on')||scr.querySelector('.mn.reach');
- if(el){ const r=el.getBoundingClientRect(),s=scr.getBoundingClientRect(); scr.scrollTop+=r.top-s.top-s.height*0.45; }
+ scrollToHere(scr);
 }
 function selectNode(i){
  if(!reachable().includes(i)) return;
