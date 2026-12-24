@@ -20,6 +20,7 @@ async function burst(word,sub,u,kind){
  G.burst={word,sub,kind:kind||'kw',t:Date.now()};
  if(u) G.flash={u,t:Date.now()};
  render();
+ if(kind==='bug') sparkCard('bug',u);
  await wait(950);
  if(G){ G.burst=null; render(); }
 }
@@ -66,7 +67,7 @@ async function doPlay(sk,u){
   await onPlay(ok,c);
  } else {
   s.field.push(c);
-  render(); await wait(350);
+  render(); sparkCard('play',c.u); await wait(350);
   await onPlay(sk,c);
  }
  return stolen;
@@ -129,12 +130,13 @@ async function kill(list){
  for(const c of list){
   const sk=ctrlOf(c); if(!sk) continue;
   if(has(c,'強靭')&&!c.ex){ c.ex=true; tough.push(c); continue; }
+  const at=spotOf(c.u);
   G[sk].field.splice(G[sk].field.indexOf(c),1); G[sk].disc.push(c.id);
   if(c.o&&c.o!==sk) G[c.o].gone.push(c.id);
-  dead.push([sk,c]);
+  dead.push([sk,c,at]);
  }
  for(const c of tough){ say(`「${C[c.id].n}」は強靭で耐えた（消耗）`); await burst('強靭',`「${C[c.id].n}」は1度だけ破壊に耐えた`,c.u); }
- if(dead.length){ say(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された'); render(); await wait(900); }
+ if(dead.length){ say(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された'); render(); dead.forEach(([,,at])=>spark('kill',at)); await wait(900); }
  else render();
  for(const [sk,c] of dead){
   const f=C[c.id].fx;
@@ -218,6 +220,7 @@ async function finishBattle(){
  G.res=win?'win':'lose';
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
  render();
+ if(win){ const m=$('#mid'); spark('win',{x:m.offsetWidth/2,y:m.offsetTop+m.offsetHeight/2,w:200,h:60}); }
  // 結果はすぐセーブする（勝敗の演出中に閉じても、戦いをやり直せないように）
  // ボスに勝ったら次の階へ（最後の階なら踏破。変わり札をもらってから、結果の画面へ）。1階のボスのあとは、お守りを選べる
  let opts=null;

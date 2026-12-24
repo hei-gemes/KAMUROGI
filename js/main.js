@@ -115,6 +115,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='opt-confirm'){ SETTINGS.confirm=e.target.checked; saveSettings(); }
+ if(e.target.id==='opt-nofx'){ SETTINGS.fx=!e.target.checked; saveSettings(); applyFx(); }
 });
 window.__dbg={get G(){return G;},get UI(){return UI;},get RUN(){return RUN;},answer,pw,has,C};
 
