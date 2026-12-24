@@ -6,7 +6,7 @@
 // 'big' の札だけ名前や効果の文字まで出す。それ以外（手札・場・一覧）は小さい表示
 function cardHTML(c,x,noTap){
  const d=C[c.id],inF=ctrlOf(c),v=inF?pw(c):d.p;
- const fresh=c.t&&Date.now()-c.t<380?' fresh':'';
+ const fresh=c.t&&Date.now()-c.t<300?' fresh':'';
  return `<div class="cd ${x||''}${d.rnd?' rnd':''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
 }
 // くわしく見る札：右下に虫眼鏡。押すと札を画面いっぱいに表示（鑑賞用）

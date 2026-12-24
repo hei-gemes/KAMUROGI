@@ -10,6 +10,7 @@ function closeTop(){
 const CAND_MODES=['target','hunt','block'];
 function onTap(t){
  const ds=t.dataset,go=ds.go,a=ds.a;
+ if(ds.fxd) return fxDemo(ds.fxd);
  // メニューのタブと札
  if(ds.tab){ UI.menu.tab=ds.tab; UI.menu.pick=null; return render(); }
  if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
@@ -32,7 +33,8 @@ function onTap(t){
   else if(go==='enter'){ if(mapSel!=null) enterNode(mapSel); }
   else if(go==='ev-take'){ if(evSel)gainCard(evSel,eventDone,RUN.ev.k==='shrine'); }
   else if(go==='ev-flip') flipCard();
-  else if(go==='try-flip') showTry('event',true);
+  else if(go==='try-flip') flipWith(()=>showTry('event',true));
+  else if(go==='fxdemo') showFxDemo();
   else if(go==='ev-leave'&&$('#spell')&&!$('#spell').value.trim()) eventDone();
   else if(go==='ev-leave') confirmThen('このまま進む？','ここでは何も受け取りません',eventDone,'進む');
   else if(go==='burn-ok'){ if(evSel!=null){ const i=+evSel; confirmThen('この札を手放す？',`「${C[RUN.deck[i]].n}」がデッキからなくなります`,()=>{ burnCard(i); eventDone(); },'手放す'); } }
@@ -87,7 +89,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-try],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-try],[data-copy],[data-fxd]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }
