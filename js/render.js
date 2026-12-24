@@ -68,10 +68,11 @@ function rndNote(id){
  const b=C[baseId(id)];
  return `<p class="rk"><b>変わり札</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
-function infoHTML(c){
+// plain＝呪文を出さない（まだもらっていない札・試し引き）
+function infoHTML(c,plain){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
  const kl=d.k.map(k=>`<li><b>${k}</b>${KWD[k]}</li>`).join('');
- return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl?'':'<p class="fx">効果なし</p>')}`;
+ return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
 }
 // ブロック・狩猟の指名で、選んだ札と攻撃役が戦ったときの結果の予想
 function previewHTML(c){
@@ -152,11 +153,11 @@ function deckTab(){
    ['捨て札',p.disc.slice()],
    ['相手に奪われた札',e.field.filter(c=>c.o==='p').map(c=>c.id).concat(p.gone)]
   ];
-  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。</p>${det}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}`;
+  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。</p>${det}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${spellListHTML()}`;
  }
  if(!RUN) return det+STARTERS.map(s=>`<h3>はじめのデッキ：${s.n}（10枚）</h3>${cardRow(s.deck.slice().sort(byP))}`).join('');
  const ids=RUN.deck.slice().sort(byP);
- return `${det}<h3>あなたのデッキ（${ids.length}枚）</h3>${cardRow(ids)}`;
+ return `${det}<h3>あなたのデッキ（${ids.length}枚）</h3>${cardRow(ids)}${spellListHTML()}`;
 }
 function logTab(){
  return `<ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
@@ -173,6 +174,7 @@ function renderModal(){
  if(UI.confirm){ h=confirmHTML(); k='cf'; }
  else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
  else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab; }
+ else if(UI.learn){ h=learnHTML(); k='learn'; }
  else if(UI.look){ h=lookHTML(); k='look'; }
  renderZoom();
  if(h===lastModal.h) return;

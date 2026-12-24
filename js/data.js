@@ -123,7 +123,7 @@ const FLOORS=3,MAP_ROWS=7,MAP_COLS=4,MAP_PATHS=4;
 const NODE={
  zako:{g:'戦',n:'ザコ戦',d:'ふつうの妖怪と戦う。勝つと札を1枚選べる'},
  event:{g:'？',n:'「？」',d:'何が起きるかわからない'},
- elite:{g:'強',n:'エリート',d:'強い妖怪と戦う。勝つと札を1枚選べる'},
+ elite:{g:'強',n:'エリート',d:'強い妖怪と戦う。勝つと札を1枚選べて、呪文も唱えられる'},
  boss:{g:'主',n:'ボス',d:'この階のぬし。勝つと強い「変わり札」が1枚もらえる'}
 };
 // マスの種類の出やすさ（重み）。1マス目は必ずザコ戦。エリートは ELITE_FROM マス目から
@@ -131,6 +131,8 @@ const NODE_W={zako:50,event:30,elite:20};
 const ELITE_FROM=[4,3,3]; // 階ごと（1階は4マス目から）
 // 「？」マスで起きること（重み）。rare＝変わり札（中身は rnd.js）が1枚もらえる
 const EVENTS={card:25,rare:20,burn:20,ambush:15,shrine:20};
+// 勝ったあとに必ず呪文を唱えられる戦い（「？」の祠は、上の EVENTS の shrine の割合で出る）
+const CHANT_AFTER=['elite','boss'];
 const RELICS=[
  {id:'magatama',n:'勾玉',g:'玉',d:'ライフ4で戦いを始める'},
  {id:'kitsunemen',n:'狐の面',g:'面',d:'憑依を3回使える'},

@@ -40,7 +40,14 @@ STEP_JS = """
     if (q('.rare') && q('[data-go=take]')) { q(window.__ui && Math.random() < 0.2 ? '[data-go=skip]' : '[data-go=take]').click(); return 'rare'; }
     if (q('[data-evpick]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-card'; } const ps = scr.querySelectorAll('[data-evpick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=ev-take]').click(); return 'ev-card'; }
     if (q('[data-burn]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-burn'; } const ps = scr.querySelectorAll('[data-burn]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=burn-ok]').click(); return 'ev-burn'; }
-    if (q('#spell')) { q('#spell').value = 'ひらけごま'; q('[data-go=chant]').click(); q('[data-go=ev-leave]').click(); return 'ev-shrine'; }
+    if (q('#spell')) {
+      // 半分はでたらめな呪文、半分は新しく作った変わり札の呪文を唱える（SPELL=boss なら必ず強い札、SPELL=none なら唱えない。難しさを比べる用）
+      const sp = window.__spell, ok = sp === 'boss' || (sp !== 'none' && Math.random() < 0.5);
+      q('#spell').value = ok ? spellOf(rollCard(sp || 'event')) : 'ひらけごま';
+      q('[data-go=chant]').click();
+      if (!ok) { q('[data-go=ev-leave]').click(); return 'ev-shrine'; }
+      return q('.rare') ? 'ev-shrine-ok' : 'ev-shrine-bad!';
+    }
     if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
     if (q('[data-relic]')) { const rs = scr.querySelectorAll('[data-relic]'); rs[Math.floor(Math.random()*rs.length)].click(); scr.querySelector('[data-go=relic-ok]').click(); return 'relic'; }
     const big = q('.big-r');
@@ -141,7 +148,7 @@ with sync_playwright() as pw:
     pg.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type in ('error',) else None)
     MODE = sys.argv[3] if len(sys.argv) > 3 else 'random'
     STARTER = sys.argv[4] if len(sys.argv) > 4 else ''
-    pg.add_init_script('window.__fast = true; window.__smart = %s; window.__ui = %s; window.__starter = %s;' % ('true' if MODE == 'smart' else 'false', 'true' if MODE == 'ui' else 'false', json.dumps(STARTER)))
+    pg.add_init_script('window.__fast = true; window.__smart = %s; window.__ui = %s; window.__starter = %s; window.__spell = %s;' % ('true' if MODE == 'smart' else 'false', 'true' if MODE == 'ui' else 'false', json.dumps(STARTER), json.dumps(os.environ.get('SPELL', ''))))
     pg.goto('file://' + PATH)
     pg.wait_for_timeout(300)
     results = []

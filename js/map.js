@@ -141,19 +141,22 @@ function drawEvent(){
   const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
   body=`<h2>お焚き上げ</h2><p class="lead">火の燃える寺に着いた。デッキの札を1枚、お焚き上げして手放せる。デッキが絞れて、ほしい札を引きやすくなる。</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=evSel===String(i);return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-burn="${i}" aria-pressed="${on}">${on?'選択中':'選ぶ'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><button class="btn" data-go="burn-ok" ${evSel!=null?'':'disabled'}>この札を手放す</button><button class="btn ghost" data-go="ev-leave">手放さずに進む</button></div>`;
  } else if(ev.k==='shrine'){
-  // 呪文（ひらがな）で札が手に入る仕組みは、あとで作る。今は入力の枠だけ
-  body=`<h2>古い祠</h2><p class="lead">苔むした祠がある。ひらがなで呪文を唱えると、何かが起きそうだ…</p><div class="spell"><input id="spell" type="text" inputmode="text" maxlength="16" placeholder="ひらがなで呪文を入力" autocomplete="off" aria-label="呪文"><button class="btn" data-go="chant">唱える</button></div>${evMsg?`<p class="hint">${evMsg}</p>`:''}<div class="btns"><button class="btn ghost" data-go="ev-leave">立ち去る</button></div>`;
+  // 呪文が通ると、opts に札が入る（spell.js の readSpell）
+  evSel=ev.opts?ev.opts[0]:null;
+  body=evSel?`${rareHTML(evSel,RARE_LEAD.shrine)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`
+   :`<h2>${ev.from?'呪文の祠':'古い祠'}</h2><p class="lead">${ev.from?`${ev.from==='boss'?'ぬし':'強敵'}が消えたあとに、光る祠があらわれた。`:'苔むした祠がある。'}ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p>${spellForm('chant',evMsg)}<div class="btns"><button class="btn ghost" data-go="ev-leave">唱えずに進む</button></div>`;
  } else {
   body=`<h2>待ち伏せ</h2><p class="lead">草むらから妖怪が飛び出してきた！逃げられそうにない。勝てば札を1枚選べる。</p><div class="btns"><button class="btn" data-go="ambush">戦う</button></div>`;
  }
- showScreen(`<div class="wrap ev"><p class="evk">「？」のマス</p>${body}</div>`);
+ showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`);
 }
 function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); drawEvent(); } }
 function chant(){
- const v=($('#spell')||{}).value||'';
- if(!v.trim()) evMsg='呪文を入力してください';
- else if(!/^[\u3041-\u3096\u30fcー\s]+$/.test(v)) evMsg='呪文はひらがなで唱えよう';
- else evMsg=`「${v.trim()}」と唱えた……何も起きなかった。（呪文の仕組みは準備中です）`;
+ const v=($('#spell')||{}).value||'',r=readSpell(v);
+ // 同じ札は、1回の旅で1枚まで（強い札1枚の使い回しより、いろいろ集めた人が得をするように）
+ const have=r.id&&RUN.found.includes(r.id);
+ evMsg=have?`この「${C[r.id].n}」は、もうこの旅で手に入れている。別の呪文を唱えよう`:r.err||'';
+ if(r.id&&!have){ RUN.ev.opts=[r.id]; saveRun('event'); return drawEvent(); }
  drawEvent();
  const inp=$('#spell'); if(inp) inp.value=v;
 }
@@ -161,7 +164,14 @@ function burnCard(i){
  RUN.deck.splice(i,1);
  RUN.pins=RUN.pins.filter(x=>x!==i).map(x=>x>i?x-1:x);
 }
-function eventDone(){ RUN.ev=null; evSel=null; evMsg=''; showMap(); }
+function eventDone(){ const from=RUN.ev.from; RUN.ev=null; evSel=null; evMsg=''; if(from) afterChant(); else showMap(); }
+// エリートとボスに勝って、ごほうびを選んだあとの祠
+function startChant(){
+ RUN.ev={k:'shrine',from:RUN.kind,opts:null};
+ evSel=null; evMsg='';
+ saveRun('event');
+ drawEvent();
+}
 function startAmbush(){
  RUN.ev=null; RUN.kind='zako';
  RUN.foe=zakoFoe(RUN.map.nodes[RUN.pos]);

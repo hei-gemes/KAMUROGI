@@ -1,6 +1,12 @@
 // タップ操作と起動
 'use strict';
 
+// いちばん手前のダイアログを1つ閉じる
+function closeTop(){
+ const k=['menu','learn','look'].find(x=>UI[x]);
+ if(k) UI[k]=null;
+ return !!k;
+}
 const CAND_MODES=['target','hunt','block'];
 function onTap(t){
  const ds=t.dataset,go=ds.go,a=ds.a;
@@ -17,22 +23,25 @@ function onTap(t){
  if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.look){ UI.look=ds.look; return renderModal(); }
+ if(ds.copy) return copySpell(t,ds.copy);
  if(ds.zoom){ UI.zoom={id:ds.zoom,v:+ds.zv}; return renderZoom(); }
  if(go){
   if(go==='new') newRun();
   else if(go==='cont') resumeRun();
   else if(go==='restart') askRestart();
   else if(go==='enter'){ if(mapSel!=null) enterNode(mapSel); }
-  else if(go==='ev-take'){ if(evSel){ RUN.deck.push(evSel); eventDone(); } }
+  else if(go==='ev-take'){ if(evSel)gainCard(evSel,eventDone,RUN.ev.k==='shrine'); }
   else if(go==='ev-flip') flipCard();
   else if(go==='try-flip') showTry('event',true);
-  else if(go==='ev-leave') confirmThen('このまま進む？','このマスでは何も受け取りません',eventDone,'進む');
+  else if(go==='ev-leave'&&$('#spell')&&!$('#spell').value.trim()) eventDone();
+  else if(go==='ev-leave') confirmThen('このまま進む？','ここでは何も受け取りません',eventDone,'進む');
   else if(go==='burn-ok'){ if(evSel!=null){ const i=+evSel; confirmThen('この札を手放す？',`「${C[RUN.deck[i]].n}」がデッキからなくなります`,()=>{ burnCard(i); eventDone(); },'手放す'); } }
   else if(go==='chant') chant();
+  else if(go==='try-chant') showTryChant($('#spell').value||' ');
   else if(go==='ambush') startAmbush();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
-  else if(go==='take'){ if(rewardSel){ RUN.deck.push(rewardSel); if(RUN.cleared) RUN.prize=rewardSel; afterReward(); } }
+  else if(go==='take'){ if(rewardSel){ if(RUN.cleared) RUN.prize=rewardSel; gainCard(rewardSel,afterReward); } }
   else if(go==='skip') confirmThen('札を加えない？','今回のごほうびは受け取りません',afterReward,'加えない');
   else if(go==='starter-ok') startRun();
   else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }
@@ -46,7 +55,7 @@ function onTap(t){
   const m=UI.mode;
   switch(a){
    case 'menu': UI.menu={tab:ds.t||'rules',pick:null}; return render();
-   case 'x': UI.menu=null; UI.look=null; return render();
+   case 'x': closeTop(); return render();
    case 'cf-ok': { const f=UI.confirm&&UI.confirm.fn; UI.confirm=null; if(f) f(); return render(); }
    case 'cf-no': UI.confirm=null; return render();
    case 'close': UI.sel=null; UI.info=null; return render();
@@ -73,7 +82,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-try]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-try],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }
@@ -83,8 +92,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='modal'){
   if(UI.confirm){ UI.confirm=null; return render(); }
   if(G&&UI.mode==='steal'){ UI.peek=true; return render(); }
-  if(UI.menu){ UI.menu=null; return render(); }
-  if(UI.look){ UI.look=null; return render(); }
+  closeTop(); render();
   return;
  }
  // 詳細シートの外側をタップ → シートを閉じる
@@ -92,11 +100,11 @@ document.addEventListener('click',e=>{
  if(UI.sel||UI.info){ UI.sel=null; UI.info=null; render(); }
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&e.target.id==='spell'){ e.preventDefault(); chant(); return; }
+ if(e.key==='Enter'&&e.target.id==='spell'){ e.preventDefault(); onTap(e.target.nextElementSibling); return; }
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u],[data-starter]')){ e.preventDefault(); onTap(e.target); }
  if(e.key==='Escape'){
   if(UI.zoom){ UI.zoom=null; return renderZoom(); }
-  if(UI.confirm) UI.confirm=null; else if(UI.menu) UI.menu=null; else if(UI.look) UI.look=null; else { UI.sel=null; UI.info=null; }
+  if(UI.confirm) UI.confirm=null; else if(!closeTop()) { UI.sel=null; UI.info=null; }
   render();
  }
 });
