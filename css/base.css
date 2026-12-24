@@ -18,4 +18,6 @@ button{font:inherit;color:inherit}
 .btn:focus-visible,.ic:focus-visible,.pick:focus-visible,.rel:focus-visible,.cd:focus-visible{outline:3px solid var(--wa);outline-offset:2px}
 .btns{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .note{font-size:13px;color:var(--dim);margin:10px 0 0}
+/* 設定の「演出オフ」 */
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

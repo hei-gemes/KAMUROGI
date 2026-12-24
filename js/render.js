@@ -127,7 +127,8 @@ function rulesTab(){
 <h3>憑依（ひょうい）</h3><p>相手が札を出した瞬間に、その札を奪って自分の場に出せます。プレイ効果も奪った側が使います。奪われた側は、すぐにもう1回手番になります。</p>
 <h3>攻撃とブロック</h3><p>守る側は1体でブロックするか選べます。しなければライフ-1。ブロックしたらパワーの低い方が破壊、同じなら両方破壊。</p>
 <h3>そのほか</h3><ul><li>自分の手番に何もできないと負け</li><li>場に出せるのは最大${FIELD_MAX}体（6体目からは2段に並びます）</li><li>「奪」の印は、奪って（奪われて）場にいる札</li></ul>
-<h3>設定</h3><label class="sw"><input type="checkbox" id="opt-confirm" ${SETTINGS.confirm?'checked':''}><span>決定の前に確認を出す</span></label>`;
+<h3>設定</h3><label class="sw"><input type="checkbox" id="opt-confirm" ${SETTINGS.confirm?'checked':''}><span>決定の前に確認を出す</span></label>
+<label class="sw"><input type="checkbox" id="opt-nofx" ${SETTINGS.fx?'':'checked'}><span>演出オフ<small>光の粒や札の動きを止めます。スマホが熱くなるときに</small></span></label>`;
 }
 // 小さい札のアイコンの説明（≡メニューやタイトルの「あそびかた」から、いつでも見られる）
 const iconKW=k=>`<span class="ico ik">${KW[k]}</span>`,iconFX=t=>`<span class="ico it">${TRG[t]}</span>`;

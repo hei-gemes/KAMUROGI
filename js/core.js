@@ -18,7 +18,8 @@ const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:nu
 const mk=(id,o)=>({u:++uid,id,o,ex:false,t:0});
 
 // 設定（このブラウザにだけ保存）
-const SETTINGS={confirm:true};
+// confirm=決定の前に確認を出す fx=演出（光の粒や動き）を出す
+const SETTINGS={confirm:true,fx:true};
 try{ Object.assign(SETTINGS,JSON.parse(localStorage.getItem('kamurogi-settings')||'{}')); }catch(e){}
 function saveSettings(){ try{ localStorage.setItem('kamurogi-settings',JSON.stringify(SETTINGS)); }catch(e){} }
 

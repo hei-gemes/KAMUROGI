@@ -1,16 +1,15 @@
-/* ---------- 戦いの場：背景画像と、ただよう光の粒 ---------- */
+/* ---------- 戦いの場：背景画像と、「ここぞ」の光の粒 ---------- */
 // 通常（ザコ・？）は藍、エリートは赤、各階のボスは紫
 const STAGES={
  normal:{img:'img/bg-normal.webp',rgb:[170,205,255]},
  elite:{img:'img/bg-elite.webp',rgb:[255,128,64]},
  boss:{img:'img/bg-boss.webp',rgb:[196,128,255]}
 };
-const MOTE_N=26,TAIL=18,BG_RATIO=1672/941; // 背景画像の 縦÷横
+const BG_RATIO=1672/941; // 背景画像の 縦÷横
 const stageOf=()=>!RUN?'normal':RUN.kind==='boss'?'boss':RUN.kind==='elite'?'elite':'normal';
 
-const stageEl=$('#stage'),moteCv=$('#mote'),moteCx=moteCv.getContext('2d');
-let stageNow=null,motes=[],moteW=0,moteH=0,moteLast=0;
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const stageEl=$('#stage');
+let stageNow=null;
 
 // 背景の真ん中のしめ縄を、画面の真ん中の帯（#mid）に合わせる
 function placeStage(){
@@ -19,63 +18,92 @@ function placeStage(){
  // 横幅いっぱいに置き（左右の灯籠を残す）、上が足りないときだけ大きくする。下に余った手札のあたりは暗い色でつなぐ
  const h=Math.max(W*BG_RATIO,2*y);
  stageEl.style.top=(y-h/2)+'px'; stageEl.style.height=h+'px';
- if(W===moteW&&H===moteH) return;
- const dpr=Math.min(devicePixelRatio||1,2);
- moteW=W; moteH=H;
- moteCv.width=Math.round(W*dpr); moteCv.height=Math.round(H*dpr);
- moteCx.setTransform(dpr,0,0,dpr,0,0);
 }
-
-// 粒は画面のどこかでふっと生まれ、向きを気ままに変えながら漂って、寿命がくると消える
-// 向き（ang）を毎フレーム少しずつランダムに曲げるので、左右に規則性なく流れる
-function newMote(){
- return {x:Math.random()*moteW,y:Math.random()*moteH,ang:Math.random()*6.283,turn:0,
-  sp:10+Math.random()*16,r:0.8+Math.random()*1.6,a:0.35+Math.random()*0.5,age:0,life:6+Math.random()*8,tr:[],tk:0};
-}
-
 function setStage(k){
  if(k===stageNow) return;
  stageNow=k;
- if(k) $('#app').dataset.stage=k; else delete $('#app').dataset.stage;
- if(k){ stageEl.style.backgroundImage=`url("${STAGES[k].img}")`; placeStage(); motes=Array.from({length:MOTE_N},()=>{const m=newMote(); m.age=Math.random()*m.life*0.7; return m;}); }
+ if(k) $('#app').dataset.stage=k; else{ delete $('#app').dataset.stage; stopSparks(); }
+ if(k) stageEl.style.backgroundImage=`url("${STAGES[k].img}")`;
 }
 function syncStage(){ setStage(G?stageOf():null); if(stageNow) placeStage(); }
-
-function moteFrame(t){
- requestAnimationFrame(moteFrame);
- const dt=Math.min((t-moteLast)/1000,0.05); moteLast=t;
- if(!stageNow||document.hidden||$('#scr').classList.contains('on')) return;
- moteCx.clearRect(0,0,moteW,moteH);
- if(calm.matches) return;
- const [r,g,b]=STAGES[stageNow].rgb;
- moteCx.globalCompositeOperation='lighter'; moteCx.lineCap='round';
- motes.forEach((m,i)=>{
-  m.age+=dt;
-  m.turn+=(Math.random()-0.5)*6*dt; m.turn*=0.97; m.ang+=m.turn*dt*3;
-  m.x+=Math.cos(m.ang)*m.sp*dt; m.y+=(Math.sin(m.ang)*m.sp-3)*dt;
-  const x=m.x;
-  // 尾の点は 0.07秒ごとに残す（フレームの速さに左右されない長さ）
-  m.tk+=dt; if(m.tk>=0.07||!m.tr.length){ m.tk=0; m.tr.push(x,m.y); if(m.tr.length>TAIL*2) m.tr.splice(0,2); }
-  else{ m.tr[m.tr.length-2]=x; m.tr[m.tr.length-1]=m.y; }
-  // 生まれてすぐと消える前はうすく
-  const fade=Math.min(1,m.age/1.5,(m.life-m.age)/2)*m.a;
-  if(fade<=0||m.y<-20||m.y>moteH+20||x<-20||x>moteW+20){ motes[i]=newMote(); return; }
-  // 尾：古い点ほど細く、うすく
-  const n=m.tr.length/2;
-  for(let j=1;j<n;j++){
-   const k=j/n;
-   moteCx.strokeStyle=`rgba(${r},${g},${b},${(fade*k*0.55).toFixed(3)})`;
-   moteCx.lineWidth=m.r*2*k;
-   moteCx.beginPath(); moteCx.moveTo(m.tr[j*2-2],m.tr[j*2-1]); moteCx.lineTo(m.tr[j*2],m.tr[j*2+1]); moteCx.stroke();
-  }
-  // 頭：やわらかく光る
-  const gr=moteCx.createRadialGradient(x,m.y,0,x,m.y,m.r*5);
-  gr.addColorStop(0,`rgba(255,255,255,${fade.toFixed(3)})`);
-  gr.addColorStop(0.25,`rgba(${r},${g},${b},${(fade*0.8).toFixed(3)})`);
-  gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
-  moteCx.fillStyle=gr; moteCx.beginPath(); moteCx.arc(x,m.y,m.r*5,0,6.283); moteCx.fill();
- });
- moteCx.globalCompositeOperation='source-over';
-}
-requestAnimationFrame(moteFrame);
 addEventListener('resize',()=>{ if(stageNow) placeStage(); });
+
+/* ---------- 光の粒：札を出した・奪った・倒した・勝った瞬間だけ、短く散る ---------- */
+// スマホが熱くならないように、粒があるあいだだけ描き、消えたら描き直しを完全に止める（ずっと動く演出は足さない）
+// n=粒の数 life=いちばん長い粒の秒数 sp=飛ぶ速さ rgb=色（なければ戦いの場の色）
+const SPARKS={
+ play:{n:16,life:0.6,sp:150},
+ bug:{n:26,life:0.8,sp:210,rgb:[190,150,255]},
+ kill:{n:30,life:0.8,sp:260,rgb:[255,110,70]},
+ win:{n:44,life:1.2,sp:330,rgb:[255,212,94]}
+};
+const sparkCv=$('#mote'),sparkCx=sparkCv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+let sparks=[],sparkRaf=0,sparkLast=0,sparkW=0,sparkH=0;
+
+// 粒の絵は色ごとに1回だけ作って使い回す（毎回ぼかしを計算しない）
+const glows={};
+function glowOf(rgb){
+ const k=rgb.join();
+ if(glows[k]) return glows[k];
+ const c=document.createElement('canvas'),x=c.getContext('2d'); c.width=c.height=32;
+ const g=x.createRadialGradient(16,16,0,16,16,16);
+ g.addColorStop(0,'#fff'); g.addColorStop(0.25,`rgba(${k},.85)`); g.addColorStop(1,`rgba(${k},0)`);
+ x.fillStyle=g; x.fillRect(0,0,32,32);
+ return glows[k]=c;
+}
+// 札（u）の今の場所。倒した札は画面から消えるので、消す前に取っておく
+function spotOf(u){
+ const el=document.querySelector(`#ef [data-u="${u}"],#pf [data-u="${u}"]`);
+ if(!el) return null;
+ const a=$('#app').getBoundingClientRect(),r=el.getBoundingClientRect();
+ return {x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width,h:r.height};
+}
+function spark(kind,at){
+ if(!at||!stageNow||!SETTINGS.fx||calm.matches||document.hidden) return;
+ const s=SPARKS[kind],img=glowOf(s.rgb||STAGES[stageNow].rgb);
+ for(let i=0;i<s.n;i++){
+  // 札のふちから外へ
+  const ang=Math.random()*6.283,sp=s.sp*(0.4+Math.random()*0.6),cx=Math.cos(ang),cy=Math.sin(ang);
+  sparks.push({img,x:at.x+cx*at.w*0.45,y:at.y+cy*at.h*0.45,vx:cx*sp,vy:cy*sp,r:4+Math.random()*6,age:0,life:s.life*(0.5+Math.random()*0.5)});
+ }
+ if(sparkRaf) return;
+ const app=$('#app'),W=app.clientWidth,H=app.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+ if(W!==sparkW||H!==sparkH){
+  sparkW=W; sparkH=H;
+  sparkCv.width=Math.round(W*dpr); sparkCv.height=Math.round(H*dpr);
+  sparkCx.setTransform(dpr,0,0,dpr,0,0);
+  sparkCx.globalCompositeOperation='lighter';
+ }
+ sparkCv.classList.add('on');
+ sparkLast=performance.now();
+ sparkRaf=requestAnimationFrame(sparkFrame);
+}
+const sparkCard=(kind,u)=>spark(kind,spotOf(u));
+function stopSparks(){
+ cancelAnimationFrame(sparkRaf); sparkRaf=0; sparks=[];
+ sparkCx.clearRect(0,0,sparkW,sparkH);
+ sparkCv.classList.remove('on');
+}
+function sparkFrame(t){
+ const dt=Math.min(Math.max(t-sparkLast,0)/1000,0.05); sparkLast=t;
+ sparkCx.clearRect(0,0,sparkW,sparkH);
+ const slow=Math.pow(0.04,dt); // だんだん遅くなる
+ sparks=sparks.filter(p=>(p.age+=dt)<p.life);
+ if(!sparks.length) return stopSparks();
+ for(const p of sparks){
+  p.vx*=slow; p.vy*=slow; p.x+=p.vx*dt; p.y+=p.vy*dt;
+  const k=1-p.age/p.life,r=p.r*(0.5+k*0.5);
+  sparkCx.globalAlpha=k;
+  sparkCx.drawImage(p.img,p.x-r,p.y-r,r*2,r*2);
+ }
+ sparkCx.globalAlpha=1;
+ sparkRaf=requestAnimationFrame(sparkFrame);
+}
+
+// 設定の「演出オフ」：光の粒と、札やボタンの動きをすべて止める（判子の文字と説明は、動かさずに出す）
+function applyFx(){
+ document.documentElement.classList.toggle('still',!SETTINGS.fx);
+ if(!SETTINGS.fx) stopSparks();
+}
+applyFx();

@@ -73,7 +73,7 @@
 .map .mn{opacity:.55}
 .map .mn.done{opacity:.4;filter:grayscale(.6)}
 .map .mn.cur{opacity:1;box-shadow:0 0 0 3px var(--wa)}
-.map .mn.reach{opacity:1;cursor:pointer;box-shadow:0 0 0 3px #f3ebd955;animation:pulse 1.6s ease-in-out infinite}
+.map .mn.reach{opacity:1;cursor:pointer;box-shadow:0 0 0 3px #f3ebd955;animation:pulse 1.6s ease-in-out 2}
 .map .mn.reach.on{box-shadow:0 0 0 4px var(--shu);animation:none;transform:translate(-50%,-50%) scale(1.15)}
 .map .mn.boss{opacity:1}
 .mn:focus-visible{outline:3px solid var(--wa);outline-offset:3px}
