@@ -92,7 +92,7 @@ function showMap(){
  const strip=RUN.deck.map((id,i)=>cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)).join('');
  const n=mapSel!=null?RUN.map.nodes[mapSel]:null;
  const bar=n?`<div><b>${n.t==='boss'?`ボス：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。':''}${NODE[n.t].d}</p></div><button class="btn" data-go="enter">このマスへ進む</button>`
-  :`<p>光っているマスから、次に進むマスを選ぼう</p>`;
+  :`<p>白くふちどられたマスから、次に進む先を選ぼう</p>`;
  showScreen(`<div class="wrap"><h2>${RUN.floor+1}階<small>／${FLOORS}階</small></h2><p class="lead">下から上へ進み、いちばん上のボスを倒すと次の階へ。この階のボス：${boss.name}</p>
 ${legendHTML()}
 ${mapHTML()}
