@@ -1,4 +1,4 @@
-// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる
+// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、ライフが割れる、ヒットストップ
 // 決まり：どれも1〜2秒で必ず終わる。終わったら要素を消し、画面の描き直しを残さない（スマホが熱くならないように）
 // ・動かすのは、なるべく transform と opacity だけ（GPUだけで動くので軽い）。ずっと続く動きは作らない
 // ・設定の「演出オフ」、端末の「視差効果を減らす」、画面が裏にあるときは、何も出さない
@@ -112,4 +112,68 @@ function flipWith(draw){
  play(cd,[{transform:P+'rotateY(-90deg) scale(1.12)',easing:'cubic-bezier(.2,.9,.3,1.2)'},{transform:P+'rotateY(0) scale(1)'}],{duration:460,delay:half,fill:'backwards'});
  play(glow,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.7)'}],{duration:900,delay:half-150,fill:'both'},()=>glow.remove());
  play(ray,[{opacity:0,transform:'rotate(0) scale(.4)'},{opacity:1,transform:'rotate(25deg) scale(1)',offset:.35},{opacity:0,transform:'rotate(70deg) scale(1.15)'}],{duration:total-half,delay:half-100,fill:'both'},()=>ray.remove());
+}
+
+/* ---------- 6. ライフが減る：玉がパリッと割れて、「-1」が浮かんで消える ---------- */
+// hit＝{sk, from, to}（js/core.js の hurt が記録し、render が描き直した直後に呼ぶ）
+// 欄は描き直しで作り直されるので、割れる玉は #fxo に重ねる。欄のゆれ（css の shake）に合わせて一緒にゆらす
+function lifeBreak(hit){
+ if(!fxOn()||!hit||hit.to>=hit.from) return;
+ const dots=document.querySelectorAll(`#${hit.sk}bar .dots i`),a=$('#app').getBoundingClientRect();
+ const n=hit.from-hit.to,total=900+(n-1)*80;
+ const box=document.createElement('div');
+ box.className='lifefx '+hit.sk;
+ fxo.append(box);
+ let cx=0,cy=0,cnt=0;
+ for(let i=hit.from-1;i>=hit.to;i--){
+  const d=dots[i]; if(!d) continue;
+  const r=d.getBoundingClientRect(),s=r.width,x=r.left-a.left+s/2,y=r.top-a.top+r.height/2,delay=(hit.from-1-i)*80;
+  cx+=x; cy+=y; cnt++;
+  const part=c=>{ const e=document.createElement('i'); e.className='shard '+c; e.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px`; box.append(e); return e; };
+  // 左右の破片が、ふくらんでから割れて落ちる
+  const fall=(dx,rot)=>[{transform:'none',opacity:1},{transform:'scale(1.3)',opacity:1,offset:.15},{transform:`translate(${dx}px,${s*.15}px) rotate(${rot/3}deg)`,opacity:1,offset:.35},{transform:`translate(${dx*2.5}px,${s*1.8}px) rotate(${rot}deg)`,opacity:0}];
+  play(part('l'),fall(-4,-55),{duration:560,delay,fill:'backwards',easing:'ease-in'});
+  play(part('r'),fall(4,55),{duration:560,delay,fill:'backwards',easing:'ease-in'});
+  // 割れた瞬間の白い輪
+  play(part('ring'),[{transform:'scale(.8)',opacity:0},{transform:'scale(.8)',opacity:1,offset:.3},{transform:'scale(2.6)',opacity:0}],{duration:300,delay,fill:'backwards',easing:'ease-out'});
+ }
+ if(!cnt){ box.remove(); return; }
+ const t=document.createElement('b'),up=hit.sk==='e'?1:-1;
+ t.className='dmg'; t.textContent='-'+n;
+ t.style.cssText=`left:${cx/cnt}px;top:${cy/cnt}px`;
+ box.append(t);
+ // 敵の欄は画面の上の端にあるので、数字は下（戦いの場のほう）へ浮かべる
+ const at=(k,v)=>`translate(-50%,-50%) translateY(${v*up}px) scale(${k})`;
+ play(t,[{transform:at(.5,4),opacity:0},{transform:at(1.2,16),opacity:1,offset:.18,easing:'ease-out'},{transform:at(1,22),opacity:1,offset:.6},{transform:at(1,32),opacity:0}],{duration:total},()=>box.remove());
+ const k=x=>({transform:`translateX(${x}px)`});
+ play(box,[k(0),k(-6),k(6),k(-4),k(3),k(0)],{duration:450});
+}
+
+/* ---------- 7. ヒットストップ：攻撃が当たった瞬間、ほんの一瞬だけ止まる ---------- */
+// u＝攻撃役。to＝当たる先（ブロックした札、または相手のライフの欄）
+// 攻撃役が相手のほうへ突っこみ、当たったところで STOP_MS だけ止まる。止まっているあいだは、ほかの動きもまとめて止める
+// 返す Promise は止まり終わった瞬間に解けるので、呼んだ側はそこで破壊やライフ減少を起こす（演出オフのときは待たずにすぐ解ける）
+// 元の位置へ戻る動きは、呼んだ側が描き直したあと（札が作り直されたあと）に流す
+const LUNGE_MS=110,STOP_MS=90,BACK_MS=170;
+function hitStop(u,to){
+ const el=fxOn()&&fieldEl(u);
+ if(!el||!to) return Promise.resolve();
+ const r=el.getBoundingClientRect(),q=to.getBoundingClientRect();
+ let dx=q.left+q.width/2-(r.left+r.width/2),dy=q.top+q.height/2-(r.top+r.height/2);
+ const d=Math.hypot(dx,dy)||1,m=Math.min(d*.45,60)/d;
+ dx*=m; dy*=m;
+ const t=getComputedStyle(el).transform,base=t&&t!=='none'?t:'none',hit=`${base==='none'?'':base+' '}translate(${dx}px,${dy}px) scale(1.06)`;
+ const me=play(el,[{transform:base,easing:'cubic-bezier(.5,0,1,1)'},{transform:hit,offset:LUNGE_MS/(LUNGE_MS+STOP_MS)},{transform:hit}],{duration:LUNGE_MS+STOP_MS,fill:'forwards'});
+ setTimeout(()=>{
+  const held=document.getAnimations?document.getAnimations().filter(x=>x!==me&&x.playState==='running'):[];
+  held.forEach(x=>x.pause());
+  setTimeout(()=>held.forEach(x=>{ if(x.playState==='paused') x.play(); }),STOP_MS);
+ },LUNGE_MS);
+ return wait(LUNGE_MS+STOP_MS).then(()=>{
+  setTimeout(()=>{
+   const now=fieldEl(u);
+   if(now) play(now,[{transform:hit},{transform:base}],{duration:BACK_MS,easing:'ease-out'});
+   me.cancel();
+  },0);
+ });
 }

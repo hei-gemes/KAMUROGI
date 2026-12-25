@@ -41,4 +41,5 @@ function pw(c){
 const nm=k=>k==='p'?'あなた':G.e.name;
 function say(t){ G.msg=t; G.log.push(t); if(G.log.length>80) G.log.shift(); }
 function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop(),s.key)); }
-function hurt(sk,n){ G[sk].life=Math.max(0,G[sk].life-n); G.hit={sk,t:Date.now()}; if(G[sk].life<=0&&!G.over){ G.over=true; G.loser=sk; } }
+// hit＝ライフが減った記録（from→to）。描き直したときに、割れる演出を1回だけ出す（js/fx.js の lifeBreak）
+function hurt(sk,n){ const from=G[sk].life; G[sk].life=Math.max(0,from-n); G.hit={sk,t:Date.now(),from,to:G[sk].life}; if(G[sk].life<=0&&!G.over){ G.over=true; G.loser=sk; } }
