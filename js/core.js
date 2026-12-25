@@ -14,11 +14,17 @@ const wait=ms=>{ const b=BID; return new Promise(r=>{
 const opp=k=>k==='p'?'e':'p';
 // 場のほかの札からもらえるキーワード（S_SUN＝強靭、S_MOON＝隠密）
 const GRANT={S_SUN:'強靭',S_MOON:'隠密'};
+// c を封じている相手の札（seal＝封じた札の番号）。封じた側が場を離れたり、どちらかが奪われて同じ側になったりしたら、自然に解ける
+function sealer(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>o.seal===c.u):undefined; }
 // 札が今もっているキーワード（もとのキーワード＋場の札からもらった分）
 function kwOf(c){
  const k=C[c.id].k,sk=ctrlOf(c);
  if(!sk) return k;
- const add=[];
+ // スサノオ（P_SEAL）に封じられているあいだは、もらった分もふくめてキーワードをすべて失う
+ if(sealer(c)) return [];
+ // 封じている札があれば、そのもとのキーワードを得る
+ const held=c.seal&&G[opp(sk)].field.find(o=>o.u===c.seal);
+ const add=held?C[held.id].k.filter(x=>!k.includes(x)):[];
  for(const o of G[sk].field){ const f=C[o.id].fx,g=f&&GRANT[f.t]; if(o!==c&&g&&!k.includes(g)&&!add.includes(g)) add.push(g); }
  return add.length?k.concat(add):k;
 }
@@ -43,6 +49,8 @@ function pw(c){
  if(sk){
   if(d.fx&&d.fx.t==='S_MYTURN'&&G.turn===sk) v+=d.fx.n;
   if(d.fx&&d.fx.t==='S_OPTURN'&&G.turn!==sk) v+=d.fx.n;
+  if(d.fx&&d.fx.t==='S_FOES') v+=d.fx.n*G[opp(sk)].field.length;
+  if(d.fx&&d.fx.t==='S_GRAVE') v+=d.fx.n*G[sk].disc.length;
   for(const o of G[sk].field){ const f=C[o.id].fx; if(o!==c&&f&&(f.t==='S_ALLY'||f.t==='S_SUN')) v+=f.n; }
   if(sk==='p'&&RUN&&RUN.relic==='kozuchi') v+=1;
  }

@@ -9,14 +9,19 @@ function fxVal(f,sk){
  switch(f.t){
   case 'P_DMG': return 3+(o.life<=f.n?30:0);
   case 'P_HEAL': return s.life<=1?3:1.5;
+  case 'P_EVEN': return Math.max(0,Math.min(5,o.life)-s.life)*2;
   case 'P_DIS': return o.hand.length?1.5:0;
+  case 'P_SEAL': return Math.max(0,...o.field.map(x=>kwOf(x).length))*2;
   case 'P_BOUNCE': return o.field.length?0.5+best(o.field)*0.4:0;
   case 'P_SELF': return s.life<=f.n?-30:-3;
   case 'P_DROP': return s.hand.length?-1.5:0;
+  case 'P_SAC': return s.hand.length?-0.5*f.n:0;
   case 'P_RECALL': return s.disc.length?2:0;
   case 'P_KILL_GE': { const cs=o.field.filter(x=>pw(x)>=f.n); return cs.length?2+best(cs)*0.8:0; }
   case 'P_KILL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?1+best(cs)*0.8:0; }
   case 'P_STEAL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?best(cs)*1.4:0; }
+  case 'P_KILL_MAX': return o.field.length?2+best(extreme(o.field,1))*0.8:0;
+  case 'P_STEAL_MIN': return o.field.length?best(extreme(o.field,-1))*1.4:0;
   case 'P_SWEEP_LE': return o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+val(x)*0.8,0);
   case 'P_SWEEP_GE': return o.field.filter(x=>pw(x)>=f.n).reduce((t,x)=>t+val(x)*0.8,0);
   case 'P_REVIVE': return discBest(s.disc);
@@ -26,7 +31,10 @@ function fxVal(f,sk){
   case 'A_SWEEP_LE': return 2;
   case 'A_KILL_RND': return 5;
   case 'D_DIS': return 1;
+  case 'D_DMG': return 2+(o.life<=f.n?3:0);
   case 'D_KILL': return 2.5;
+  case 'S_FOES': return f.n*o.field.length;
+  case 'S_GRAVE': return f.n*s.disc.length;
   case 'S_MYTURN': return 2;
   case 'S_OPTURN': return 1.5;
   case 'S_ALLY': return f.n*(1+s.field.length);
@@ -41,7 +49,7 @@ function val(c,sk){
  const d=C[c.id];
  let v=d.p;
  for(const k of d.k) v+=({狂乱:2,狩猟:1.5,猛毒:d.p<=4?3:2,隠密:2,強靭:c.ex?0:1.5})[k];
- if(d.fx) v+=fxVal(d.fx,sk);
+ if(d.fx) v+=fxVal(d.fx,sk)-(d.fx.sac&&sk?0.5*d.fx.sac:0);
  return v;
 }
 function aiSteal(c){
