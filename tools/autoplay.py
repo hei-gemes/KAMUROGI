@@ -94,6 +94,7 @@ STEP_JS = """
       if (!els.length) return 'ui-no-cand! mode=' + m + ' cs=' + JSON.stringify(cs) + ' sel=' + UI.sel + ' ef=' + G.e.field.map(c=>c.u) + ' pf=' + G.p.field.map(c=>c.u) + ' html=' + document.querySelector('#pf').innerHTML.slice(0,300);
       els[Math.floor(Math.random()*els.length)].click(); return 'cand';
     }
+    if (m === 'disc') { if (UI.data.at == null) { const ds=[...document.querySelectorAll('#modal [data-dsel]')]; if (!ds.length) return 'ui-no-options!'; ds[Math.floor(Math.random()*ds.length)].click(); } else click('#modal [data-a=disc-ok]'); return 'disc'; }
     if (m === 'frenzy') { click(Math.random()<0.7 ? '[data-a=fz-yes]' : '[data-a=fz-no]'); return 'frenzy'; }
     return 'wait:' + m + ':' + (G.over ? 'over' : '') + ':' + G.msg;
   }
@@ -126,6 +127,7 @@ STEP_JS = """
     if (!opts.length) return 'act-no-options!';
     d.answer(pickOne(opts)); return 'act';
   }
+  if (m === 'disc') { d.answer(Math.floor(Math.random()*UI.data.ids.length)); return 'disc'; }
   if (m === 'steal') { d.answer(Math.random() < 0.5); return 'steal'; }
   if (m === 'target') { d.answer(pickOne(cs)); return 'target'; }
   if (m === 'hunt' || m === 'block') { d.answer(Math.random() < 0.3 ? null : pickOne(cs)); return m; }

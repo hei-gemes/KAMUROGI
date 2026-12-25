@@ -12,7 +12,17 @@ const wait=ms=>{ const b=BID; return new Promise(r=>{
  setTimeout(go,window.__fast?0:ms);
 }); };
 const opp=k=>k==='p'?'e':'p';
-const has=(c,k)=>C[c.id].k.includes(k);
+// 場のほかの札からもらえるキーワード（S_SUN＝強靭、S_MOON＝隠密）
+const GRANT={S_SUN:'強靭',S_MOON:'隠密'};
+// 札が今もっているキーワード（もとのキーワード＋場の札からもらった分）
+function kwOf(c){
+ const k=C[c.id].k,sk=ctrlOf(c);
+ if(!sk) return k;
+ const add=[];
+ for(const o of G[sk].field){ const f=C[o.id].fx,g=f&&GRANT[f.t]; if(o!==c&&g&&!k.includes(g)&&!add.includes(g)) add.push(g); }
+ return add.length?k.concat(add):k;
+}
+const has=(c,k)=>kwOf(c).includes(k);
 
 let RUN=null,G=null,uid=0,rewardOpts=[],rewardSel=null,relicSel=null,starterSel=null;
 // mode=入力待ちの種類 sel=選んだ札 info=詳細表示中の札 confirm=確認ダイアログ menu=右上のアイコンで開く画面（マップ・デッキ・メニュー） peek=憑依の判断中に盤面を見る
@@ -33,7 +43,7 @@ function pw(c){
  if(sk){
   if(d.fx&&d.fx.t==='S_MYTURN'&&G.turn===sk) v+=d.fx.n;
   if(d.fx&&d.fx.t==='S_OPTURN'&&G.turn!==sk) v+=d.fx.n;
-  for(const o of G[sk].field){ const f=C[o.id].fx; if(o!==c&&f&&f.t==='S_ALLY') v+=f.n; }
+  for(const o of G[sk].field){ const f=C[o.id].fx; if(o!==c&&f&&(f.t==='S_ALLY'||f.t==='S_SUN')) v+=f.n; }
   if(sk==='p'&&RUN&&RUN.relic==='kozuchi') v+=1;
  }
  return Math.max(1,v);

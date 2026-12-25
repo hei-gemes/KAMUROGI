@@ -21,6 +21,7 @@ function onTap(t){
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
  if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
+ if(ds.dsel!==undefined){ if(UI.mode==='disc') UI.data.at=+ds.dsel; return render(); }
  if(ds.look){ UI.look=ds.look; return renderModal(); }
  if(ds.copy) return copySpell(t,ds.copy);
  if(ds.zoom){ UI.zoom={id:ds.zoom,v:+ds.zv}; return renderZoom(); }
@@ -63,9 +64,10 @@ function onTap(t){
    case 'play': if(m==='act'&&UI.sel) answer({t:'play',u:UI.sel}); return;
    case 'atk': if(m==='act'&&UI.sel) answer({t:'atk',u:UI.sel}); return;
    case 'pick': if(CAND_MODES.includes(m)&&UI.sel) answer(UI.sel); return;
+   case 'disc-ok': if(m==='disc'&&UI.data.at!=null) answer(UI.data.at); return;
    case 'no-block': if(m==='block') confirmThen('ブロックしない？','ライフが1減ります',()=>answer(null),'ブロックしない'); return;
    case 'no-hunt': if(m==='hunt') confirmThen('指名しない？','ブロックするかどうかは相手が選びます',()=>answer(null),'指名しない'); return;
-   case 'fz-yes': if(m==='frenzy') confirmThen('もう一度攻撃する？','狂乱で、同じ妖怪がもう一度攻撃します',()=>answer(true),'攻撃する'); return;
+   case 'fz-yes': if(m==='frenzy') confirmThen('もう一度攻撃する？','狂乱で、同じ札がもう一度攻撃します',()=>answer(true),'攻撃する'); return;
    case 'fz-no': if(m==='frenzy') confirmThen('攻撃をやめる？','このまま手番を終えます',()=>answer(false),'やめる'); return;
    case 'steal-yes': if(m==='steal') confirmThen('憑依して奪う？',`憑依の残り：${G.p.bugs}回 → ${G.p.bugs-1}回`,()=>answer(true),'憑依する'); return;
    case 'steal-no': if(m==='steal') confirmThen('見送る？',`「${C[UI.data.c.id].n}」は${G.e.name}の場に出ます`,()=>answer(false),'見送る'); return;
@@ -83,7 +85,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-zoom],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }

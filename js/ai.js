@@ -18,17 +18,25 @@ function fxVal(f,sk){
   case 'P_KILL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?1+best(cs)*0.8:0; }
   case 'P_STEAL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?best(cs)*1.4:0; }
   case 'P_SWEEP_LE': return o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+val(x)*0.8,0);
+  case 'P_SWEEP_GE': return o.field.filter(x=>pw(x)>=f.n).reduce((t,x)=>t+val(x)*0.8,0);
+  case 'P_REVIVE': return discBest(s.disc);
+  case 'P_ROB': return discBest(o.disc);
   case 'A_DMG': return 3;
   case 'A_DIS': return 2;
   case 'A_SWEEP_LE': return 2;
+  case 'A_KILL_RND': return 5;
   case 'D_DIS': return 1;
   case 'D_KILL': return 2.5;
   case 'S_MYTURN': return 2;
   case 'S_OPTURN': return 1.5;
   case 'S_ALLY': return f.n*(1+s.field.length);
+  case 'S_SUN': return 2+(f.n+1)*s.field.length;
+  case 'S_MOON': return 1+s.field.length;
  }
  return 1;
 }
+// 捨て札から出せる、いちばん強い札の価値（効果の中身までは見ない）
+const discBest=ids=>ids.length?Math.max(...ids.map(id=>val(def(id))))*0.8:0;
 function val(c,sk){
  const d=C[c.id];
  let v=d.p;
@@ -57,6 +65,7 @@ function atkScore(a){
  if(f&&f.t==='A_DMG') s+=4+(o.life<=f.n?60:0);
  if(f&&f.t==='A_DIS'&&o.hand.length) s+=1;
  if(f&&f.t==='A_SWEEP_LE') s+=o.field.filter(b=>pw(b)<=f.n).length*2;
+ if(f&&f.t==='A_KILL_RND'&&o.field.length) s+=o.field.reduce((t,b)=>t+val(b),0)/o.field.length*0.6;
  if(has(a,'狩猟')){
   const good=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&!r.aD;});
   if(good.length) return s+6+Math.max(...good.map(b=>val(b)))*0.5;
