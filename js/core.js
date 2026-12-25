@@ -18,6 +18,8 @@ const GRANT={S_SUN:'強靭',S_MOON:'隠密'};
 function kwOf(c){
  const k=C[c.id].k,sk=ctrlOf(c);
  if(!sk) return k;
+ // スサノオ（S_SILENCE）がどちらかの場にいるあいだ、ほかの札は、もらった分もふくめてキーワードをすべて失う
+ if(G.p.field.concat(G.e.field).some(o=>o!==c&&C[o.id].fx&&C[o.id].fx.t==='S_SILENCE')) return [];
  const add=[];
  for(const o of G[sk].field){ const f=C[o.id].fx,g=f&&GRANT[f.t]; if(o!==c&&g&&!k.includes(g)&&!add.includes(g)) add.push(g); }
  return add.length?k.concat(add):k;

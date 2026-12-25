@@ -10,7 +10,7 @@ const KWD={狂乱:'生き残れば、1回の手番に2回攻撃できる',狩猟
 const C={
  // ── 神さま ──
  amaterasu:{n:'アマテラス',g:'日',p:8,k:[],fx:{t:'S_SUN',n:1}},
- susanoo:{n:'スサノオ',g:'嵐',p:8,k:['狂乱'],fx:{t:'A_KILL_MAX'}},
+ susanoo:{n:'スサノオ',g:'嵐',p:8,k:['狂乱'],fx:{t:'S_SILENCE'}},
  tsukuyomi:{n:'ツクヨミ',g:'月',p:5,k:['隠密'],fx:{t:'S_MOON'}},
  kushinada:{n:'クシナダ',g:'櫛',p:2,k:['強靭'],fx:{t:'P_HEAL',n:1}},
  izanagi:{n:'イザナギ',g:'凪',p:5,k:[],fx:{t:'P_REVIVE'}},
@@ -103,7 +103,7 @@ const FOES={
  shuten_e:{name:'酒呑童子',g:'酒',life:4,bugs:2,desc:'鬼の頭領',deck:['shuten','ibaraki','ushioni','nekomata','yamato','kamaitachi','gaki','zashiki','kushinada','yatagarasu']},
  gasha_e:{name:'がしゃどくろ',g:'骨',life:4,bugs:2,desc:'札が倒れるほど大きくなる',deck:['gasha','gasha','ushioni','umibouzu','tsuchigumo','kappa','izanami','zashiki','sunekosuri','tamuramaro']},
  // 3階のボス（最後）
- orochi_b:{name:'八岐大蛇',g:'蛇',life:4,bugs:2,desc:'最後のボス。ライフ4で大物ぞろい',deck:['orochi','shuten','gasha','ushioni','otakemaru','tsuchigumo','izanami','susanoo','sunekosuri','zashiki']}
+ orochi_b:{name:'八岐大蛇',g:'蛇',life:4,bugs:2,desc:'最後のボス。ライフ4で大物ぞろい',deck:['orochi','shuten','gasha','ushioni','otakemaru','tsuchigumo','izanami','ibaraki','sunekosuri','zashiki']}
 };
 // どのマスで、どの敵が出るか（リストの中からランダム）
 const ENC={
@@ -169,7 +169,6 @@ function fxText(f){
   A_DMG:`攻撃：相手はライフを${n}失う`,
   A_DIS:`攻撃：相手は手札をランダムに${n}枚捨てる`,
   A_SWEEP_LE:`攻撃：相手のパワー${n}以下の札をすべて破壊`,
-  A_KILL_MAX:'攻撃：相手の場で一番パワーの高い札1枚を破壊（同じなら選ぶ）',
   A_KILL_RND:'攻撃：相手の札をランダムに1枚破壊',
   D_DIS:`戦死：相手は手札をランダムに${n}枚捨てる`,
   D_KILL:'戦死：相手の札1枚を選んで破壊',
@@ -180,6 +179,7 @@ function fxText(f){
   S_GRAVE:`自分の捨て札1枚につき、パワー+${n}`,
   S_ALLY:`自分の場のほかの札はパワー+${n}`,
   S_SUN:`自分の場のほかの札はパワー+${n}、さらに強靭を持つ`,
+  S_SILENCE:'おたがいの場のほかの札は、すべてキーワードを失う',
   S_MOON:'自分の場のほかの札は隠密を持つ'
  })[f.t];
 }

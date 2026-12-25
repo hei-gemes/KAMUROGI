@@ -241,11 +241,10 @@ async function doAttack(sk,u){
   const f=C[a.id].fx;
   if(f&&f.t==='A_DMG'){ say(`「${C[a.id].n}」の攻撃効果：${nm(ok)}のライフ-${f.n}`); await burst(C[a.id].n,fxText(f),a.u,'fx'); hurt(ok,f.n); render(); await wait(500); if(G.over) break; }
   if(f&&f.t==='A_DIS'){ await burst(C[a.id].n,fxText(f),a.u,'fx'); discard(C[a.id].n,ok,f.n); render(); await wait(700); }
-  if(f&&(f.t==='A_SWEEP_LE'||f.t==='A_KILL_RND'||f.t==='A_KILL_MAX')){
-   let cs=f.t==='A_KILL_MAX'?(o.field.length?extreme(o.field,1):[]):f.t==='A_KILL_RND'?shuffle(o.field.slice()).slice(0,1):o.field.filter(x=>pw(x)<=f.n);
+  if(f&&(f.t==='A_SWEEP_LE'||f.t==='A_KILL_RND')){
+   const cs=f.t==='A_KILL_RND'?shuffle(o.field.slice()).slice(0,1):o.field.filter(x=>pw(x)<=f.n);
    if(cs.length){
     await burst(C[a.id].n,fxText({...f,sac:0}),a.u,'fx');
-    if(f.t==='A_KILL_MAX'&&cs.length>1) cs=[await pick(sk,cs,`「${C[a.id].n}」：破壊する相手の札を選ぼう`,'この札を破壊する')];
     await kill(cs);
     // 倒した札の戦死効果で、攻撃役がいなくなったり、勝負がついたりすることがある
     if(G.over||!s.field.includes(a)) break;

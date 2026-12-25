@@ -72,7 +72,9 @@ function rndNote(id){
 function infoHTML(c,plain){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
  const kl=kwOf(c).map(k=>`<li><b>${k}</b>${KWD[k]}${d.k.includes(k)?'':'（場のほかの札の力）'}</li>`).join('');
- return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
+ // スサノオの効果で、もとのキーワードがなくなっているとき
+ const lost=d.k.length&&!kwOf(c).length?`<p class="fx">今は、スサノオの力でキーワード（${d.k.join('・')}）を失っている</p>`:'';
+ return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${lost}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl||lost?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
 }
 // ブロック・狩猟の指名で、選んだ札と攻撃役が戦ったときの結果の予想
 function previewHTML(c){
