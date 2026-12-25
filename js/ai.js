@@ -11,6 +11,7 @@ function fxVal(f,sk){
   case 'P_HEAL': return s.life<=1?3:1.5;
   case 'P_EVEN': return Math.max(0,Math.min(5,o.life)-s.life)*2;
   case 'P_DIS': return o.hand.length?1.5:0;
+  case 'P_SEAL': return Math.max(0,...o.field.map(x=>kwOf(x).length))*1.5;
   case 'P_BOUNCE': return o.field.length?0.5+best(o.field)*0.4:0;
   case 'P_SELF': return s.life<=f.n?-30:-3;
   case 'P_DROP': return s.hand.length?-1.5:0;
@@ -38,7 +39,6 @@ function fxVal(f,sk){
   case 'S_OPTURN': return 1.5;
   case 'S_ALLY': return f.n*(1+s.field.length);
   case 'S_SUN': return 2+(f.n+1)*s.field.length;
-  case 'S_SILENCE': return 1.5+o.field.reduce((t,x)=>t+C[x.id].k.length,0)-s.field.reduce((t,x)=>t+(C[x.id].fx===f?0:C[x.id].k.length),0);
   case 'S_MOON': return 1+s.field.length;
  }
  return 1;

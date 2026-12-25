@@ -142,6 +142,17 @@ async function onPlay(sk,c){
  else if(f.t==='P_SAC'){
   await discardPick(sk,n,f.n);
  }
+ else if(f.t==='P_SEAL'){
+  if(o.field.length){
+   render();
+   // 相手（AI）は、キーワードの多い札をねらう
+   const most=Math.max(...o.field.map(x=>kwOf(x).length));
+   const t=await pick(sk,sk==='p'?o.field.slice():o.field.filter(x=>kwOf(x).length===most),`「${n}」：キーワードを封じる相手の札を選ぼう`,'この札を封じる');
+   c.seal=t.u;
+   say(`「${n}」：「${C[t.id].n}」のキーワードを封じた`);
+  }
+  else say(`「${n}」：対象の札がない`);
+ }
  else if(f.t==='P_BOUNCE'){
   const cs=o.field.slice();
   if(cs.length){

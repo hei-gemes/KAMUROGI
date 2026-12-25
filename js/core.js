@@ -14,12 +14,14 @@ const wait=ms=>{ const b=BID; return new Promise(r=>{
 const opp=k=>k==='p'?'e':'p';
 // 場のほかの札からもらえるキーワード（S_SUN＝強靭、S_MOON＝隠密）
 const GRANT={S_SUN:'強靭',S_MOON:'隠密'};
+// c を封じている相手の札（seal＝封じた札の番号）。封じた側が場を離れたり、どちらかが奪われて同じ側になったりしたら、自然に解ける
+function sealer(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>o.seal===c.u):undefined; }
 // 札が今もっているキーワード（もとのキーワード＋場の札からもらった分）
 function kwOf(c){
  const k=C[c.id].k,sk=ctrlOf(c);
  if(!sk) return k;
- // スサノオ（S_SILENCE）がどちらかの場にいるあいだ、ほかの札は、もらった分もふくめてキーワードをすべて失う
- if(G.p.field.concat(G.e.field).some(o=>o!==c&&C[o.id].fx&&C[o.id].fx.t==='S_SILENCE')) return [];
+ // スサノオ（P_SEAL）に封じられているあいだは、もらった分もふくめてキーワードをすべて失う
+ if(sealer(c)) return [];
  const add=[];
  for(const o of G[sk].field){ const f=C[o.id].fx,g=f&&GRANT[f.t]; if(o!==c&&g&&!k.includes(g)&&!add.includes(g)) add.push(g); }
  return add.length?k.concat(add):k;
