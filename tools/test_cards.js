@@ -10,7 +10,7 @@ const {C,FOES,STARTERS,fxText}=vm.runInNewContext(src+';({C,FOES,STARTERS,fxText
 // 効果 a が b と同じか、それより良いか。種類がちがう効果どうしは、比べられない（＝持ち味がちがう）とみなす
 function fxGE(a,b){
  if(!b) return true;
- if(!a||a.t!==b.t) return false;
+ if(!a||a.t!==b.t||(a.sac||0)>(b.sac||0)) return false;
  return a.t.endsWith('_GE')?a.n<=b.n:(a.n||0)>=(b.n||0);
 }
 const covers=(a,b)=>a.p>=b.p&&b.k.every(k=>a.k.includes(k))&&fxGE(a.fx,b.fx);

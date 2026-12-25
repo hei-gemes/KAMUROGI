@@ -96,6 +96,23 @@ function discard(by,sk,n){
  refill(s);
  say(out.length?`「${by}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${by}」：捨てる手札がない`);
 }
+// 代償：自分の手札から count 枚を選んで捨てる（n＝札の名前）
+async function discardPick(sk,n,count){
+ const s=G[sk],out=[];
+ for(let k=0;k<count&&s.hand.length;k++){
+  const i=await pickSac(sk,`「${n}」の代償：捨てる札を選ぼう${count>1?`（${k+1}枚目）`:''}`);
+  const d=s.hand.splice(i,1)[0]; s.disc.push(d.id); out.push(C[d.id].n);
+ }
+ refill(s);
+ say(out.length?`「${n}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
+}
+// 効果の sac（プレイ効果以外の札につけた代償）。奪った側が出したことになるので、代償も奪った側が払う
+async function paySac(sk,c,count){
+ const n=C[c.id].n;
+ await burst(n,`代償：自分の手札${count}枚を選んで捨てる`,c.u,'fx');
+ await discardPick(sk,n,count);
+ render(); await wait(700);
+}
 // 場の札のうち、今のパワーが一番高い（dir=1）・低い（dir=-1）札。同じパワーなら全部返す
 function extreme(field,dir){
  const best=Math.max(...field.map(x=>pw(x)*dir));
@@ -103,6 +120,7 @@ function extreme(field,dir){
 }
 async function onPlay(sk,c){
  const f=C[c.id].fx;
+ if(f&&f.sac) await paySac(sk,c,f.sac);
  if(!f||f.t[0]!=='P') return;
  const s=G[sk],ok=opp(sk),o=G[ok],n=C[c.id].n;
  await burst(n,fxText(f),c.u,'fx');
@@ -122,14 +140,7 @@ async function onPlay(sk,c){
   discard(n,sk,f.n);
  }
  else if(f.t==='P_SAC'){
-  // 代償：自分の手札から選んで捨てる
-  const out=[];
-  for(let k=0;k<f.n&&s.hand.length;k++){
-   const i=await pickSac(sk,`「${n}」の代償：捨てる札を選ぼう${f.n>1?`（${k+1}枚目）`:''}`);
-   const d=s.hand.splice(i,1)[0]; s.disc.push(d.id); out.push(C[d.id].n);
-  }
-  refill(s);
-  say(out.length?`「${n}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
+  await discardPick(sk,n,f.n);
  }
  else if(f.t==='P_BOUNCE'){
   const cs=o.field.slice();
@@ -230,10 +241,11 @@ async function doAttack(sk,u){
   const f=C[a.id].fx;
   if(f&&f.t==='A_DMG'){ say(`「${C[a.id].n}」の攻撃効果：${nm(ok)}のライフ-${f.n}`); await burst(C[a.id].n,fxText(f),a.u,'fx'); hurt(ok,f.n); render(); await wait(500); if(G.over) break; }
   if(f&&f.t==='A_DIS'){ await burst(C[a.id].n,fxText(f),a.u,'fx'); discard(C[a.id].n,ok,f.n); render(); await wait(700); }
-  if(f&&(f.t==='A_SWEEP_LE'||f.t==='A_KILL_RND')){
-   const cs=f.t==='A_KILL_RND'?shuffle(o.field.slice()).slice(0,1):o.field.filter(x=>pw(x)<=f.n);
+  if(f&&(f.t==='A_SWEEP_LE'||f.t==='A_KILL_RND'||f.t==='A_KILL_MAX')){
+   let cs=f.t==='A_KILL_MAX'?(o.field.length?extreme(o.field,1):[]):f.t==='A_KILL_RND'?shuffle(o.field.slice()).slice(0,1):o.field.filter(x=>pw(x)<=f.n);
    if(cs.length){
-    await burst(C[a.id].n,fxText(f),a.u,'fx');
+    await burst(C[a.id].n,fxText({...f,sac:0}),a.u,'fx');
+    if(f.t==='A_KILL_MAX'&&cs.length>1) cs=[await pick(sk,cs,`「${C[a.id].n}」：破壊する相手の札を選ぼう`,'この札を破壊する')];
     await kill(cs);
     // 倒した札の戦死効果で、攻撃役がいなくなったり、勝負がついたりすることがある
     if(G.over||!s.field.includes(a)) break;

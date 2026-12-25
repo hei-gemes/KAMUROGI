@@ -29,6 +29,7 @@ function fxVal(f,sk){
   case 'A_DIS': return 2;
   case 'A_SWEEP_LE': return 2;
   case 'A_KILL_RND': return 5;
+  case 'A_KILL_MAX': return 6;
   case 'D_DIS': return 1;
   case 'D_DMG': return 2+(o.life<=f.n?3:0);
   case 'D_KILL': return 2.5;
@@ -48,7 +49,7 @@ function val(c,sk){
  const d=C[c.id];
  let v=d.p;
  for(const k of d.k) v+=({狂乱:2,狩猟:1.5,猛毒:d.p<=4?3:2,隠密:2,強靭:c.ex?0:1.5})[k];
- if(d.fx) v+=fxVal(d.fx,sk);
+ if(d.fx) v+=fxVal(d.fx,sk)-(d.fx.sac&&sk?0.5*d.fx.sac:0);
  return v;
 }
 function aiSteal(c){
@@ -73,6 +74,7 @@ function atkScore(a){
  if(f&&f.t==='A_DIS'&&o.hand.length) s+=1;
  if(f&&f.t==='A_SWEEP_LE') s+=o.field.filter(b=>pw(b)<=f.n).length*2;
  if(f&&f.t==='A_KILL_RND'&&o.field.length) s+=o.field.reduce((t,b)=>t+val(b),0)/o.field.length*0.6;
+ if(f&&f.t==='A_KILL_MAX'&&o.field.length) s+=Math.max(...extreme(o.field,1).map(b=>val(b)))*0.6;
  if(has(a,'狩猟')){
   const good=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&!r.aD;});
   if(good.length) return s+6+Math.max(...good.map(b=>val(b)))*0.5;

@@ -10,7 +10,7 @@ const KWD={狂乱:'生き残れば、1回の手番に2回攻撃できる',狩猟
 const C={
  // ── 神さま ──
  amaterasu:{n:'アマテラス',g:'日',p:8,k:[],fx:{t:'S_SUN',n:1}},
- susanoo:{n:'スサノオ',g:'嵐',p:8,k:['狂乱'],fx:{t:'A_KILL_RND'}},
+ susanoo:{n:'スサノオ',g:'嵐',p:8,k:['狂乱'],fx:{t:'A_KILL_MAX'}},
  tsukuyomi:{n:'ツクヨミ',g:'月',p:5,k:['隠密'],fx:{t:'S_MOON'}},
  kushinada:{n:'クシナダ',g:'櫛',p:2,k:['強靭'],fx:{t:'P_HEAL',n:1}},
  izanagi:{n:'イザナギ',g:'凪',p:5,k:[],fx:{t:'P_REVIVE'}},
@@ -25,7 +25,7 @@ const C={
  tajikarao:{n:'アメノタヂカラオ',g:'力',p:5,k:['狩猟','強靭'],fx:{t:'S_MYTURN',n:2}},
  watatsumi:{n:'ワタツミ',g:'潮',p:6,k:[],fx:{t:'P_BOUNCE'}},
  // ── 大妖怪・英雄 ──
- orochi:{n:'八岐大蛇',r:'やまたのおろち',g:'蛇',p:10,k:['狂乱','狩猟','猛毒']},
+ orochi:{n:'八岐大蛇',r:'やまたのおろち',g:'蛇',p:10,k:['狂乱','狩猟','猛毒'],fx:{t:'A_KILL_RND',sac:1}},
  yatagarasu:{n:'八咫烏',r:'やたがらす',g:'烏',p:2,k:['隠密'],fx:{t:'P_DMG',n:1}},
  yato:{n:'夜刀神',r:'やとのかみ',g:'夜',p:3,k:['猛毒','隠密'],fx:{t:'P_DIS',n:1}},
  otakemaru:{n:'大嶽丸',r:'おおたけまる',g:'嶽',p:8,k:['強靭'],fx:{t:'P_DMG',n:1}},
@@ -145,6 +145,8 @@ const TRG={P:'プ',A:'攻',D:'戦',S:'常'};
 function fxText(f){
  if(!f) return '';
  const n=f.n;
+ // sac＝代償。どの効果にもつけられる（例 {t:'A_KILL_RND',sac:1}）
+ if(f.sac) return `${fxText({...f,sac:0})}（出すとき、自分の手札${f.sac}枚を選んで捨てる）`;
  return ({
   P_DMG:`プレイ：相手はライフを${n}失う`,
   P_HEAL:`プレイ：自分のライフを${n}回復（最大5）`,
@@ -167,6 +169,7 @@ function fxText(f){
   A_DMG:`攻撃：相手はライフを${n}失う`,
   A_DIS:`攻撃：相手は手札をランダムに${n}枚捨てる`,
   A_SWEEP_LE:`攻撃：相手のパワー${n}以下の札をすべて破壊`,
+  A_KILL_MAX:'攻撃：相手の場で一番パワーの高い札1枚を破壊（同じなら選ぶ）',
   A_KILL_RND:'攻撃：相手の札をランダムに1枚破壊',
   D_DIS:`戦死：相手は手札をランダムに${n}枚捨てる`,
   D_KILL:'戦死：相手の札1枚を選んで破壊',
