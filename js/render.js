@@ -241,6 +241,7 @@ function render(){
   const hit=G.hit&&Date.now()-G.hit.t<450?G.hit.sk:null;
   $('#ebar').classList.toggle('hit',hit==='e');
   $('#pbar').classList.toggle('hit',hit==='p');
+  if(G.hit&&!G.hit.shown){ G.hit.shown=true; lifeBreak(G.hit); }
   $('#ef').innerHTML=G.e.field.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">相手の場</span>';
   $('#pf').innerHTML=G.p.field.map(c=>cardHTML(c,cls(c))).join('')||`<span class="empty">あなたの場（最大${FIELD_MAX}枚）</span>`;
   // 6枚目からは2段（1段に5枚まで）

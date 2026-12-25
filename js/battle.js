@@ -219,7 +219,7 @@ async function doAttack(sk,u){
     else b=aiBlock(a,el);
    }
   }
-  if(!b){ say(`${nm(ok)}はブロックしない。ライフ-1`); hurt(ok,1); render(); await wait(800); }
+  if(!b){ say(`${nm(ok)}はブロックしない。ライフ-1`); render(); await hitStop(a.u,$(`#${ok}bar .dots`)); hurt(ok,1); render(); await wait(800); }
   else { say(`「${C[b.id].n}」（パワー${pw(b)}）がブロック！`); render(); await wait(700); await fight(a,b); }
   G.atk=null; render();
   if(G.over) break;
@@ -243,6 +243,7 @@ async function fight(a,b){
  render(); await wait(700);
  if(poisonA) await burst('猛毒',`「${C[a.id].n}」は戦った相手を必ず破壊する`,a.u);
  if(poisonB) await burst('猛毒',`「${C[b.id].n}」は戦った相手を必ず破壊する`,b.u);
+ await hitStop(a.u,fieldEl(b.u));
  await kill(list);
 }
 async function finishBattle(){

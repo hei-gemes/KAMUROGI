@@ -18,3 +18,13 @@
 .flip-ray,.flip-glow{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;pointer-events:none}
 .flip-ray{background:repeating-conic-gradient(#ffe9a8cc 0 7deg,#ffd45e00 12deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 25%,#0000 70%);mask-image:radial-gradient(circle,#000 25%,#0000 70%)}
 .flip-glow{z-index:4;background:radial-gradient(circle,#fffdf2 0 18%,#ffe08acc 38%,#ffd45e00 70%)}
+
+/* ライフが減る：割れる玉と「-1」 */
+.lifefx{position:absolute;inset:0}
+.shard{position:absolute;border-radius:50%;background:var(--shu)}
+.lifefx.e .shard{background:var(--fuji)}
+.shard.l{clip-path:polygon(0 0,55% 0,40% 35%,62% 58%,44% 100%,0 100%)}
+.shard.r{clip-path:polygon(55% 0,100% 0,100% 100%,44% 100%,62% 58%,40% 35%)}
+.lifefx .shard.ring{background:none;box-shadow:0 0 0 2px #fff}
+.dmg{position:absolute;font:700 22px/1 "Zen Maru Gothic",sans-serif;color:#fff;text-shadow:0 0 8px var(--shu),0 2px 0 #000;white-space:nowrap}
+.lifefx.e .dmg{text-shadow:0 0 8px var(--fuji),0 2px 0 #000}
