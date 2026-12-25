@@ -20,6 +20,14 @@ async function pickDisc(sk,ids,prompt){
  return ids.reduce((b,id,i)=>val(def(id),sk)>val(def(ids[b]),sk)?i:b,0);
 }
 
+// 自分の手札から、代償として捨てる1枚を選ぶ。返すのは何番目か（相手は、いちばん価値の低い札を捨てる）
+async function pickSac(sk,prompt){
+ const h=G[sk].hand;
+ if(sk==='p') return ask('disc',{ids:h.map(c=>c.id),prompt,at:null,sac:true});
+ await wait(500);
+ return h.reduce((b,c,i)=>val(c,sk)<val(h[b],sk)?i:b,0);
+}
+
 // 発動演出：判子風の文字（word）と説明（sub）を出し、札（u）を光らせる
 // kind: kw=キーワード fx=札の効果 bug=憑依
 // from＝憑依で奪う前の札の写し（grabPend）。奪った札が飛んでくる
@@ -112,6 +120,16 @@ async function onPlay(sk,c){
  else if(f.t==='P_SELF'){ say(`「${n}」：${nm(sk)}のライフ-${f.n}`); hurt(sk,f.n); }
  else if(f.t==='P_DROP'){
   discard(n,sk,f.n);
+ }
+ else if(f.t==='P_SAC'){
+  // 代償：自分の手札から選んで捨てる
+  const out=[];
+  for(let k=0;k<f.n&&s.hand.length;k++){
+   const i=await pickSac(sk,`「${n}」の代償：捨てる札を選ぼう${f.n>1?`（${k+1}枚目）`:''}`);
+   const d=s.hand.splice(i,1)[0]; s.disc.push(d.id); out.push(C[d.id].n);
+  }
+  refill(s);
+  say(out.length?`「${n}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${n}」：捨てる手札がない`);
  }
  else if(f.t==='P_BOUNCE'){
   const cs=o.field.slice();

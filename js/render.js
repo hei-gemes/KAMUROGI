@@ -107,10 +107,10 @@ function stealHTML(){
  const c=UI.data.c,d=C[c.id];
  return `<div class="box"><h2>${G.e.name}が札を出した</h2>${zoomCardHTML(c)}<p class="fx"><b>${d.n}</b>（パワー${d.p}）${d.k.length?' / '+d.k.join('・'):''}</p>${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:''}<p>憑依で奪いますか？（のこり${G.p.bugs}回）</p><div class="btns"><button class="btn" data-a="steal-yes">憑依する</button><button class="btn ghost" data-a="steal-no">見送る</button></div><p class="note">奪うと、プレイ効果もあなたが使えます。奪われた相手はもう1回手番になります。外側の暗いところをタップすると盤面を確認できます。</p></div>`;
 }
-// 捨て札から1枚選ぶ（イザナギ・イザナミの効果）
+// 捨て札から1枚選ぶ（イザナギ・イザナミの効果）。sac なら、手札から捨てる札を選ぶ（鵺の代償）
 function discHTML(){
- const {ids,prompt,at}=UI.data;
- return `<div class="box tx menu" role="dialog" aria-modal="true"><h2>捨て札から選ぶ</h2><p class="note">${prompt}。出した札のプレイ効果も発動します。</p><div class="mrow">${ids.map((id,i)=>`<button class="mc${at===i?' on':''}" data-dsel="${i}" aria-label="${C[id].n}">${cardHTML(def(id),'',true)}</button>`).join('')}</div><div class="mfoot">${at==null?'':`<div class="mdet">${zoomCardHTML(def(ids[at]))}<div><b>${C[ids[at]].n}</b>${infoHTML(def(ids[at]))}</div></div>`}<div class="btns"><button class="btn" data-a="disc-ok" ${at==null?'disabled':''}>この札を場に出す</button></div></div></div>`;
+ const {ids,prompt,at,sac}=UI.data;
+ return `<div class="box tx menu" role="dialog" aria-modal="true"><h2>${sac?'捨てる札を選ぶ':'捨て札から選ぶ'}</h2><p class="note">${prompt}。${sac?'捨てたあと、山札があれば手札は5枚まで引き直します。':'出した札のプレイ効果も発動します。'}</p><div class="mrow">${ids.map((id,i)=>`<button class="mc${at===i?' on':''}" data-dsel="${i}" aria-label="${C[id].n}">${cardHTML(def(id),'',true)}</button>`).join('')}</div><div class="mfoot">${at==null?'':`<div class="mdet">${zoomCardHTML(def(ids[at]))}<div><b>${C[ids[at]].n}</b>${infoHTML(def(ids[at]))}</div></div>`}<div class="btns"><button class="btn" data-a="disc-ok" ${at==null?'disabled':''}>${sac?'この札を捨てる':'この札を場に出す'}</button></div></div></div>`;
 }
 function confirmHTML(){
  const c=UI.confirm;
