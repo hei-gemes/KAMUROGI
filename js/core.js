@@ -22,7 +22,9 @@ function kwOf(c){
  if(!sk) return k;
  // スサノオ（P_SEAL）に封じられているあいだは、もらった分もふくめてキーワードをすべて失う
  if(sealer(c)) return [];
- const add=[];
+ // 封じている札があれば、そのもとのキーワードを得る
+ const held=c.seal&&G[opp(sk)].field.find(o=>o.u===c.seal);
+ const add=held?C[held.id].k.filter(x=>!k.includes(x)):[];
  for(const o of G[sk].field){ const f=C[o.id].fx,g=f&&GRANT[f.t]; if(o!==c&&g&&!k.includes(g)&&!add.includes(g)) add.push(g); }
  return add.length?k.concat(add):k;
 }

@@ -11,7 +11,7 @@ function fxVal(f,sk){
   case 'P_HEAL': return s.life<=1?3:1.5;
   case 'P_EVEN': return Math.max(0,Math.min(5,o.life)-s.life)*2;
   case 'P_DIS': return o.hand.length?1.5:0;
-  case 'P_SEAL': return Math.max(0,...o.field.map(x=>kwOf(x).length))*1.5;
+  case 'P_SEAL': return Math.max(0,...o.field.map(x=>kwOf(x).length))*2;
   case 'P_BOUNCE': return o.field.length?0.5+best(o.field)*0.4:0;
   case 'P_SELF': return s.life<=f.n?-30:-3;
   case 'P_DROP': return s.hand.length?-1.5:0;

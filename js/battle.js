@@ -147,9 +147,9 @@ async function onPlay(sk,c){
    render();
    // 相手（AI）は、キーワードの多い札をねらう
    const most=Math.max(...o.field.map(x=>kwOf(x).length));
-   const t=await pick(sk,sk==='p'?o.field.slice():o.field.filter(x=>kwOf(x).length===most),`「${n}」：キーワードを封じる相手の札を選ぼう`,'この札を封じる');
+   const t=await pick(sk,sk==='p'?o.field.slice():o.field.filter(x=>kwOf(x).length===most),`「${n}」：キーワードを奪う相手の札を選ぼう`,'この札から奪う');
    c.seal=t.u;
-   say(`「${n}」：「${C[t.id].n}」のキーワードを封じた`);
+   say(`「${n}」：「${C[t.id].n}」のキーワードを奪った`);
   }
   else say(`「${n}」：対象の札がない`);
  }
