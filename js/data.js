@@ -22,7 +22,7 @@ const C={
  sarutahiko:{n:'サルタヒコ',g:'導',p:4,k:['狩猟'],fx:{t:'S_ALLY',n:1}},
  omoikane:{n:'オモイカネ',g:'思',p:3,k:[],fx:{t:'P_DIS',n:2}},
  yamato:{n:'ヤマトタケル',g:'剣',p:5,k:['狩猟','隠密']},
- tajikarao:{n:'アメノタヂカラオ',g:'力',p:5,k:['狩猟','強靭'],fx:{t:'S_MYTURN',n:2}},
+ tajikarao:{n:'アメノタヂカラオ',g:'力',p:5,k:['狩猟','強靭'],fx:{t:'P_BOUNCE'}},
  watatsumi:{n:'ワタツミ',g:'潮',p:6,k:[],fx:{t:'P_BOUNCE'}},
  // ── 大妖怪・英雄 ──
  orochi:{n:'八岐大蛇',r:'やまたのおろち',g:'蛇',p:10,k:['狂乱','狩猟','猛毒'],fx:{t:'A_KILL_RND',sac:1}},
@@ -50,7 +50,7 @@ const C={
  nurikabe:{n:'塗壁',r:'ぬりかべ',g:'壁',p:5,k:['狩猟','強靭'],fx:{t:'S_FOES',n:2}},
  nekomata:{n:'猫又',r:'ねこまた',g:'猫',p:5,k:['狂乱'],fx:{t:'P_RECALL'}},
  ittan:{n:'一反木綿',r:'いったんもめん',g:'布',p:2,k:['隠密'],fx:{t:'S_MYTURN',n:3}},
- hitotsume:{n:'一つ目小僧',r:'ひとつめこぞう',g:'目',p:1,k:['猛毒'],fx:{t:'D_DIS',n:1}},
+ hitotsume:{n:'一つ目小僧',r:'ひとつめこぞう',g:'目',p:1,k:['猛毒'],fx:{t:'D_DIS',n:2}},
  sunekosuri:{n:'すねこすり',g:'脛',p:1,k:['隠密'],fx:{t:'P_KILL_MAX'}},
  gaki:{n:'餓鬼',r:'がき',g:'餓',p:2,k:[],fx:{t:'A_DMG',n:1}}
 };
