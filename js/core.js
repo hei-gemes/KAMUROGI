@@ -43,6 +43,8 @@ function pw(c){
  if(sk){
   if(d.fx&&d.fx.t==='S_MYTURN'&&G.turn===sk) v+=d.fx.n;
   if(d.fx&&d.fx.t==='S_OPTURN'&&G.turn!==sk) v+=d.fx.n;
+  if(d.fx&&d.fx.t==='S_FOES') v+=d.fx.n*G[opp(sk)].field.length;
+  if(d.fx&&d.fx.t==='S_GRAVE') v+=d.fx.n*G[sk].disc.length;
   for(const o of G[sk].field){ const f=C[o.id].fx; if(o!==c&&f&&(f.t==='S_ALLY'||f.t==='S_SUN')) v+=f.n; }
   if(sk==='p'&&RUN&&RUN.relic==='kozuchi') v+=1;
  }

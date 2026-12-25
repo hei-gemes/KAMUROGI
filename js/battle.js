@@ -88,6 +88,11 @@ function discard(by,sk,n){
  refill(s);
  say(out.length?`「${by}」：${nm(sk)}は「${out.join('」「')}」を捨てた`:`「${by}」：捨てる手札がない`);
 }
+// 場の札のうち、今のパワーが一番高い（dir=1）・低い（dir=-1）札。同じパワーなら全部返す
+function extreme(field,dir){
+ const best=Math.max(...field.map(x=>pw(x)*dir));
+ return field.filter(x=>pw(x)*dir===best);
+}
 async function onPlay(sk,c){
  const f=C[c.id].fx;
  if(!f||f.t[0]!=='P') return;
@@ -96,6 +101,11 @@ async function onPlay(sk,c){
  let after=null; // 最後に画面を描いたあとの演出
  if(f.t==='P_DMG'){ say(`「${n}」：${nm(ok)}のライフ-${f.n}`); hurt(ok,f.n); }
  else if(f.t==='P_HEAL'){ s.life=Math.min(5,s.life+f.n); say(`「${n}」：${nm(sk)}のライフ+${f.n}`); }
+ else if(f.t==='P_EVEN'){
+  const up=Math.min(5,o.life)-s.life;
+  if(up>0){ s.life+=up; say(`「${n}」：${nm(sk)}のライフ+${up}`); }
+  else say(`「${n}」：ライフが相手より少なくないので、何も起きない`);
+ }
  else if(f.t==='P_DIS'){
   discard(n,ok,f.n);
  }
@@ -118,14 +128,14 @@ async function onPlay(sk,c){
   if(s.disc.length){ const id=s.disc.splice(rnd(s.disc.length),1)[0]; const nc=mk(id,sk); s.hand.push(nc); say(`「${n}」：捨て札から「${C[id].n}」を手札に戻した`); }
   else say(`「${n}」：捨て札がまだない`);
  }
- else if(f.t==='P_KILL_GE'||f.t==='P_KILL_LE'){
-  const cs=o.field.filter(x=>f.t==='P_KILL_GE'?pw(x)>=f.n:pw(x)<=f.n);
-  if(cs.length){ render(); const t=await pick(sk,cs,`「${n}」：破壊する相手の札を選ぼう`,'この札を破壊する'); await kill([t]); }
+ else if(f.t==='P_KILL_GE'||f.t==='P_KILL_LE'||f.t==='P_KILL_MAX'){
+  const cs=f.t==='P_KILL_MAX'?extreme(o.field,1):o.field.filter(x=>f.t==='P_KILL_GE'?pw(x)>=f.n:pw(x)<=f.n);
+  if(cs.length){ render(); const t=f.t==='P_KILL_MAX'&&cs.length===1?cs[0]:await pick(sk,cs,`「${n}」：破壊する相手の札を選ぼう`,'この札を破壊する'); await kill([t]); }
   else say(`「${n}」：対象の札がない`);
  }
- else if(f.t==='P_STEAL_LE'){
-  const cs=o.field.filter(x=>pw(x)<=f.n);
-  if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=await pick(sk,cs,`「${n}」：奪う相手の札を選ぼう`,'この札を奪う'); const from=grabCard(t.u); after=()=>flySteal(t.u,from); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
+ else if(f.t==='P_STEAL_LE'||f.t==='P_STEAL_MIN'){
+  const cs=f.t==='P_STEAL_MIN'?extreme(o.field,-1):o.field.filter(x=>pw(x)<=f.n);
+  if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=f.t==='P_STEAL_MIN'&&cs.length===1?cs[0]:await pick(sk,cs,`「${n}」：奪う相手の札を選ぼう`,'この札を奪う'); const from=grabCard(t.u); after=()=>flySteal(t.u,from); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
   else say(`「${n}」：奪える札がない`);
  }
  else if(f.t==='P_SWEEP_LE'){
@@ -178,6 +188,12 @@ async function kill(list){
    const t=await pick(sk,G[opp(sk)].field.slice(),'戦死効果：破壊する相手の札を選ぼう','この札を破壊する');
    await kill([t]);
   }
+  if(f&&f.t==='D_DMG'){
+   say(`「${C[c.id].n}」の戦死効果！${nm(opp(sk))}のライフ-${f.n}`);
+   await burst(C[c.id].n,fxText(f),null,'fx');
+   hurt(opp(sk),f.n);
+   render(); await wait(700);
+  }
   if(f&&f.t==='D_DIS'){
    say(`「${C[c.id].n}」の戦死効果！`);
    await burst(C[c.id].n,fxText(f),null,'fx');
@@ -201,8 +217,8 @@ async function doAttack(sk,u){
    if(cs.length){
     await burst(C[a.id].n,fxText(f),a.u,'fx');
     await kill(cs);
-    // 倒した札の戦死効果で、攻撃役がいなくなることがある
-    if(!s.field.includes(a)) break;
+    // 倒した札の戦死効果で、攻撃役がいなくなったり、勝負がついたりすることがある
+    if(G.over||!s.field.includes(a)) break;
    }
   }
   let b=null;
