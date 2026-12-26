@@ -13,6 +13,9 @@ function fxVal(f,sk){
   case 'P_DIS': return o.hand.length?1.5:0;
   case 'P_SEAL': return Math.max(0,...o.field.map(x=>kwOf(x).length))*2;
   case 'P_BOUNCE': return o.field.length?0.5+best(o.field)*0.4:0;
+  case 'P_FEW': return s.field.length+1<o.field.length?2+best(o.field)*0.8:0;
+  case 'P_SWAP': return Math.max(-4,(o.life-s.life)*2.5);
+  case 'P_SNATCH': return o.hand.length?4*f.n:0;
   case 'P_SELF': return s.life<=f.n?-30:-3;
   case 'P_DROP': return s.hand.length?-1.5:0;
   case 'P_SAC': return s.hand.length?-0.5*f.n:0;
@@ -34,6 +37,7 @@ function fxVal(f,sk){
   case 'A_BLOCKED_DIS': return 1;
   case 'A_SWEEP_LE': return 2;
   case 'A_KILL_RND': return 5;
+  case 'A_COPY': return 1+Math.max(0,best(o.field)-5)*0.5;
   case 'D_DIS': return 1;
   case 'D_DMG': return 2+(o.life<=f.n?3:0);
   case 'D_KILL': return 2.5;
@@ -44,6 +48,10 @@ function fxVal(f,sk){
   case 'S_NOKW': return 1.5+o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+C[x.id].k.length,0)*1.5;
   case 'S_NOSTAND': return 1+o.field.filter(x=>C[x.id].fx&&C[x.id].fx.t[0]==='S').length*2;
   case 'S_LEAD': return 1+s.field.filter(x=>pw(x)<=f.n&&C[x.id].fx!==f).length*2.5;
+  case 'S_LAST': return s.life===1?f.n+2:s.life===2?2:1;
+  case 'S_REV': { const m=x=>x.length?x.reduce((t,y)=>t+pw(y),0)/x.length:4; return Math.max(-3,Math.min(5,1+m(o.field)-m(s.field))); }
+  case 'S_GUARD': return 1+Math.min(2,s.field.length)*0.8;
+  case 'S_AVENGE': return 1+Math.min(3,s.field.length)*0.6;
   case 'S_FOES': return f.n*o.field.length;
   case 'S_GRAVE': return f.n*s.disc.length;
   case 'S_MYTURN': return 2;
@@ -73,8 +81,7 @@ function aiSteal(c){
  return score>=th;
 }
 function outcome(a,b){
- const pa=pw(a),pb=pw(b);
- let aD=pb>=pa||has(b,'猛毒'),bD=pa>=pb||has(a,'猛毒');
+ let {aD,bD}=clash(a,b);
  if(aD&&has(a,'強靭')&&!a.ex) aD=false;
  if(bD&&has(b,'強靭')&&!b.ex) bD=false;
  return {aD,bD};
@@ -86,7 +93,25 @@ function aiOutcome(a,b){
  else if(r.aD&&!r.bD&&take(a)) r.bD=true;
  return r;
 }
-function atkScore(a){
+// 身代わりになるか：強靭で耐えられるか、守る札のほうが価値が高いとき
+const aiGuard=(c,g,sk)=>has(g,'強靭')&&!g.ex||val(c,sk)>val(g,sk);
+// 化ける相手（攻撃の点数がいちばん高くなる札）。化けないほうがよければ null
+function aiCopy(a){
+ let best=null,bs=atkScore(a,true);
+ for(const t of G[opp(ctrlOf(a))].field){
+  mask(a,t.id);
+  const s=atkScore(a,true);
+  unmask(a);
+  if(s>bs){ bs=s; best=t; }
+ }
+ return best;
+}
+// plain＝化けることを考えない
+function atkScore(a,plain){
+ if(!plain&&!a.real&&(fxOf(a)||{}).t==='A_COPY'){
+  const t=aiCopy(a);
+  if(t){ mask(a,t.id); const s=atkScore(a,true); unmask(a); return s; }
+ }
  const sk=ctrlOf(a),o=G[opp(sk)],f=fxOf(a);
  let s=0;
  if(f&&f.t==='A_DMG') s+=4+(o.life<=f.n?60:0);

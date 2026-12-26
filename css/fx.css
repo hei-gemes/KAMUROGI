@@ -19,6 +19,20 @@
 .flip-ray{background:repeating-conic-gradient(#ffe9a8cc 0 7deg,#ffd45e00 12deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 25%,#0000 70%);mask-image:radial-gradient(circle,#000 25%,#0000 70%)}
 .flip-glow{z-index:4;background:radial-gradient(circle,#fffdf2 0 18%,#ffe08acc 38%,#ffd45e00 70%)}
 
+/* 大当たり */
+#fxo.over{z-index:44}
+#mote.over{z-index:45}
+.jk-dark,.jk-flash,.jk-bolt{position:absolute;inset:0;pointer-events:none}
+.jk-dark{background:#07020fb3;opacity:0}
+.jk-flash{background:#d9c2ff;opacity:0}
+.jk-bolt path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.jk-bolt .g{stroke:#8a4fe055;stroke-width:26}
+.jk-bolt .m{stroke:#b06bff;stroke-width:9}
+.jk-bolt .w{stroke:#fff;stroke-width:3.5}
+.jk-bolt .m.s{stroke-width:5}
+.jk-bolt .w.s{stroke-width:1.8}
+.jk-aura{position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#e3c8ff 0 12%,#a04dff80 40%,#5b2f8600 70%)}
+
 /* ライフが減る：割れる玉と「-1」 */
 .lifefx{position:absolute;inset:0}
 .shard{position:absolute;border-radius:50%;background:var(--shu)}

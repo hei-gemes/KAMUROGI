@@ -36,6 +36,8 @@ function kwOf(c){
  // 封じている札があれば、そのもとのキーワードを得る
  const held=c.seal&&G[opp(sk)].field.find(o=>o.u===c.seal&&!o.nul);
  const add=held?C[held.id].k.filter(x=>!k.includes(x)):[];
+ const own=fxOf(c);
+ if(own&&own.t==='S_LAST'&&G[sk].life===1&&!k.includes('狂乱')&&!add.includes('狂乱')) add.push('狂乱');
  for(const o of G[sk].field){
   const f=o!==c&&fxOf(o),g=f&&GRANT[f.t];
   if(!g||f.t==='S_LEAD'&&pw(c)>f.n) continue;
@@ -61,12 +63,13 @@ function saveSettings(){ try{ localStorage.setItem('kamurogi-settings',JSON.stri
 function ctrlOf(c){ if(!G) return null; return G.p.field.includes(c)?'p':G.e.field.includes(c)?'e':null; }
 // 塗壁（S_NOATK_LE）が相手の場にいるあいだ、パワーの低い札は攻撃できない。止めている札を返す
 function atkStop(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>{ const f=fxOf(o); return f&&f.t==='S_NOATK_LE'&&pw(c)<=f.n; }):undefined; }
-// add＝酒呑童子が喰らった札のパワー。場を離れるとなくなる
+// add＝酒呑童子が喰らった札のパワーや、仲間が破壊されて（S_AVENGE）増えた分。場を離れるとなくなる
 function pw(c){
  const sk=ctrlOf(c),fx=sk&&fxOf(c); let v=C[c.id].p+(c.add||0);
  if(sk){
   if(fx&&fx.t==='S_MYTURN'&&G.turn===sk) v+=fx.n;
   if(fx&&fx.t==='S_OPTURN'&&G.turn!==sk) v+=fx.n;
+  if(fx&&fx.t==='S_LAST'&&G[sk].life===1) v+=fx.n;
   if(fx&&fx.t==='S_FOES') v+=fx.n*G[opp(sk)].field.length;
   if(fx&&fx.t==='S_GRAVE') v+=fx.n*G[sk].disc.length;
   for(const o of G[sk].field){ const f=o!==c&&fxOf(o); if(f&&(f.t==='S_ALLY'||f.t==='S_SUN')) v+=f.n; }
@@ -74,6 +77,17 @@ function pw(c){
  }
  return Math.max(1,v);
 }
+// 戦いで負けるのはどちらか（猛毒もふくむ。強靭はふくまない）。S_REV の札が場にあると、パワーの低い方が勝つ
+const revCard=()=>[...G.p.field,...G.e.field].find(o=>{ const f=fxOf(o); return f&&f.t==='S_REV'; });
+function clash(a,b){
+ const d=(pw(a)-pw(b))*(revCard()?-1:1);
+ return {aD:d<=0||has(b,'猛毒'),bD:d>=0||has(a,'猛毒'),d};
+}
+// 化ける（A_COPY）：手番のあいだだけ、札の中身を相手の札と同じにする。real＝もとの札の id
+function mask(c,id){ if(!c.real) c.real=c.id; c.id=id; }
+function unmask(c){ if(c.real){ c.id=c.real; delete c.real; } }
+// 場の札 c の身代わりになれる札（out＝いっしょに破壊される札は、なれない）
+function guardOf(c,out){ const sk=ctrlOf(c); return sk&&G[sk].field.find(x=>{ const f=x!==c&&!out.includes(x)&&fxOf(x); return f&&f.t==='S_GUARD'; }); }
 const nm=k=>k==='p'?'あなた':G.e.name;
 function say(t){ G.msg=t; G.log.push(t); if(G.log.length>80) G.log.shift(); }
 function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop(),s.key)); }

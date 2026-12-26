@@ -8,7 +8,7 @@
 function cardHTML(c,x,noTap,st){
  const b=C[c.id],inF=ctrlOf(c),v=inF?pw(c):b.p,d=inF?{...b,k:kwOf(c),fx:c.nul?undefined:b.fx}:b;
  const fresh=c.t&&Date.now()-c.t<300?' fresh':'';
- return `<div class="cd ${x||''}${d.rnd?' rnd':''}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
+ return `<div class="cd ${x||''}${d.rnd?' rnd':''}${isJack(c.id)?' jack':''}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
 }
 // くわしく見る札：右下に虫眼鏡。押すと札を画面いっぱいに表示（鑑賞用）
 const ZOOM_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
@@ -22,7 +22,7 @@ function renderZoom(){
  z.dataset.k=k;
  if(!UI.zoom){ z.innerHTML=''; z.classList.remove('on'); return; }
  const {id,v}=UI.zoom,d=C[id];
- z.innerHTML=`<div class="cd big zoomed${d.rnd?' rnd':''}" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
+ z.innerHTML=`<div class="cd big zoomed${d.rnd?' rnd':''}${isJack(id)?' jack':''}" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
  z.classList.add('on');
 }
 function cls(c){
@@ -51,7 +51,7 @@ function midHTML(){
  if(UI.mode==='hunt') b='<button class="btn ghost" data-a="no-hunt">指名しない</button>';
  if(UI.mode==='block') b='<button class="btn ghost" data-a="no-block">ブロックしない</button>';
  if(UI.mode==='frenzy') b='<button class="btn" data-a="fz-yes">もう一度攻撃</button><button class="btn ghost" data-a="fz-no">ここでやめる</button>';
- if(UI.mode==='target'&&d.skip) b='<button class="btn ghost" data-a="no-pick">選ばない</button>';
+ if(UI.mode==='target'&&d.skip) b='<button class="btn ghost" data-a="no-pick">'+(d.skip===true?'選ばない':d.skip)+'</button>';
  if(UI.mode==='steal'&&UI.peek) b='<button class="btn" data-a="unpeek">憑依するか決める</button>';
  let pr=d.prompt||(UI.mode==='act'?'札を1枚出すか、場の札で攻撃しよう':'');
  if(['target','hunt','block'].includes(UI.mode)) pr+='（光っている札をタップ）';
@@ -68,14 +68,14 @@ function findU(u){
 function rndNote(id){
  if(!isRnd(id)) return '';
  const b=C[baseId(id)];
- return `<p class="rk"><b>変わり札</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
+ return `<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
 // plain＝呪文を出さない（まだもらっていない札）
 function infoHTML(c,plain){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
  // held＝この札（スサノオ）が今キーワードを奪っている相手の札
  const tgt=c.seal&&findU(c.seal),held=tgt&&sealer(tgt)===c?tgt:null;
- const kl=kwOf(c).map(k=>`<li><b>${k}</b>${KWD[k]}${d.k.includes(k)?'':held&&C[held.id].k.includes(k)?'（奪った力）':'（場のほかの札の力）'}</li>`).join('');
+ const kl=kwOf(c).map(k=>`<li><b>${k}</b>${KWD[k]}${d.k.includes(k)?'':held&&C[held.id].k.includes(k)?'（奪った力）':k==='狂乱'?'（この札の効果）':'（場のほかの札の力）'}</li>`).join('');
  // スサノオに封じられて、もとのキーワードがなくなっているとき。奪っている側には、どの札から奪っているかを出す
  const seal=held?`<p class="fx">今は「${C[held.id].n}」のキーワードを奪っている</p>`:'';
  const lost=d.k.length&&sealer(c)?`<p class="fx">今は、${C[sealer(c).id].n}にキーワード（${d.k.join('・')}）を奪われている</p>`:'';
@@ -94,7 +94,9 @@ function previewHTML(c){
  const tough=[att,c].filter(x=>has(x,'強靭')&&!x.ex).length?'（強靭の耐える分も含む）':'';
  // 牛鬼（D_TAKE）は、倒した側の札が残ると、それを奪う
  const taken=[[att,r.aD,r.bD],[c,r.bD,r.aD]].filter(([x,d,o])=>d&&!o&&fxOf(x)&&fxOf(x).t==='D_TAKE').map(([x])=>`。ただし「${C[x.id].n}」の戦死で、倒した札は奪われる`).join('');
- return `<p class="pv">予想：パワー${pw(att)} 対 ${pw(c)} → ${txt}${tough}${taken}</p>`;
+ // 身代わり（S_GUARD）がいると、破壊されるはずの札が残ることがある
+ const guard=[[att,r.aD],[c,r.bD]].map(([x,d])=>d&&guardOf(x,[att,c])).filter(Boolean).map(x=>`。「${C[x.id].n}」が身代わりになれる`).join('');
+ return `<p class="pv">予想：パワー${pw(att)} 対 ${pw(c)} → ${txt}${tough}${taken}${guard}</p>`;
 }
 function sheetHTML(){
  const u=UI.sel||UI.info,c=u&&findU(u);
@@ -206,7 +208,7 @@ function deckTab(){
    ['奪った札',p.field.filter(c=>c.o==='e').map(c=>c.id)],
    ['山札（順番はわからない）',p.deck.slice().sort(byP)],
    ['捨て札',p.disc.slice()],
-   ['相手に奪われた札',e.field.filter(c=>c.o==='p').map(c=>c.id).concat(p.gone)]
+   ['相手に奪われた札',e.field.concat(e.hand).filter(c=>c.o==='p').map(c=>c.id).concat(p.gone)]
   ];
   return `<p class="note">この戦いで使っている10枚が、今どこにあるか。札をタップすると、くわしい説明が出ます。</p>${charm}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${G.rest.length?`<h3>この戦いでは使わない札（${G.rest.length}）</h3>${cardRow(G.rest.slice().sort(byP))}`:''}${spellListHTML()}`;
  }

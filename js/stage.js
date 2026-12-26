@@ -36,6 +36,7 @@ const SPARKS={
  bug:{n:26,life:0.8,sp:210,rgb:[190,150,255]},
  kill:{n:30,life:0.8,sp:260,rgb:[255,110,70]},
  boss:{n:40,life:0.9,sp:300,rgb:[190,120,255]},
+ jack:{n:54,life:1.2,sp:380,rgb:[190,120,255]},
  win:{n:44,life:1.2,sp:330,rgb:[255,212,94]}
 };
 const sparkCv=$('#mote'),sparkCx=sparkCv.getContext('2d');
@@ -62,8 +63,9 @@ function spotOf(u){
 }
 // delay＝何秒後に散るか
 function spark(kind,at,delay){
- if(!at||!stageNow||!SETTINGS.fx||calm.matches||document.hidden) return;
- const s=SPARKS[kind],img=glowOf(s.rgb||STAGES[stageNow].rgb);
+ const s=SPARKS[kind];
+ if(!at||!(s.rgb||stageNow)||!SETTINGS.fx||calm.matches||document.hidden) return;
+ const img=glowOf(s.rgb||STAGES[stageNow].rgb);
  for(let i=0;i<s.n;i++){
   // 札のふちから外へ
   const ang=Math.random()*6.283,sp=s.sp*(0.4+Math.random()*0.6),cx=Math.cos(ang),cy=Math.sin(ang);
