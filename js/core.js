@@ -89,6 +89,8 @@ function mask(c,id){ if(!c.real) c.real=c.id; c.id=id; }
 function unmask(c){ if(c.real){ c.id=c.real; delete c.real; } }
 // 場の札 c の身代わりになれる札（out＝いっしょに破壊される札は、なれない）
 function guardOf(c,out){ const sk=ctrlOf(c); return sk&&G[sk].field.find(x=>{ const f=x!==c&&!out.includes(x)&&fxOf(x); return f&&f.t==='S_GUARD'; }); }
+// 指名されていないとき、攻撃役 a をブロックできる札（隠密は、隠密を持つ札だけ）
+const blockersOf=a=>G[opp(ctrlOf(a))].field.filter(x=>!has(a,'隠密')||has(x,'隠密'));
 const nm=k=>k==='p'?'あなた':G.e.name;
 function say(t){ G.msg=t; G.log.push(t); if(G.log.length>300) G.log.shift(); }
 function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop(),s.key)); }
