@@ -115,7 +115,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='opt-confirm'){ SETTINGS.confirm=e.target.checked; saveSettings(); }
  if(e.target.id==='opt-nofx'){ SETTINGS.fx=!e.target.checked; saveSettings(); applyFx(); }
 });
-window.__dbg={get G(){return G;},get UI(){return UI;},get RUN(){return RUN;},answer,pw,has,C};
+window.__dbg={get G(){return G;},get UI(){return UI;},get RUN(){return RUN;},answer,pw,has,atkStop,C};
 
 // 起動するとタイトル画面。セーブがあれば、タイトルに「つづきから」が出る
 function start(data){

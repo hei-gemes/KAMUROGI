@@ -22,35 +22,35 @@ const C={
  sarutahiko:{n:'サルタヒコ',g:'導',p:4,k:['狩猟'],fx:{t:'S_ALLY',n:1}},
  omoikane:{n:'オモイカネ',g:'思',p:3,k:[],fx:{t:'P_DIS',n:2}},
  yamato:{n:'ヤマトタケル',g:'剣',p:5,k:['狩猟','隠密']},
- tajikarao:{n:'アメノタヂカラオ',g:'力',p:5,k:['狩猟','強靭'],fx:{t:'P_BOUNCE'}},
+ tajikarao:{n:'アメノタヂカラオ',g:'力',p:7,k:['狩猟','強靭']},
  watatsumi:{n:'ワタツミ',g:'潮',p:6,k:[],fx:{t:'P_BOUNCE'}},
  // ── 大妖怪・英雄 ──
- orochi:{n:'八岐大蛇',r:'やまたのおろち',g:'蛇',p:10,k:['狂乱','狩猟','猛毒'],fx:{t:'A_KILL_RND',sac:1}},
+ orochi:{n:'八岐大蛇',r:'やまたのおろち',g:'蛇',p:10,k:['狂乱','猛毒'],fx:{t:'A_KILL_RND',sac:1}},
  yatagarasu:{n:'八咫烏',r:'やたがらす',g:'烏',p:2,k:['隠密'],fx:{t:'P_DMG',n:1}},
- yato:{n:'夜刀神',r:'やとのかみ',g:'夜',p:3,k:['猛毒','隠密'],fx:{t:'P_DIS',n:1}},
+ yato:{n:'夜刀神',r:'やとのかみ',g:'夜',p:4,k:['猛毒'],fx:{t:'A_BLOCKED_DIS',n:1}},
  otakemaru:{n:'大嶽丸',r:'おおたけまる',g:'嶽',p:8,k:['強靭'],fx:{t:'P_DMG',n:1}},
  omukade:{n:'大百足',r:'おおむかで',g:'百',p:6,k:['猛毒','強靭']},
  nue:{n:'鵺',r:'ぬえ',g:'鵺',p:6,k:['隠密'],fx:{t:'P_SAC',n:1}},
- shuten:{n:'酒呑童子',r:'しゅてんどうじ',g:'酒',p:9,k:['強靭']},
+ shuten:{n:'酒呑童子',r:'しゅてんどうじ',g:'酒',p:9,k:['狩猟'],fx:{t:'P_EAT'}},
  tamuramaro:{n:'坂上田村麻呂',r:'さかのうえのたむらまろ',g:'田',p:4,k:[],fx:{t:'P_SWEEP_GE',n:7}},
- raiko:{n:'源頼光',r:'みなもとのよりみつ',g:'頼',p:5,k:['狩猟','強靭'],fx:{t:'D_KILL'}},
+ raiko:{n:'源頼光',r:'みなもとのよりみつ',g:'頼',p:5,k:['狩猟'],fx:{t:'D_KILL'}},
  tamamo:{n:'玉藻前',r:'たまものまえ',g:'玉',p:4,k:[],fx:{t:'P_STEAL_LE',n:6}},
  gasha:{n:'がしゃどくろ',g:'骨',p:5,k:['強靭'],fx:{t:'S_GRAVE',n:2}},
  ushioni:{n:'牛鬼',r:'うしおに',g:'牛',p:7,k:[],fx:{t:'D_KILL'}},
- tsuchigumo:{n:'土蜘蛛',r:'つちぐも',g:'蜘',p:5,k:['狩猟','猛毒'],fx:{t:'S_OPTURN',n:2}},
+ tsuchigumo:{n:'土蜘蛛',r:'つちぐも',g:'蜘',p:5,k:['狩猟','猛毒']},
  daidara:{n:'ダイダラボッチ',g:'巨',p:9,k:[],fx:{t:'A_SWEEP_LE',n:2}},
  ibaraki:{n:'茨木童子',r:'いばらきどうじ',g:'茨',p:6,k:['狂乱'],fx:{t:'D_KILL'}},
  ura:{n:'温羅',r:'うら',g:'温',p:7,k:['狂乱','強靭']},
  // ── 妖怪 ──
- kappa:{n:'河童',r:'かっぱ',g:'河',p:3,k:[],fx:{t:'P_STEAL_MIN'}},
+ kappa:{n:'河童',r:'かっぱ',g:'河',p:3,k:[],fx:{t:'P_STEAL_MIN',n:3}},
  zashiki:{n:'座敷童子',r:'ざしきわらし',g:'童',p:2,k:['強靭'],fx:{t:'D_DMG',n:1}},
  nurarihyon:{n:'ぬらりひょん',g:'瓢',p:3,k:['隠密'],fx:{t:'S_ALLY',n:1}},
  kamaitachi:{n:'鎌鼬',r:'かまいたち',g:'鎌',p:3,k:['狂乱'],fx:{t:'S_MYTURN',n:3}},
  umibouzu:{n:'海坊主',r:'うみぼうず',g:'海',p:7,k:['強靭'],fx:{t:'P_DIS',n:1}},
- nurikabe:{n:'塗壁',r:'ぬりかべ',g:'壁',p:5,k:['狩猟','強靭'],fx:{t:'S_FOES',n:2}},
+ nurikabe:{n:'塗壁',r:'ぬりかべ',g:'壁',p:6,k:['強靭'],fx:{t:'S_NOATK_LE',n:3}},
  nekomata:{n:'猫又',r:'ねこまた',g:'猫',p:5,k:['狂乱'],fx:{t:'P_RECALL'}},
  ittan:{n:'一反木綿',r:'いったんもめん',g:'布',p:2,k:['隠密'],fx:{t:'S_MYTURN',n:3}},
- hitotsume:{n:'一つ目小僧',r:'ひとつめこぞう',g:'目',p:1,k:['猛毒'],fx:{t:'D_DIS',n:2}},
+ hitotsume:{n:'一つ目小僧',r:'ひとつめこぞう',g:'目',p:1,k:['猛毒'],fx:{t:'D_DIS',n:1}},
  sunekosuri:{n:'すねこすり',g:'脛',p:1,k:['隠密'],fx:{t:'P_KILL_MAX'}},
  gaki:{n:'餓鬼',r:'がき',g:'餓',p:2,k:[],fx:{t:'A_DMG',n:1}}
 };
@@ -68,9 +68,9 @@ const STARTERS=[
  {id:'hayate',n:'疾風の群れ',g:'風',d:'狂乱・狩猟・隠密で、先に攻めてライフを削りきる',tip:'小さい札を早めに並べて、どんどん攻撃。八咫烏やすねこすりはブロックされにくい',
   deck:['sunekosuri','yatagarasu','ittan','gaki','kamaitachi','sarutahiko','nekomata','yamato','nue','ibaraki']},
  {id:'doku',n:'猛毒の沼',g:'毒',d:'猛毒と強靭で受け止め、大物を相打ちで倒す',tip:'猛毒の札でブロックすれば、どんな大物も道連れ。回復と強靭でじっくり粘る',
-  deck:['hitotsume','sukuna','zashiki','kappa','okuninushi','yato','tsuchigumo','nurikabe','umibouzu','ushioni']},
+  deck:['hitotsume','sukuna','zashiki','tsukuyomi','okuninushi','yato','tsuchigumo','nurikabe','umibouzu','ushioni']},
  {id:'yojutsu',n:'妖術の座',g:'術',d:'出したときの効果で、相手の場を崩して奪う',tip:'相手が強い札を出したら、坂上田村麻呂で一掃、玉藻前で横取り。イザナミは、倒した相手の札を味方にできる',
-  deck:['sunekosuri','hitotsume','zashiki','yatagarasu','omoikane','tamuramaro','tamamo','raiko','izanami','gasha']}
+  deck:['sunekosuri','tajikarao','zashiki','yatagarasu','omoikane','tamuramaro','tamamo','raiko','izanami','gasha']}
 ];
 // 敵。id → name=名前 g=印の漢字 life=ライフ bugs=憑依の回数 desc=説明 deck=山札（10枚）
 const FOES={
@@ -97,7 +97,7 @@ const FOES={
  // 2階のボス
  nue_b:{name:'鵺',g:'鵺',life:3,bugs:2,desc:'隠密と狩猟で攻めてくる',deck:['nue','kamaitachi','yamato','gaki','ittan','tamamo','tamuramaro','ibaraki','hitotsume','kushinada']},
  // 3階のザコ
- tamamo_z:{name:'玉藻前',g:'玉',life:3,bugs:2,desc:'場の札を奪ってくる',deck:['tamamo','kappa','izanami','nue','ittan','sunekosuri','gaki','nurikabe','yatagarasu','kushinada']},
+ tamamo_z:{name:'玉藻前',g:'玉',life:3,bugs:2,desc:'場の札を奪ってくる',deck:['tamamo','kappa','izanami','nue','ittan','sunekosuri','gaki','tsuchigumo','yatagarasu','kushinada']},
  umibouzu_z:{name:'海坊主',g:'海',life:3,bugs:2,desc:'強靭で倒れにくい',deck:['umibouzu','zashiki','gasha','kappa','tsuchigumo','zashiki','kushinada','watatsumi','daidara','hitotsume']},
  // 3階のエリート
  shuten_e:{name:'酒呑童子',g:'酒',life:4,bugs:2,desc:'鬼の頭領',deck:['shuten','ibaraki','ushioni','nekomata','yamato','kamaitachi','gaki','zashiki','kushinada','yatagarasu']},
@@ -157,7 +157,8 @@ function fxText(f){
   P_KILL_LE:`プレイ：相手のパワー${n}以下の札1枚を選んで破壊`,
   P_STEAL_LE:`プレイ：相手のパワー${n}以下の札1枚を選んで奪う`,
   P_KILL_MAX:'プレイ：相手の場で一番パワーの高い札1枚を破壊（同じなら選ぶ）',
-  P_STEAL_MIN:'プレイ：相手の場で一番パワーの低い札1枚を奪う（同じなら選ぶ）',
+  P_STEAL_MIN:`プレイ：相手の場で一番パワーの低い札が${n}以下なら、その札1枚を奪う（同じなら選ぶ）`,
+  P_EAT:'プレイ：自分の場のほかの札1枚を選んで捨て札にし、そのパワーをこの札に足す',
   P_SWEEP_LE:`プレイ：相手のパワー${n}以下の札をすべて破壊`,
   P_SWEEP_GE:`プレイ：相手のパワー${n}以上の札をすべて破壊`,
   P_REVIVE:'プレイ：自分の捨て札から1枚を選んで場に出す',
@@ -168,6 +169,7 @@ function fxText(f){
   P_SELF:`プレイ：自分はライフを${n}失う`,
   P_DROP:`プレイ：自分の手札をランダムに${n}枚捨てる`,
   A_DMG:`攻撃：相手はライフを${n}失う`,
+  A_BLOCKED_DIS:`攻撃：ブロックされたら、相手は手札をランダムに${n}枚捨てる`,
   A_DIS:`攻撃：相手は手札をランダムに${n}枚捨てる`,
   A_SWEEP_LE:`攻撃：相手のパワー${n}以下の札をすべて破壊`,
   A_KILL_RND:'攻撃：相手の札をランダムに1枚破壊',
@@ -176,6 +178,7 @@ function fxText(f){
   D_DMG:`戦死：相手はライフを${n}失う`,
   S_MYTURN:`自分の手番中はパワー+${n}`,
   S_OPTURN:`相手の手番中はパワー+${n}`,
+  S_NOATK_LE:`相手のパワー${n}以下の札は攻撃できない`,
   S_FOES:`相手の場の札1枚につき、パワー+${n}`,
   S_GRAVE:`自分の捨て札1枚につき、パワー+${n}`,
   S_ALLY:`自分の場のほかの札はパワー+${n}`,

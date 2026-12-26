@@ -97,7 +97,7 @@ function sheetHTML(){
  let act='',pv='';
  if(UI.sel&&UI.mode==='act'){
   if(G.p.hand.includes(c)) act=G.p.field.length<FIELD_MAX?'<button class="btn" data-a="play">この札を出す</button>':`<button class="btn" disabled>場がいっぱい（最大${FIELD_MAX}枚）</button>`;
-  else if(G.p.field.includes(c)) act='<button class="btn" data-a="atk">この札で攻撃</button>';
+  else if(G.p.field.includes(c)) act=atkStop(c)?`<button class="btn" disabled>${C[atkStop(c).id].n}に止められて攻撃できない</button>`:'<button class="btn" data-a="atk">この札で攻撃</button>';
  }
  if(UI.sel&&cs.includes(c.u)){
   const verb=UI.mode==='block'?'この札でブロック':UI.mode==='hunt'?'この札を指名する':(UI.data.verb||'これに決める');
@@ -169,7 +169,7 @@ function rulesTab(){
 <h3>手番にできること（どちらか1つ）</h3><ul><li>手札から札を1枚出す</li><li>場の札1枚で攻撃する</li></ul>
 <h3>憑依（ひょうい）</h3><p>相手が札を出した瞬間に、その札を奪って自分の場に出せます。プレイ効果も奪った側が使います。奪われた側は、すぐにもう1回手番になります。</p>
 <h3>攻撃とブロック</h3><p>守る側は札1枚でブロックするか選べます。しなければライフ-1。ブロックしたらパワーの低い方が破壊、同じなら両方破壊。</p>
-<h3>そのほか</h3><ul><li>自分の手番に何もできないと負け</li><li>場に出せるのは最大${FIELD_MAX}枚（6枚目からは2段に並びます）</li><li>「奪」の印は、奪って（奪われて）場にいる札</li></ul>
+<h3>そのほか</h3><ul><li>自分の手番に何もできないと負け（手札がなく、場の札がどれも攻撃できないときも）</li><li>場に出せるのは最大${FIELD_MAX}枚（6枚目からは2段に並びます）</li><li>「奪」の印は、奪って（奪われて）場にいる札</li></ul>
 <h3>設定</h3><label class="sw"><input type="checkbox" id="opt-confirm" ${SETTINGS.confirm?'checked':''}><span>決定の前に確認を出す</span></label>
 <label class="sw"><input type="checkbox" id="opt-nofx" ${SETTINGS.fx?'':'checked'}><span>演出オフ<small>光の粒や札の動きを止めます。スマホが熱くなるときに</small></span></label>`;
 }
