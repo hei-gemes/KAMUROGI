@@ -27,7 +27,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,relicDue:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,lastEv:null,relicDue:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）

@@ -144,8 +144,10 @@ function enterNode(i){
 
 /* ---------- 「？」マス ---------- */
 function startEvent(){
- let k=wpick(EVENTS);
- if(k==='burn'&&RUN.deck.length<=10) k='card'; // デッキが10枚以下なら手放せないので、札を拾うほうに
+ const w={...EVENTS};
+ if(RUN.deck.length<=10){ w.card+=w.burn; w.burn=0; } // デッキが10枚以下なら手放せないので、札を拾うほうに
+ if(RUN.lastEv) w[RUN.lastEv]=0; // 直前の「？」と同じできごとは出さない
+ const k=RUN.lastEv=wpick(w);
  RUN.ev={k,tale:rnd(RND_TALES.length),open:false,opts:k==='card'?pickRewardOpts().slice(0,2):k==='rare'?[rollCard('event')]:null};
  evSel=null; evMsg='';
  saveRun('event');
