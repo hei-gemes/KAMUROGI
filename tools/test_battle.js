@@ -15,7 +15,7 @@ const ctx={localStorage:{getItem:()=>null,setItem(){}},window:{__fast:true},docu
 const src=[...['data','rnd','core','map'].map(read),stubs,'const grabPend=()=>null,grabCard=()=>null,fieldEl=()=>null;function render(){}',read('run').match(/^const def=.*$/m)[0],read('battle'),read('ai'),
  // 入力待ちは、テストが答える
  'ask=async(mode,data)=>T.ask(mode,data||{});finishBattle=async()=>{};',
- 'const T={C,KW,RND,G:()=>G,set:g=>{G=g;},setRUN:r=>{RUN=r;},mk,has,pw,atkStop,refill,attack,doAttack,doPlay,kill,yomi,CHARMS,battleLoop,aiHunt,atkScore,rollCard,FIELD_MAX,fxOf,ask:null};T'].join('\n');
+ 'const T={C,KW,RND,G:()=>G,set:g=>{G=g;},setRUN:r=>{RUN=r;},mk,has,pw,atkStop,refill,attack,doAttack,doPlay,kill,charmAfter,CHARMS,battleLoop,aiHunt,atkScore,rollCard,FIELD_MAX,fxOf,ask:null};T'].join('\n');
 const T=vm.runInNewContext(src,ctx);
 const {C}=T,K=Object.keys(T.KW),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const side=(key,life)=>({key,name:key,life,max:life,bugs:0,bmax:0,deck:[],hand:[],field:[],disc:[],gone:[]});
@@ -113,8 +113,17 @@ async function charms(){
  // 強靭で耐えられるときは、人形を使わない
  { const g=game(); set(['ningyo'],g); const a=card('p',3,['強靭']); await T.kill([a]); assert.ok(a.ex&&!g.used); }
  // 黄泉の手形：相手の最初の捨て札だけ、自分の場に来る
- { const g=game(); set(['yomi'],g); await T.yomi(); assert.ok(!g.used); g.e.disc.push('kappa','gaki'); await T.yomi(); await T.yomi();
+ { const g=game(); set(['yomi'],g); await T.charmAfter(); assert.ok(!g.used); g.e.disc.push('kappa','gaki'); await T.charmAfter(); await T.charmAfter();
   assert.deepEqual(g.p.field.map(c=>c.id+c.o).join(),'kappae'); assert.equal(g.e.disc.join(),'gaki'); }
+ // 三途の渡し賃：ライフが1になり、捨て札があるときに1回だけ
+ { const g=game(2,3); set(['sanzu'],g); g.p.disc.push('kappa','gaki'); await T.charmAfter(); assert.equal(g.p.field.length,0);
+  g.p.life=1; await T.charmAfter(); await T.charmAfter(); assert.equal(g.p.field.length,1); assert.equal(g.p.disc.length,1); }
+ // 火車の車輪：最初に破壊されたときだけ、相手の札を1枚道連れにする
+ { const g=game(); set(['kasha'],g); for(let i=0;i<3;i++) card('e',5,[]); const a=card('p',3,[]),b=card('p',3,[]); await T.kill([a]); assert.equal(g.e.field.length,2); await T.kill([b]); assert.equal(g.e.field.length,2); }
+ // 蘇りの勾玉：憑依されたら1回だけ。捨て札がないうちは使わない
+ { const g=game(); g.e.bugs=3; set(['yomigaeri'],g); hand('p',3); vm.runInContext('stealWas=aiSteal;aiSteal=()=>true',ctx);
+  await T.doPlay('p',g.p.hand[0].u); assert.ok(!g.used); g.p.disc.push('kappa','gaki');
+  await T.doPlay('p',g.p.hand[0].u); await T.doPlay('p',g.p.hand[0].u); assert.equal(g.p.field.length,1); assert.equal(g.p.disc.length,1); vm.runInContext('aiSteal=stealWas',ctx); }
  T.setRUN(null);
 }
 

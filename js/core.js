@@ -48,7 +48,7 @@ function kwOf(c){
 const has=(c,k)=>kwOf(c).includes(k);
 
 // lastG＝勝った戦いの、決着したときの状態の写し。報酬の画面から場と記録を見返すのに使う（run.js の openReview）
-let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,charmSel=null,starterSel=null;
+let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,charmSel=null,charmDrop=null,starterSel=null;
 // 持っているお守り（RUN.charms に id が並ぶ）。お守りを使えるのは、あなた（'p'）だけ
 const charmOn=id=>!!RUN&&(RUN.charms||[]).includes(id);
 const myCharms=()=>CHARMS.filter(x=>charmOn(x.id));
@@ -99,4 +99,4 @@ const nm=k=>k==='p'?'あなた':G.e.name;
 function say(t){ G.msg=t; G.log.push(t); if(G.log.length>300) G.log.shift(); }
 function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop(),s.key)); }
 // hit＝ライフが減った記録（from→to）。描き直したときに、割れる演出を1回だけ出す（js/fx.js の lifeBreak）
-function hurt(sk,n){ const from=G[sk].life; G[sk].life=Math.max(0,from-n); G.hit={sk,t:Date.now(),from,to:G[sk].life}; if(G[sk].life<=0&&!G.over){ G.over=true; G.loser=sk; } }
+function hurt(sk,n){ if(n>0&&G[sk].warm){ G[sk].warm=false; say('茶屋のぬくもりが消えた'); } const from=G[sk].life; G[sk].life=Math.max(0,from-n); G.hit={sk,t:Date.now(),from,to:G[sk].life}; if(G[sk].life<=0&&!G.over){ G.over=true; G.loser=sk; } }

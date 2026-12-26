@@ -63,20 +63,26 @@ async function turn(sk){
    const stolen=await doPlay(sk,a.u);
    if(stolen&&!G.over){ again=true; say(`奪われたので、${nm(sk)}はもう1回手番`); render(); await wait(900); }
   } else await doAttack(sk,a.u);
-  await yomi();
+  await charmAfter();
   // 追加のプレイ（サルタヒコ）で出した札が奪われていたら、そのぶんの手番
   if(!again&&!G.over&&s.more){ s.more--; again=true; say(`追加の札が奪われたので、${nm(sk)}はもう1回手番`); render(); await wait(900); }
  }
 }
 // お守りが効いたときの演出（u＝光らせる札）
 async function charmFx(id,u){ const x=CHARMS.find(x=>x.id===id); say(`お守り「${x.n}」の力！`); await burst(x.n,x.d,u,'fx'); }
-// 黄泉の手形：手番の行動が終わったとき、相手の捨て札ができていたら、その最初の札を自分の場に出す
-async function yomi(){
- if(G.over||!G.e.disc.length||G.p.field.length>=FIELD_MAX||!charmOnce('p','yomi')) return;
- await charmFx('yomi');
- const c=mk(G.e.disc.shift(),'e'); c.t=Date.now(); G.p.field.push(c);
- say(`「黄泉の手形」：相手の捨て札から「${C[c.id].n}」を場に出した`);
+// お守りの力で、side の捨て札の at 番目を自分（あなた）の場に出す。プレイ効果は出ない
+async function charmRaise(id,side,at){
+ await charmFx(id);
+ const c=mk(G[side].disc.splice(at,1)[0],side); c.t=Date.now(); G.p.field.push(c);
+ say(`「${CHARMS.find(x=>x.id===id).n}」：捨て札から「${C[c.id].n}」を場に出した`);
  render(); riseUp(c.u); await wait(700);
+}
+// 自分の捨て札からランダムに出すお守り。捨て札がないか、場がいっぱいなら、使わずにとっておく
+async function charmRevive(sk,id){ if(!G.over&&G.p.disc.length&&G.p.field.length<FIELD_MAX&&charmOnce(sk,id)) await charmRaise(id,'p',rnd(G.p.disc.length)); }
+// 手番の行動が終わったときに効くお守り
+async function charmAfter(){
+ if(!G.over&&G.e.disc.length&&G.p.field.length<FIELD_MAX&&charmOnce('p','yomi')) await charmRaise('yomi','e',0);
+ if(G.p.life===1) await charmRevive('p','sanzu');
 }
 async function doPlay(sk,u){
  const s=G[sk],ok=opp(sk),o=G[ok];
@@ -100,6 +106,7 @@ async function doPlay(sk,u){
   say(`${nm(ok)}が憑依！「${C[c.id].n}」を奪った`);
   await burst('憑依',`${nm(ok)}が「${C[c.id].n}」を奪った`,c.u,'bug',from);
   if(o.hand.length&&charmOnce(sk,'noroi')){ await charmFx('noroi'); discard('呪い返しの札',ok,1); render(); await wait(700); }
+  await charmRevive(sk,'yomigaeri');
   await onPlay(ok,c);
  } else {
   s.field.push(c);
@@ -352,6 +359,11 @@ async function kill(list,by){
    render(); await wait(700);
   }
  }
+ if(!G.over&&G.e.field.length&&dead.some(([sk])=>sk==='p')&&charmOnce('p','kasha')){
+  await charmFx('kasha');
+  const t=G.e.field[rnd(G.e.field.length)];
+  await strike(null,[t.u]); await kill([t]);
+ }
 }
 async function doAttack(sk,u){
  const a=G[sk].field.find(c=>c.u===u);
@@ -452,15 +464,16 @@ async function finishBattle(){
  render();
  if(win){ const m=$('#mid'); spark('win',{x:m.offsetWidth/2,y:m.offsetTop+m.offsetHeight/2,w:200,h:60}); }
  // 結果はすぐセーブする（勝敗の演出中に閉じても、戦いをやり直せないように）
- // ボスに勝ったら次の階へ（最後の階なら踏破。変わり札をもらってから、結果の画面へ）。エリートに勝ったら、お守りを選べる
+ // ボスに勝ったら次の階へ（最後の階なら踏破。変わり札をもらってから、結果の画面へ）。エリートか1・2階のボスに勝ったら、お守りを選べる
  let opts=null;
  if(win){
   keepLast();
+  RUN.warm=!!G.p.warm; // 茶屋のぬくもりは、ライフが減っていなければ次の戦いにも続く
   if(RUN.kind==='boss'){
    if(RUN.floor>=FLOORS-1) RUN.cleared=true;
    else { RUN.floor++; newFloor(); }
   }
-  if(RUN.kind==='elite') RUN.charmOpts=rollCharms();
+  if(RUN.kind==='elite'||RUN.kind==='boss'&&!RUN.cleared) RUN.charmOpts=rollCharms();
   rewardOpts=opts=makeReward(RUN.kind); saveRun('reward');
  }
  else clearRun();

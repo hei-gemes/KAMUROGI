@@ -15,11 +15,11 @@ function onTap(t){
  if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
  // マップ・「？」マス・報酬・お守り・デッキ編成
  if(ds.node!==undefined) return selectNode(+ds.node);
- if(ds.evpick){ evSel=ds.evpick; return drawEvent(); }
  if(ds.burn!==undefined){ evSel=evSel===ds.burn?null:ds.burn; const y=scr.scrollTop; drawEvent(); scr.scrollTop=y; return; }
  if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
  if(ds.charm){ charmSel=ds.charm; return drawCharm(); }
+ if(ds.drop){ charmDrop=ds.drop; return drawCharm(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.dsel!==undefined){ if(UI.mode==='disc') UI.data.at=+ds.dsel; return render(); }
  if(ds.look){ UI.look=ds.look; return renderModal(); }
@@ -36,7 +36,9 @@ function onTap(t){
   else if(go==='ev-leave') confirmThen('このまま進む？','ここでは何も受け取りません',eventDone,'進む');
   else if(go==='burn-ok'){ if(evSel!=null){ const i=+evSel; confirmThen('この札を手放す？',`「${C[RUN.deck[i]].n}」がデッキからなくなります`,()=>{ burnCard(i); eventDone(); },'手放す'); } }
   else if(go==='chant') chant();
-  else if(go==='ambush') startAmbush();
+  else if(go==='prank-ok') prank();
+  else if(go==='tea-ok') drinkTea();
+  else if(go==='ev-next') eventDone();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
   else if(go==='take'){ if(rewardSel){ if(RUN.cleared) RUN.prize=rewardSel; gainCard(rewardSel,afterReward); } }
@@ -45,6 +47,7 @@ function onTap(t){
   else if(go==='review-end') closeReview();
   else if(go==='starter-ok') startRun();
   else if(go==='charm-ok') takeCharm();
+  else if(go==='charm-no') endCharm();
   else if(go==='title') showTitle();
   else if(go==='suspend') suspendRun();
   else if(go==='quit') quitRun();
@@ -88,7 +91,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }

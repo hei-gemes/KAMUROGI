@@ -40,7 +40,7 @@ function cls(c){
 /* ---------- 対戦画面 ---------- */
 function barHTML(sk){
  const s=G[sk],slots=Math.max(s.max,s.life);
- const dots=Array.from({length:slots},(_,i)=>`<i class="${i<s.life?'':'off'}"></i>`).join('');
+ const dots=Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${G.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
  const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span>`:`<span class="st">山札${s.deck.length}</span><button class="ic q" data-a="menu" data-t="kw" aria-label="アイコンの説明">？</button>`;
@@ -212,7 +212,7 @@ function deckTab(){
    ['捨て札',p.disc.slice()],
    ['相手に奪われた札',e.field.concat(e.hand).filter(c=>c.o==='p').map(c=>c.id).concat(p.gone)]
   ];
-  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。札をタップすると、くわしい説明が出ます。</p>${charm}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${G.rest.length?`<h3>この戦いでは使わない札（${G.rest.length}）</h3>${cardRow(G.rest.slice().sort(byP))}`:''}${spellListHTML()}`;
+  return `<p class="note">この戦いで使っている${G.p.size||10}枚が、今どこにあるか。札をタップすると、くわしい説明が出ます。</p>${charm}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${G.rest.length?`<h3>この戦いでは使わない札（${G.rest.length}）</h3>${cardRow(G.rest.slice().sort(byP))}`:''}${spellListHTML()}`;
  }
  if(!RUN) return tip+STARTERS.map(s=>`<h3>はじめのデッキ：${s.n}（10枚）</h3>${cardRow(s.deck.slice().sort(byP))}`).join('');
  const ids=RUN.deck.slice().sort(byP);

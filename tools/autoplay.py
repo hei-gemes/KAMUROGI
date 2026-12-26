@@ -45,7 +45,6 @@ STEP_JS = """
       if (!rs.length) return 'map-no-reach!';
       rs[Math.floor(Math.random()*rs.length)].click(); return 'node';
     }
-    if (q('[data-go=ambush]')) { q('[data-go=ambush]').click(); return 'ev-ambush'; }
     if (q('[data-go=ev-flip]')) { q(Math.random() < 0.1 ? '[data-go=ev-leave]' : '[data-go=ev-flip]').click(); return 'ev-flip'; }
     // ui モード：ときどき報酬の画面から勝ったときの場と記録を開き、もとの画面に戻るかを確かめる
     if (window.__ui && q('[data-go=review]') && Math.random() < 0.3) {
@@ -58,7 +57,9 @@ STEP_JS = """
     }
     if (q('.rare') && q('[data-go=ev-take]')) { q(Math.random() < 0.2 ? '[data-go=ev-leave]' : '[data-go=ev-take]').click(); return 'ev-rare'; }
     if (q('.rare') && q('[data-go=take]')) { q(window.__ui && Math.random() < 0.2 ? '[data-go=skip]' : '[data-go=take]').click(); return 'rare'; }
-    if (q('[data-evpick]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-card'; } const ps = scr.querySelectorAll('[data-evpick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=ev-take]').click(); return 'ev-card'; }
+    if (q('[data-go=prank-ok]')) { q(Math.random() < 0.2 ? '[data-go=ev-leave]' : '[data-go=prank-ok]').click(); return 'ev-prank'; }
+    if (q('[data-go=ev-next]')) { q('[data-go=ev-next]').click(); return 'ev-prank-done'; }
+    if (q('[data-go=tea-ok]')) { q('[data-go=tea-ok]').click(); return 'ev-tea'; }
     if (q('[data-burn]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-burn'; } const ps = scr.querySelectorAll('[data-burn]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=burn-ok]').click(); return 'ev-burn'; }
     if (q('#spell')) {
       // 半分はでたらめな呪文、半分は新しく作った変わり札の呪文を唱える（SPELL=boss なら必ず強い札、SPELL=none なら唱えない。難しさを比べる用）
@@ -69,7 +70,7 @@ STEP_JS = """
       return q('.rare') ? 'ev-shrine-ok' : 'ev-shrine-bad!';
     }
     if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
-    if (q('[data-charm]')) { const rs = scr.querySelectorAll('[data-charm]'); rs[Math.floor(Math.random()*rs.length)].click(); scr.querySelector('[data-go=charm-ok]').click(); return 'charm'; }
+    if (q('[data-charm]')) { const rs = scr.querySelectorAll('[data-charm]'); rs[Math.floor(Math.random()*rs.length)].click(); const dr = scr.querySelectorAll('[data-drop]'); if (dr.length) dr[Math.floor(Math.random()*dr.length)].click(); scr.querySelector(Math.random() < 0.1 ? '[data-go=charm-no]' : '[data-go=charm-ok]').click(); return dr.length ? 'charm-swap' : 'charm'; }
     const big = q('.big-r');
     if (big) { const r = big.textContent; const R = d.RUN; const st = R ? R.floor : '?'; const foe = R ? R.foe : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st + ':' + foe; }
     if (q('[data-go=cont]')) { q('[data-go=cont]').click(); return 'cont'; }

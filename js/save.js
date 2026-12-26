@@ -9,7 +9,7 @@ const SAVE_VER=3;
 // phase：map=マップ（デッキ編成もここ） reward=札を選ぶ画面 charm=お守りを選ぶ画面 battle=戦い event=「？」マス
 const PHASES=['map','reward','charm','battle','event'];
 const EV_KINDS=Object.keys(EVENTS);
-const EV_CARDS=['card','rare']; // 札がもらえるできごと（opts に札が入る）
+const EV_CARDS=['rare']; // 札がもらえるできごと（opts に札が入る）
 
 function saveRun(phase,extra){
  if(!RUN) return;
@@ -47,9 +47,9 @@ function loadRun(){
  const L=r.map.nodes.length;
  const path=Array.isArray(r.path)?r.path.filter(i=>okInt(i,L)):[];
  const pos=okInt(r.pos,L)?r.pos:null;
- const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charms)&&r.charms.includes(x)),
+ const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charms)&&r.charms.includes(x)).slice(0,CHARM_MAX),
   pins:(Array.isArray(r.pins)?r.pins:[]).filter((i,k,a)=>okInt(i,r.deck.length)&&a.indexOf(i)===k).slice(0,PIN_MAX),
-  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
+  foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,warm:!!r.warm,lastEv:EV_KINDS.includes(r.lastEv)?r.lastEv:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
  const out={phase:d.phase,run,opts:null,battle:null,last:null};
  if(d.phase==='reward'){ out.opts=okIds(d.opts)?d.opts.slice(0,3):null; out.last=okLast(d.last)?d.last:null; }
  if(d.phase==='battle'){
@@ -59,7 +59,9 @@ function loadRun(){
  }
  if(d.phase==='event'){
   const e=r.ev;
-  if(e&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&(pos!=null||CHANT_AFTER.includes(e.from))) run.ev={k:e.k,from:CHANT_AFTER.includes(e.from)?e.from:null,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):e.k==='shrine'&&okIds(e.opts)?e.opts.slice(0,1):null};
+  // いたずら：対象の札と、変わったあとの札がそろっているか
+  const okPrank=e&&(e.k!=='prank'||okInt(e.at,r.deck.length)&&Object.hasOwn(C,e.to)&&!isRnd(e.to));
+  if(e&&okPrank&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&(pos!=null||CHANT_AFTER.includes(e.from))) run.ev={k:e.k,from:CHANT_AFTER.includes(e.from)?e.from:null,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):e.k==='shrine'&&okIds(e.opts)?e.opts.slice(0,1):null,...(e.k==='prank'?{at:e.at,to:e.to}:{})};
   else out.phase='map';
  }
  const co=CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charmOpts)&&r.charmOpts.includes(x)&&!run.charms.includes(x));
@@ -81,7 +83,7 @@ function resumeRun(){
  if(!s){ showTitle(); return; }
  RUN=s.run; mapSel=null; lastG=s.last;
  if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=makeReward(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
- else if(s.phase==='charm'){ charmSel=null; saveRun('charm'); drawCharm(); }
+ else if(s.phase==='charm'){ charmSel=charmDrop=null; saveRun('charm'); drawCharm(); }
  else if(s.phase==='battle') startBattle(s.battle);
  else if(s.phase==='event'){ evSel=null; evMsg=''; saveRun('event'); drawEvent(); }
  else showMap();
