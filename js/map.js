@@ -181,7 +181,7 @@ function drawEvent(){
   body=evSel?`${rareHTML(evSel,RARE_LEAD.shrine)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`
    :`<h2>${ev.from?'呪文の祠':'古い祠'}</h2><p class="lead">${ev.from?`${ev.from==='boss'?'ぬし':'強敵'}が消えたあとに、光る祠があらわれた。`:'苔むした祠がある。'}ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p>${spellForm('chant',evMsg)}<div class="btns"><button class="btn ghost" data-go="ev-leave">唱えずに進む</button></div>`;
  }
- showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`);
+ showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`,!!ev.from);
 }
 function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); flipWith(drawEvent); if(isJack(RUN.ev.opts[0])) jackpot(550); } }
 function chant(){
