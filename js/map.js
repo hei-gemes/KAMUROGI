@@ -67,7 +67,7 @@ const nodeIcon=k=>`<img src="img/map/${k}.webp" alt="" draggable="false">`;
 // 通った道につける、カラスの足跡。from から to（横は%、縦はpx）へ、左右の足を交互に置く
 // 向きと間隔は、マップの幅が390pxのときの長さで決める（幅が少し違っても見た目はほぼ同じ）
 function crowSteps(x1,y1,x2,y2){
- const dx=(x2-x1)*3.9,dy=y2-y1,len=Math.hypot(dx,dy),a=20,b=len-30; // 両はしは、マスの絵のぶんあける
+ const dx=(x2-x1)*3.9,dy=y2-y1,len=Math.hypot(dx,dy),a=17,b=len-26; // 両はしは、マスの絵のぶんあける
  const n=Math.max(2,Math.round((b-a)/14)+1),deg=Math.atan2(dx,-dy)*180/Math.PI;
  return Array.from({length:n},(_,i)=>{
   const t=(a+(b-a)*i/(n-1))/len;

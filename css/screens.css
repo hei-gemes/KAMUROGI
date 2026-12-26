@@ -71,25 +71,27 @@
 .map line{stroke:#6b5846;stroke-width:2;stroke-dasharray:4 5}
 .map line.nx{stroke:#33261c;stroke-width:3;stroke-dasharray:none}
 /* マス：和紙の丸の上に絵をのせる（丸があるので、下を通る線は絵にかからない） */
-.mn{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border:0;border-radius:50%;padding:6px;background:#efdfbd;cursor:default}
+.mn{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border:0;border-radius:50%;padding:5px;background:#efdfbd;cursor:default}
 .mn img{display:block;width:100%;height:100%;pointer-events:none}
-.mn.boss{width:78px;height:78px;padding:5px}
+.mn.boss{width:72px;height:72px;padding:5px}
 /* まだ進めないマスは絵をうすく。通ったマスは小さく、もっとうすく（足跡が主役） */
 .map .mn{background:radial-gradient(closest-side,#eedcb8 72%,#eedcb800)}
 .map .mn img{opacity:.6}
 .map .mn.boss img{opacity:1}
-.map .mn.done{width:34px;height:34px;padding:4px}
+.map .mn.done{width:28px;height:28px;padding:3px}
 .map .mn.done img{opacity:.35;filter:grayscale(1)}
 /* 今いるマス：カラス。うしろにだけ、ほんのり明かり（動かさない＝スマホが熱くならない） */
-.map .mn.cur{z-index:1;width:64px;height:64px;padding:2px;background:radial-gradient(closest-side,#fff6dc,#ffd98acc 60%,#ffc86600)}
+.map .mn.cur{z-index:1;width:52px;height:52px;padding:2px;background:radial-gradient(closest-side,#fff6dc,#ffd98acc 60%,#ffc86600)}
 .map .mn.cur img{opacity:1;filter:none}
-.map .mn.reach{background:#fbf3df;cursor:pointer;box-shadow:0 0 0 4px #fff,0 0 0 6px #33261c;animation:pulse 1.6s ease-in-out 2}
+.map .mn.reach{background:#fbf3df;cursor:pointer;box-shadow:0 0 0 3px #fff,0 0 0 4.5px #33261c;animation:pulse 1.6s ease-in-out 2}
 .map .mn.reach img{opacity:1}
 .map .mn.reach.on{box-shadow:0 0 0 4px var(--shu);animation:none;transform:translate(-50%,-50%) scale(1.15)}
+/* 見た目は小さくても、指で押せる広さは60pxのまま */
+.map .mn.reach::after{content:"";position:absolute;inset:-11px;border-radius:50%}
 /* 通った道：カラスの足跡 */
 .ft{position:absolute;width:15px;height:18px;margin:-9px 0 0 -7.5px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 18'%3E%3Cpath d='M7.5 17V1.2M7.5 11.5L2 4.2M7.5 11.5L13 4.2' fill='none' stroke='%231d1613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .mn:focus-visible{outline:3px solid var(--wa);outline-offset:3px}
-@keyframes pulse{50%{box-shadow:0 0 0 7px #fff,0 0 0 9px #33261c}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #fff,0 0 0 7.5px #33261c}}
 .mapbar{position:sticky;bottom:-32px;z-index:3;margin:16px -16px -32px;padding:12px 16px 20px;background:var(--deep);border-top:1px solid var(--edge);display:flex;align-items:center;gap:12px;min-height:72px}
 .mapbar>p{margin:0;color:var(--dim);font-size:14px;flex:1;text-align:center}
 .mapbar div{flex:1}
