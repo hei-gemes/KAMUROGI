@@ -115,11 +115,13 @@ async function charms(){
  // 黄泉の手形：相手の最初の捨て札だけ、自分の場に来る
  { const g=game(); set(['yomi'],g); await T.charmAfter(); assert.ok(!g.used); g.e.disc.push('kappa','gaki'); await T.charmAfter(); await T.charmAfter();
   assert.deepEqual(g.p.field.map(c=>c.id+c.o).join(),'kappae'); assert.equal(g.e.disc.join(),'gaki'); }
+ // 最初の札がパワー6以上なら出せず、次の札にも効かない
+ { const g=game(); set(['yomi'],g); g.e.disc.push('orochi'); await T.charmAfter(); g.e.disc.push('gaki'); await T.charmAfter(); assert.equal(g.p.field.length,0); assert.equal(g.e.disc.length,2); }
  // 三途の渡し賃：ライフが1になり、捨て札があるときに1回だけ
  { const g=game(2,3); set(['sanzu'],g); g.p.disc.push('kappa','gaki'); await T.charmAfter(); assert.equal(g.p.field.length,0);
   g.p.life=1; await T.charmAfter(); await T.charmAfter(); assert.equal(g.p.field.length,1); assert.equal(g.p.disc.length,1); }
  // 火車の車輪：最初に破壊されたときだけ、相手の札を1枚道連れにする
- { const g=game(); set(['kasha'],g); for(let i=0;i<3;i++) card('e',5,[]); const a=card('p',3,[]),b=card('p',3,[]); await T.kill([a]); assert.equal(g.e.field.length,2); await T.kill([b]); assert.equal(g.e.field.length,2); }
+ { const g=game(); set(['kasha'],g); const es=[5,2,7].map(p=>card('e',p,[])); const a=card('p',3,[]),b=card('p',3,[]); await T.kill([a]); assert.ok(g.e.field.length===2&&!g.e.field.includes(es[1])); await T.kill([b]); assert.equal(g.e.field.length,2); }
  // 蘇りの勾玉：憑依されたら1回だけ。捨て札がないうちは使わない
  { const g=game(); g.e.bugs=3; set(['yomigaeri'],g); hand('p',3); vm.runInContext('stealWas=aiSteal;aiSteal=()=>true',ctx);
   await T.doPlay('p',g.p.hand[0].u); assert.ok(!g.used); g.p.disc.push('kappa','gaki');

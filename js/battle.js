@@ -81,7 +81,11 @@ async function charmRaise(id,side,at){
 async function charmRevive(sk,id){ if(!G.over&&G.p.disc.length&&G.p.field.length<FIELD_MAX&&charmOnce(sk,id)) await charmRaise(id,'p',rnd(G.p.disc.length)); }
 // 手番の行動が終わったときに効くお守り
 async function charmAfter(){
- if(!G.over&&G.e.disc.length&&G.p.field.length<FIELD_MAX&&charmOnce('p','yomi')) await charmRaise('yomi','e',0);
+ if(!G.over&&G.e.disc.length&&G.p.field.length<FIELD_MAX&&charmOnce('p','yomi')){
+  const d=C[G.e.disc[0]];
+  if(d.p<=YOMI_MAX) await charmRaise('yomi','e',0);
+  else say(`「黄泉の手形」：「${d.n}」はパワー${YOMI_MAX}より大きいので、出せなかった`);
+ }
  if(G.p.life===1) await charmRevive('p','sanzu');
 }
 async function doPlay(sk,u){
@@ -361,7 +365,7 @@ async function kill(list,by){
  }
  if(!G.over&&G.e.field.length&&dead.some(([sk])=>sk==='p')&&charmOnce('p','kasha')){
   await charmFx('kasha');
-  const t=G.e.field[rnd(G.e.field.length)];
+  const low=extreme(G.e.field,-1),t=low[rnd(low.length)];
   await strike(null,[t.u]); await kill([t]);
  }
 }
