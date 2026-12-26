@@ -54,11 +54,10 @@
 .cd.dashing{box-shadow:0 0 0 3px var(--wa),0 18px 24px #000b}
 .cd.rage{box-shadow:0 0 0 2px #ff5a3c}
 .cd.rage::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#e3221ab3}
-.impact{position:absolute;background:radial-gradient(circle,#fff 0 22%,#ffe08a 38%,#ff8a3c 68%);clip-path:polygon(50% 0,57% 32%,80% 12%,69% 38%,100% 42%,72% 54%,90% 82%,62% 68%,54% 100%,44% 70%,18% 90%,31% 62%,0 56%,30% 44%,12% 16%,42% 32%)}
 
 /* キーワードと、札の効果（js/fxskill.js） */
 .fog,.orb,.lamp-on,.ring-fx{position:absolute;border-radius:50%}
-.fog.venom{background:radial-gradient(circle,#c25cffd9,#8a2be28c 40%,#5b1a9900 70%)}
+.bubble{position:absolute;border-radius:50%;border:1.5px solid #e2b0ff;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff0 17%),radial-gradient(circle,#8a2be259 0 40%,#a23df0b3 72%,#d38bff 100%)}
 .fog.ash{background:radial-gradient(circle,#e4e6f2e6,#9aa0bd99 42%,#5d638000 70%)}
 .ring-fx{border:4px solid}
 .ring-fx.gold{border-color:#ffe08a}

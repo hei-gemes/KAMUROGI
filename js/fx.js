@@ -232,14 +232,7 @@ function hitStop(u,to,o={}){
  const live=()=>dash===me&&e.isConnected;
  setTimeout(()=>{
   if(!live()) return;
-  // 当たった瞬間の火花の形。止まっているあいだは、出たまま動かない
-  const im=document.createElement('i'),n=(d*k+(card?g.h*.42:g.h*.4))/d,z=90+p*9;
-  im.className='impact';
-  im.style.cssText=`left:${g.x+dx*n-z/2}px;top:${g.y+dy*n-z/2}px;width:${z}px;height:${z}px`;
-  fxo.append(im);
-  const rot=Math.random()*60|0,total=STOP_MS+240;
-  play(im,[{transform:`rotate(${rot}deg) scale(.8)`,opacity:1},{transform:`rotate(${rot}deg) scale(.8)`,opacity:1,offset:STOP_MS/total,easing:'ease-out'},{transform:`rotate(${rot+18}deg) scale(1.5)`,opacity:0}],{duration:total},()=>im.remove());
-  const held=document.getAnimations?document.getAnimations().filter(x=>x.playState==='running'&&x.effect&&x.effect.target!==im):[];
+  const held=document.getAnimations?document.getAnimations().filter(x=>x.playState==='running'):[];
   held.forEach(x=>x.pause());
   setTimeout(()=>held.forEach(x=>{ if(x.playState==='paused') x.play(); }),STOP_MS);
  },PULL_MS+DASH_MS);

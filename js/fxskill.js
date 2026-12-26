@@ -30,20 +30,23 @@ function kwFx(word,u,to){
  const el=fxOn()&&u&&fieldEl(u);
  if(!el) return;
  const s=spotOf(u);
- if(word==='猛毒') mist(s,to&&spotOf(to));
+ if(word==='猛毒') bubbles(s,to&&spotOf(to));
  else if(word==='強靭') clang(el,s);
  else if(word==='隠密'||word==='化ける') smoke(el,s);
  else if(word==='狂乱') rage(el);
  else if(word==='狩猟') claw(to);
  else if(word==='身代わり') ring(s,'gold');
 }
-// 猛毒：紫の霧がわいて、相手の札へ流れていく
-function mist(s,t){
- for(let i=0;i<8;i++){
-  const z=s.w*(.8+Math.random()*.6),x=s.x+(Math.random()-.5)*s.w,y=s.y+(Math.random()-.3)*s.h*.8;
-  const mx=t?(t.x-x)*.95+(Math.random()-.5)*t.w:(Math.random()-.5)*50,my=t?(t.y-y)*.95+(Math.random()-.5)*t.h*.7:-50;
-  play(bit('fog venom',x,y,z,z),[{transform:go(0,12,.3),opacity:0},{transform:go(0,-6,1),opacity:.85,offset:.35},{transform:go(mx,my,1.35,50),opacity:.8,offset:.75},{transform:go(mx,my-14,1.7,70),opacity:0}],{duration:920,delay:i*22,fill:'both',easing:'ease-in-out'},function(){ this.effect.target.remove(); });
+// 猛毒：紫の泡がぶくぶくわいて、相手の札へ流れ、まとわりついてはじける
+function bubbles(s,t){
+ for(let i=0;i<16;i++){
+  const z=12+Math.random()*(i%4?14:26),x=s.x+(Math.random()-.5)*s.w*1.1,y=s.y+(Math.random()-.2)*s.h*.8,side=i%2?1:-1;
+  const mx=t?t.x-x+(Math.random()-.5)*t.w*1.2:(Math.random()-.5)*60,my=t?t.y-y+(Math.random()-.5)*t.h*1.1:-60-Math.random()*40;
+  const e=bit('bubble',x,y,z,z);
+  play(e,[{transform:go(0,10,.1),opacity:0},{transform:go(side*5,-6,1.1),opacity:1,offset:.22},{transform:go(-side*4,-16,1),opacity:1,offset:.36,easing:'ease-in-out'},{transform:go(mx,my,1),opacity:1,offset:.76},{transform:go(mx+side*3,my-7,1.12),opacity:1,offset:.92},{transform:go(mx+side*3,my-8,1.7),opacity:0}],{duration:780+i*14,delay:i*16,fill:'both'},gone(e));
  }
+ // はじけた泡のしぶき
+ spark('venom',t||s,.8);
 }
 // 強靭：火花をちらして、はじき返す
 function clang(el,s){

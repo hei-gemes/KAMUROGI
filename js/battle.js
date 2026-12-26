@@ -191,18 +191,6 @@ async function onPlay(sk,c){
   }
   else say(`「${n}」：喰らう札がない`);
  }
- else if(f.t==='P_BOUNCE'){
-  const cs=o.field.slice();
-  if(cs.length){
-   render();
-   const t=await pick(sk,cs,`「${n}」：相手の手札に戻す札を選ぼう`,'この札を手札に戻す');
-   const at=grabCard(t.u),back=mk(t.id,ok);
-   o.field.splice(o.field.indexOf(t),1); o.hand.push(back); after=()=>flyHand(at,ok,back.u);
-   if(t.o&&t.o!==ok) G[t.o].gone.push(t.id);
-   say(`「${n}」：「${C[t.id].n}」を${nm(ok)}の手札に戻した`);
-  }
-  else say(`「${n}」：対象の札がない`);
- }
  else if(f.t==='P_RECALL_ALL'){
   const ids=s.disc.splice(0);
   const got=ids.map(id=>mk(id,sk)); s.hand.push(...got);
