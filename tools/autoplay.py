@@ -45,7 +45,6 @@ STEP_JS = """
       if (!rs.length) return 'map-no-reach!';
       rs[Math.floor(Math.random()*rs.length)].click(); return 'node';
     }
-    if (q('[data-go=ambush]')) { q('[data-go=ambush]').click(); return 'ev-ambush'; }
     if (q('[data-go=ev-flip]')) { q(Math.random() < 0.1 ? '[data-go=ev-leave]' : '[data-go=ev-flip]').click(); return 'ev-flip'; }
     // ui モード：ときどき報酬の画面から勝ったときの場と記録を開き、もとの画面に戻るかを確かめる
     if (window.__ui && q('[data-go=review]') && Math.random() < 0.3) {

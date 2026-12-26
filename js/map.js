@@ -176,13 +176,11 @@ function drawEvent(){
    :`<div class="rare plain"><h2>札が変わった！</h2><p class="lead">座敷童子は笑いながら消えた。手もとには「${C[ev.to].n}」が残っている。</p>${show(ev.to)}</div><div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`;
  } else if(ev.k==='tea'){
   body=`<h2>茶屋でひと休み</h2><p class="lead">峠の茶屋で、温かいお茶をごちそうになった。</p><p class="hint">次の戦いから、ライフが1多い状態で始まる。戦いに勝っても、ライフが減らないかぎり続く。1つでも減ったら、そこで終わり。</p><div class="btns"><button class="btn" data-go="tea-ok">お茶を飲んで進む</button></div>`;
- } else if(ev.k==='shrine'){
+ } else {
   // 呪文が通ると、opts に札が入る（spell.js の readSpell）
   evSel=ev.opts?ev.opts[0]:null;
   body=evSel?`${rareHTML(evSel,RARE_LEAD.shrine)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`
    :`<h2>${ev.from?'呪文の祠':'古い祠'}</h2><p class="lead">${ev.from?`${ev.from==='boss'?'ぬし':'強敵'}が消えたあとに、光る祠があらわれた。`:'苔むした祠がある。'}ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p>${spellForm('chant',evMsg)}<div class="btns"><button class="btn ghost" data-go="ev-leave">唱えずに進む</button></div>`;
- } else {
-  body=`<h2>待ち伏せ</h2><p class="lead">草むらから妖怪が飛び出してきた！逃げられそうにない。勝てば札を1枚選べる。</p><div class="btns"><button class="btn" data-go="ambush">戦う</button></div>`;
  }
  showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`);
 }
@@ -215,9 +213,4 @@ function startChant(){
  evSel=null; evMsg='';
  saveRun('event');
  drawEvent();
-}
-function startAmbush(){
- RUN.ev=null; RUN.kind='zako';
- RUN.foe=zakoFoe(RUN.map.nodes[RUN.pos]);
- startBattle();
 }

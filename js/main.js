@@ -38,7 +38,6 @@ function onTap(t){
   else if(go==='prank-ok') prank();
   else if(go==='tea-ok') drinkTea();
   else if(go==='ev-next') eventDone();
-  else if(go==='ambush') startAmbush();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
   else if(go==='take'){ if(rewardSel){ if(RUN.cleared) RUN.prize=rewardSel; gainCard(rewardSel,afterReward); } }
