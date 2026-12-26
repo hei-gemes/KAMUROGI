@@ -116,6 +116,10 @@ document.addEventListener('change',e=>{
  if(e.target.id==='opt-confirm'){ SETTINGS.confirm=e.target.checked; saveSettings(); }
  if(e.target.id==='opt-nofx'){ SETTINGS.fx=!e.target.checked; saveSettings(); applyFx(); }
 });
+// iPhoneのSafariは2本指の拡大を許す設定がhtml側では効かないので、ここでも止める（2回タップの拡大と文字選択は base.css）
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+// 長押しで出るメニューを止める。呪文の表示と入力欄では、コピーや貼り付けのために出す
+document.addEventListener('contextmenu',e=>{ if(!e.target.closest('input,textarea,.spl')) e.preventDefault(); });
 window.__dbg={get G(){return G;},get UI(){return UI;},get RUN(){return RUN;},answer,pw,has,atkStop,C};
 
 // 起動するとタイトル画面。セーブがあれば、タイトルに「つづきから」が出る

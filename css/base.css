@@ -10,6 +10,10 @@
 html,body{height:100%;margin:0}
 body{background:var(--deep);color:var(--txt);font:15px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
+/* 2本指・2回タップの拡大と、長押しの文字選択を止める（スクロールは残す）。呪文の表示と入力欄だけは選べる */
+*{touch-action:pan-x pan-y}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,.spl{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .ptn{background-color:#172042;background-image:radial-gradient(circle at 100% 150%,#172042 24%,#1b2650 25%,#1b2650 28%,#172042 29%,#172042 36%,#1b2650 36%,#1b2650 40%,transparent 40%),radial-gradient(circle at 0 150%,#172042 24%,#1b2650 25%,#1b2650 28%,#172042 29%,#172042 36%,#1b2650 36%,#1b2650 40%,transparent 40%),radial-gradient(circle at 50% 100%,#1b2650 10%,#172042 11%,#172042 23%,#1b2650 24%,#1b2650 30%,#172042 31%,#172042 43%,#1b2650 44%,#1b2650 50%,#172042 51%,#172042 63%,#1b2650 64%,#1b2650 71%,transparent 71%),radial-gradient(circle at 100% 50%,#1b2650 5%,#172042 6%,#172042 15%,#1b2650 16%,#1b2650 20%,#172042 21%,#172042 30%,#1b2650 31%,#1b2650 35%,#172042 36%,#172042 45%,#1b2650 46%,#1b2650 49%,transparent 50%),radial-gradient(circle at 0 50%,#1b2650 5%,#172042 6%,#172042 15%,#1b2650 16%,#1b2650 20%,#172042 21%,#172042 30%,#1b2650 31%,#1b2650 35%,#172042 36%,#172042 45%,#1b2650 46%,#1b2650 49%,transparent 50%);background-size:64px 32px}
 .btn{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--shu);color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #922817}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #922817}
