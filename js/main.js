@@ -18,7 +18,8 @@ function onTap(t){
  if(ds.burn!==undefined){ evSel=evSel===ds.burn?null:ds.burn; const y=scr.scrollTop; drawEvent(); scr.scrollTop=y; return; }
  if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
- if(ds.relic){ relicSel=ds.relic; return drawRelic(); }
+ if(ds.charm){ charmSel=ds.charm; return drawCharm(); }
+ if(ds.drop){ charmDrop=ds.drop; return drawCharm(); }
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.dsel!==undefined){ if(UI.mode==='disc') UI.data.at=+ds.dsel; return render(); }
  if(ds.look){ UI.look=ds.look; return renderModal(); }
@@ -45,7 +46,8 @@ function onTap(t){
   else if(go==='review') openReview();
   else if(go==='review-end') closeReview();
   else if(go==='starter-ok') startRun();
-  else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }
+  else if(go==='charm-ok') takeCharm();
+  else if(go==='charm-no') endCharm();
   else if(go==='title') showTitle();
   else if(go==='suspend') suspendRun();
   else if(go==='quit') quitRun();
@@ -89,7 +91,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }

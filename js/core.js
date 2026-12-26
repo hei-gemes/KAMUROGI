@@ -48,7 +48,12 @@ function kwOf(c){
 const has=(c,k)=>kwOf(c).includes(k);
 
 // lastG＝勝った戦いの、決着したときの状態の写し。報酬の画面から場と記録を見返すのに使う（run.js の openReview）
-let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,relicSel=null,starterSel=null;
+let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,charmSel=null,charmDrop=null,starterSel=null;
+// 持っているお守り（RUN.charms に id が並ぶ）。お守りを使えるのは、あなた（'p'）だけ
+const charmOn=id=>!!RUN&&(RUN.charms||[]).includes(id);
+const myCharms=()=>CHARMS.filter(x=>charmOn(x.id));
+// 戦いで1回だけ効くお守り。sk の側がまだ使えるなら、使ったことにして true を返す
+function charmOnce(sk,id){ if(sk!=='p'||!charmOn(id)||G.used&&G.used[id]) return false; G.used={...G.used,[id]:true}; return true; }
 // mode=入力待ちの種類 sel=選んだ札 info=詳細表示中の札 confirm=確認ダイアログ menu=右上のアイコンで開く画面（マップ・デッキ・メニュー） peek=憑依の判断中に盤面を見る
 // look=戦い以外の画面で、札のくわしい説明を出している札の種類 learn=手に入れたばかりの呪文を見せている札
 const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false,look:null,zoom:null,learn:null};
@@ -74,7 +79,6 @@ function pw(c){
   if(fx&&fx.t==='S_FOES') v+=fx.n*G[opp(sk)].field.length;
   if(fx&&fx.t==='S_GRAVE') v+=fx.n*G[sk].disc.length;
   for(const o of G[sk].field){ const f=o!==c&&fxOf(o); if(f&&(f.t==='S_ALLY'||f.t==='S_SUN')) v+=f.n; }
-  if(sk==='p'&&RUN&&RUN.relic==='kozuchi') v+=1;
  }
  return Math.max(1,v);
 }

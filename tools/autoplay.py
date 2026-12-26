@@ -70,7 +70,7 @@ STEP_JS = """
       return q('.rare') ? 'ev-shrine-ok' : 'ev-shrine-bad!';
     }
     if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
-    if (q('[data-relic]')) { const rs = scr.querySelectorAll('[data-relic]'); rs[Math.floor(Math.random()*rs.length)].click(); scr.querySelector('[data-go=relic-ok]').click(); return 'relic'; }
+    if (q('[data-charm]')) { const rs = scr.querySelectorAll('[data-charm]'); rs[Math.floor(Math.random()*rs.length)].click(); const dr = scr.querySelectorAll('[data-drop]'); if (dr.length) dr[Math.floor(Math.random()*dr.length)].click(); scr.querySelector(Math.random() < 0.1 ? '[data-go=charm-no]' : '[data-go=charm-ok]').click(); return dr.length ? 'charm-swap' : 'charm'; }
     const big = q('.big-r');
     if (big) { const r = big.textContent; const R = d.RUN; const st = R ? R.floor : '?'; const foe = R ? R.foe : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st + ':' + foe; }
     if (q('[data-go=cont]')) { q('[data-go=cont]').click(); return 'cont'; }
@@ -148,11 +148,11 @@ STEP_JS = """
 
 # セーブの確認用：今の進み具合（RUN）と、保存されている中身
 RUN_JS = """
-() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, relic:R.relic, pins:R.pins}) : null; }
+() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, pins:R.pins}) : null; }
 """
 SAVED_JS = """
 () => { const s = localStorage.getItem('kamurogi-run'); if (!s) return null; const d = JSON.parse(s); const R = d.run;
-  return JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, relic:R.relic, pins:R.pins}); }
+  return JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, pins:R.pins}); }
 """
 
 SNAP_JS = """

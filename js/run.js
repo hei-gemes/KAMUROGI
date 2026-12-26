@@ -27,7 +27,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,lastEv:null,warm:false,relicDue:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,pins:[],foe:null,kind:null,ev:null,lastEv:null,warm:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -52,7 +52,7 @@ function leaveRun(keep){
 function showDeckEdit(){
  const pins=RUN.pins,full=pins.length>=PIN_MAX;
  const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
- showScreen(`<div class="wrap"><h2>デッキ編成</h2><p class="lead">戦いでは、デッキから10枚を使います。固定した札（最大${PIN_MAX}枚）は必ず入り、残りはランダムで選ばれます。</p>${RUN.deck.length<=10?'<p class="hint">今はデッキが10枚なので、毎回すべての札を使います。札が増えると、固定が効いてきます。</p>':''}<p class="pc">固定 ${pins.length} / ${PIN_MAX}</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns"><button class="btn" data-go="map">マップへ戻る</button></div></div>`);
+ showScreen(`<div class="wrap"><h2>デッキ編成</h2><p class="lead">戦いでは、デッキから${deckSize()}枚を使います。固定した札（最大${PIN_MAX}枚）は必ず入り、残りはランダムで選ばれます。</p>${RUN.deck.length<=deckSize()?'<p class="hint">今はデッキの札が少ないので、毎回すべての札を使います。札が増えると、固定が効いてきます。</p>':''}<p class="pc">固定 ${pins.length} / ${PIN_MAX}</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns"><button class="btn" data-go="map">マップへ戻る</button></div></div>`);
 }
 function togglePin(i){
  const p=RUN.pins,k=p.indexOf(i);
@@ -60,12 +60,14 @@ function togglePin(i){
  saveRun('map');
  const y=scr.scrollTop; showDeckEdit(); scr.scrollTop=y;
 }
-// 固定した札＋残りからランダムで、10枚を選ぶ
+// 戦いで使う札の枚数（福の神の小判があれば1枚多い）
+const deckSize=()=>charmOn('koban')?11:10;
+// 固定した札＋残りからランダムで、deckSize 枚を選ぶ
 function battleDeck(){
  const all=RUN.deck.map((_,i)=>i);
  const pins=(RUN.pins||[]).filter(i=>i<RUN.deck.length).slice(0,PIN_MAX);
  const rest=shuffle(all.filter(i=>!pins.includes(i)));
- return shuffle([...pins,...rest].slice(0,10).map(i=>RUN.deck[i]));
+ return shuffle([...pins,...rest].slice(0,deckSize()).map(i=>RUN.deck[i]));
 }
 
 // saved＝セーブから再開するときの、戦いの始まりの状態（山札の順番と先攻）
@@ -73,15 +75,15 @@ function battleDeck(){
 function startBattle(saved){
  const st=FOES[RUN.foe];
  uid=0; UI.menu=null;
- const pl=(RUN.relic==='magatama'?4:3)+(RUN.warm?1:0),pb=RUN.relic==='kitsunemen'?3:2;
- const b=saved||{turn:Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
+ const b=saved||{turn:charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
+ const pl=3+(RUN.warm?1:0),pb=2;
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  // rest＝デッキのうち、この戦いでは使わない札
  const rest=RUN.deck.slice();
  for(const id of b.pDeck){ const i=rest.indexOf(id); if(i>=0) rest.splice(i,1); }
  // warm＝茶屋のぬくもりでライフが1多い。ライフが減ったら消える（core.js の hurt）
  G={rest,turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
-  p:{key:'p',name:'あなた',life:pl,max:pl,warm:RUN.warm,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
+  p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,warm:RUN.warm,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
   e:{key:'e',name:st.name,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
  refill(G.p); refill(G.e);
  hideScreen();
@@ -95,7 +97,7 @@ function startBattle(saved){
 
 /* ---------- 報酬とお守り ---------- */
 // ザコ戦・エリート：普通の札から3枚（1枚えらぶ）。ボス：変わり札が1枚だけ（rnd.js）
-// エリートならではのごほうびは、あとで決める
+// エリートと1・2階のボスは、そのあと呪文を唱えて、お守りを1つ選べる
 const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
 const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
 const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',last:'最後のぬしが消えたあとに、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
@@ -131,10 +133,22 @@ function rareBackHTML(tale,go){
 // 最後のボスのあとは、これで旅がおわり（結果の画面へ）
 function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.includes(RUN.kind)) startChant(); else afterChant(); }
 // 呪文を唱えおわったら（唱えない戦いのあとは、すぐに）、お守りかマップへ
-function afterChant(){ if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
-function drawRelic(){
- showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">1階のぬしを倒したしるしに、お守りを1つ持っていけます。最後まで効果が続きます。</p>${RELICS.map(r=>`<button class="rel${relicSel===r.id?' on':''}" data-relic="${r.id}" aria-pressed="${relicSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="relic-ok" ${relicSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
+function afterChant(){ if(RUN.charmOpts){ charmSel=charmDrop=null; saveRun('charm'); drawCharm(); } else showMap(); }
+// お守りの候補：まだ持っていないものから CHARM_PICKS 個（全部持っていれば null）
+function rollCharms(){ const l=shuffle(CHARMS.map(x=>x.id).filter(id=>!charmOn(id))).slice(0,CHARM_PICKS); return l.length?l:null; }
+const charmRow=(id,key,on)=>{ const r=CHARMS.find(x=>x.id===id); return `<button class="rel${on?' on':''}" data-${key}="${id}" aria-pressed="${on}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`; };
+// お守りを選ぶ画面。もう CHARM_MAX 個持っていたら、手放すものも選んで入れ替える
+function drawCharm(){
+ const full=RUN.charms.length>=CHARM_MAX,ok=charmSel&&(!full||charmDrop),y=scr.scrollTop;
+ showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い妖怪を倒したしるしに、お守りを1つ選べます。持てるのは${CHARM_MAX}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${CHARM_MAX}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`);
+ scr.scrollTop=y;
 }
+function takeCharm(){
+ if(!charmSel) return;
+ if(RUN.charms.length>=CHARM_MAX){ if(!charmDrop) return; RUN.charms=RUN.charms.filter(x=>x!==charmDrop); }
+ RUN.charms.push(charmSel); endCharm();
+}
+function endCharm(){ RUN.charmOpts=null; showMap(); }
 
 function showEnd(win){
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）

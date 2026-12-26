@@ -201,7 +201,7 @@ function pickHTML(){
 }
 function deckTab(){
  const tip='<p class="note">札をタップすると、くわしい説明が出ます。</p>';
- const rel=RUN&&RUN.relic?RELICS.find(r=>r.id===RUN.relic):null,charm=rel?`<p class="note">お守り：${rel.n}（${rel.d}）</p>`:'';
+ const charm=myCharms().map(x=>`<p class="note">お守り：${x.n}（${x.d}）</p>`).join('');
  if(G){
   const p=G.p,e=G.e;
   const groups=[
@@ -212,7 +212,7 @@ function deckTab(){
    ['捨て札',p.disc.slice()],
    ['相手に奪われた札',e.field.concat(e.hand).filter(c=>c.o==='p').map(c=>c.id).concat(p.gone)]
   ];
-  return `<p class="note">この戦いで使っている10枚が、今どこにあるか。札をタップすると、くわしい説明が出ます。</p>${charm}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${G.rest.length?`<h3>この戦いでは使わない札（${G.rest.length}）</h3>${cardRow(G.rest.slice().sort(byP))}`:''}${spellListHTML()}`;
+  return `<p class="note">この戦いで使っている${G.p.size||10}枚が、今どこにあるか。札をタップすると、くわしい説明が出ます。</p>${charm}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${G.rest.length?`<h3>この戦いでは使わない札（${G.rest.length}）</h3>${cardRow(G.rest.slice().sort(byP))}`:''}${spellListHTML()}`;
  }
  if(!RUN) return tip+STARTERS.map(s=>`<h3>はじめのデッキ：${s.n}（10枚）</h3>${cardRow(s.deck.slice().sort(byP))}`).join('');
  const ids=RUN.deck.slice().sort(byP);
