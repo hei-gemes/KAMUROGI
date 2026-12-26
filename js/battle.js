@@ -285,7 +285,7 @@ async function kill(list,by){
   const sk=ctrlOf(c); if(!sk) continue;
   if(safe.has(c)){ c.ex=true; tough.push(c); continue; }
   const at=grabCard(c.u);
-  G[sk].field.splice(G[sk].field.indexOf(c),1); 
+  G[sk].field.splice(G[sk].field.indexOf(c),1);
   // 化けていた札は、化けた姿の戦死効果を使ってから、もとの札にもどる
   const f=fxOf(c);
   unmask(c); toDisc(sk,c);
