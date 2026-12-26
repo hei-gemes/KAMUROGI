@@ -64,6 +64,7 @@ function onTap(t){
    case 'play': if(m==='act'&&UI.sel) answer({t:'play',u:UI.sel}); return;
    case 'atk': if(m==='act'&&UI.sel) answer({t:'atk',u:UI.sel}); return;
    case 'pick': if(CAND_MODES.includes(m)&&UI.sel) answer(UI.sel); return;
+   case 'no-pick': if(m==='target'&&UI.data.skip) confirmThen('選ばない？','ここで終わります',()=>answer(null),'選ばない'); return;
    case 'disc-ok': if(m==='disc'&&UI.data.at!=null) answer(UI.data.at); return;
    case 'no-block': if(m==='block') confirmThen('ブロックしない？','ライフが1減ります',()=>answer(null),'ブロックしない'); return;
    case 'no-hunt': if(m==='hunt') confirmThen('指名しない？','ブロックするかどうかは相手が選びます',()=>answer(null),'指名しない'); return;

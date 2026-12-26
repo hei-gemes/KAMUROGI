@@ -17,6 +17,8 @@ function fxVal(f,sk){
   case 'P_DROP': return s.hand.length?-1.5:0;
   case 'P_SAC': return s.hand.length?-0.5*f.n:0;
   case 'P_RECALL': return s.disc.length?2:0;
+  case 'P_RECALL_ALL': return Math.min(7,s.disc.length)*0.8;
+  case 'P_EXTRA': return s.hand.length&&!s.field.some(x=>C[x.id].fx!==f)?3.5:0;
   case 'P_KILL_GE': { const cs=o.field.filter(x=>pw(x)>=f.n); return cs.length?2+best(cs)*0.8:0; }
   case 'P_KILL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?1+best(cs)*0.8:0; }
   case 'P_STEAL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?best(cs)*1.4:0; }
@@ -35,7 +37,13 @@ function fxVal(f,sk){
   case 'D_DIS': return 1;
   case 'D_DMG': return 2+(o.life<=f.n?3:0);
   case 'D_KILL': return 2.5;
+  case 'D_STEAL': return 1+Math.min(2,o.field.filter(x=>pw(x)<=f.n).length)*1.5;
+  case 'D_NULL': return 2;
+  case 'D_TAKE': return 3;
   case 'S_NOATK_LE': return 1+o.field.filter(x=>pw(x)<=f.n).length*1.5;
+  case 'S_NOKW': return 1.5+o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+C[x.id].k.length,0)*1.5;
+  case 'S_NOSTAND': return 1+o.field.filter(x=>C[x.id].fx&&C[x.id].fx.t[0]==='S').length*2;
+  case 'S_LEAD': return 1+s.field.filter(x=>pw(x)<=f.n&&C[x.id].fx!==f).length*2.5;
   case 'S_FOES': return f.n*o.field.length;
   case 'S_GRAVE': return f.n*s.disc.length;
   case 'S_MYTURN': return 2;
@@ -51,6 +59,7 @@ const discBest=ids=>ids.length?Math.max(...ids.map(id=>val(def(id))))*0.8:0;
 function val(c,sk){
  const d=C[c.id];
  let v=d.p+(c.add||0);
+ if(c.nul) return v;
  for(const k of d.k) v+=({狂乱:2,狩猟:1.5,猛毒:d.p<=4?3:2,隠密:2,強靭:c.ex?0:1.5})[k];
  if(d.fx) v+=fxVal(d.fx,sk)-(d.fx.sac&&sk?0.5*d.fx.sac:0);
  return v;
@@ -70,8 +79,15 @@ function outcome(a,b){
  if(bD&&has(b,'強靭')&&!b.ex) bD=false;
  return {aD,bD};
 }
+// AI の判断用。牛鬼を倒すと、生き残っても奪われるので、相打ちと同じに見る
+function aiOutcome(a,b){
+ const r=outcome(a,b),take=c=>{ const f=fxOf(c); return f&&f.t==='D_TAKE'; };
+ if(r.bD&&!r.aD&&take(b)) r.aD=true;
+ else if(r.aD&&!r.bD&&take(a)) r.bD=true;
+ return r;
+}
 function atkScore(a){
- const sk=ctrlOf(a),o=G[opp(sk)],f=C[a.id].fx;
+ const sk=ctrlOf(a),o=G[opp(sk)],f=fxOf(a);
  let s=0;
  if(f&&f.t==='A_DMG') s+=4+(o.life<=f.n?60:0);
  if(f&&f.t==='A_DIS'&&o.hand.length) s+=1;
@@ -79,14 +95,14 @@ function atkScore(a){
  if(f&&f.t==='A_SWEEP_LE') s+=o.field.filter(b=>pw(b)<=f.n).length*2;
  if(f&&f.t==='A_KILL_RND'&&o.field.length) s+=o.field.reduce((t,b)=>t+val(b),0)/o.field.length*0.6;
  if(has(a,'狩猟')){
-  const good=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&!r.aD;});
+  const good=o.field.filter(b=>{const r=aiOutcome(a,b);return r.bD&&!r.aD;});
   if(good.length) return s+6+Math.max(...good.map(b=>val(b)))*0.5;
  }
  const el=o.field.filter(b=>!has(a,'隠密')||has(b,'隠密'));
  if(!el.length) return s+7+(o.life<=1?60:0);
  let worst=99;
  for(const b of el){
-  const r=outcome(a,b);
+  const r=aiOutcome(a,b);
   const v=r.aD&&!r.bD?-3:r.aD&&r.bD?1+(val(b)-val(a))*0.3:!r.aD&&r.bD?5:2;
   worst=Math.min(worst,v);
  }
@@ -94,16 +110,16 @@ function atkScore(a){
 }
 function aiHunt(a){
  const o=G.p;
- const good=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&!r.aD;});
+ const good=o.field.filter(b=>{const r=aiOutcome(a,b);return r.bD&&!r.aD;});
  if(good.length) return good.sort((x,y)=>val(y)-val(x))[0];
- const trade=o.field.filter(b=>{const r=outcome(a,b);return r.bD&&val(b)>val(a);});
+ const trade=o.field.filter(b=>{const r=aiOutcome(a,b);return r.bD&&val(b)>val(a);});
  return trade.length?trade[0]:null;
 }
 function aiBlock(a,el){
  const e=G.e;
  let best=null,bs=e.life<=1?-100:e.life===2?-3:-1.5;
  for(const b of el){
-  const r=outcome(a,b);
+  const r=aiOutcome(a,b);
   let v;
   if(!r.bD&&r.aD) v=10;
   else if(!r.bD&&!r.aD) v=3;
@@ -114,15 +130,18 @@ function aiBlock(a,el){
  return best;
 }
 function aiFrenzy(a){ return atkScore(a)>0; }
+// 札を出す点数。相手に憑依が残っているあいだは、強すぎる札を出しおしみする
+function playScore(c){
+ const v=val(c,'e');
+ return v*0.55+1.5-(G.p.bugs>0&&G.p.field.length<FIELD_MAX?Math.max(0,v-7)*0.7:0);
+}
+// サルタヒコの効果で、追加で出す札
+const aiExtra=()=>G.e.hand.reduce((b,c)=>playScore(c)>playScore(b)?c:b);
 async function aiAct(){
  await wait(800);
- const e=G.e,p=G.p,opts=[];
+ const e=G.e,opts=[];
  if(e.field.length<FIELD_MAX) for(const c of e.hand){
-  const v=val(c,'e');
-  let sc=v*0.55+1.5;
-  if(p.bugs>0&&p.field.length<FIELD_MAX) sc-=Math.max(0,v-7)*0.7;
-  if(!e.field.length) sc+=3;
-  opts.push({t:'play',u:c.u,sc});
+  opts.push({t:'play',u:c.u,sc:playScore(c)+(e.field.length?0:3)});
  }
  for(const a of e.field) if(!atkStop(a)) opts.push({t:'atk',u:a.u,sc:atkScore(a)});
  for(const o of opts) o.sc+=Math.random()*0.8;
