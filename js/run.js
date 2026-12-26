@@ -27,7 +27,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,pins:[],foe:null,kind:null,ev:null,relicDue:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,charms:[],pins:[],foe:null,kind:null,ev:null,relicDue:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -73,8 +73,8 @@ function battleDeck(){
 function startBattle(saved){
  const st=FOES[RUN.foe];
  uid=0; UI.menu=null;
- const pl=RUN.relic==='magatama'?4:3,pb=RUN.relic==='kitsunemen'?3:2;
  const b=saved||{turn:Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
+ const late=b.turn==='e',pl=late&&charmOn('magatama')?4:3,pb=late&&charmOn('kitsunemen')?3:2;
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  // rest＝デッキのうち、この戦いでは使わない札
  const rest=RUN.deck.slice();
@@ -131,6 +131,10 @@ function rareBackHTML(tale,go){
 function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.includes(RUN.kind)) startChant(); else afterChant(); }
 // 呪文を唱えおわったら（唱えない戦いのあとは、すぐに）、お守りかマップへ
 function afterChant(){ if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
+// 弱めのお守り：まだ持っていないものから1つ選ぶ（id を返す。全部持っていれば null）
+function rollCharm(){ const l=CHARMS.filter(x=>!RUN.charms.includes(x.id)); return l.length?l[rnd(l.length)].id:null; }
+// 弱めのお守りを渡す（id＝CHARMS の id）。渡せたら true。セーブは、このあとの画面でする
+function giveCharm(id){ if(!CHARMS.some(x=>x.id===id)||RUN.charms.includes(id)) return false; RUN.charms.push(id); return true; }
 function drawRelic(){
  showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">1階のぬしを倒したしるしに、お守りを1つ持っていけます。最後まで効果が続きます。</p>${RELICS.map(r=>`<button class="rel${relicSel===r.id?' on':''}" data-relic="${r.id}" aria-pressed="${relicSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="relic-ok" ${relicSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
 }

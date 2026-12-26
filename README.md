@@ -231,6 +231,7 @@ watatsumi:{n:'ワタツミ',g:'潮',p:6,k:[],fx:{t:'P_RECALL_ALL'}},
 - `NODE_W` `ELITE_FROM`：マスの種類の出やすさ、エリートが何マス目から出るか
 - `EVENTS`：「？」マスで起きることの出やすさ
 - `RELICS`：1階のボスを倒したあとに選べるお守り
+- `CHARMS`：弱めのお守り。`RELICS` とは別に、いくつでも持てる（同じものは1つまで）。渡すときは `js/run.js` の `rollCharm()` で選び、`giveCharm(id)` を呼ぶ
 
 新しい種類の効果を作るときは、`js/data.js`（説明文の `fxText`）、`js/battle.js`（実際の処理）、`js/ai.js`（AIが効果の価値を見積もる `fxVal`）の3か所に書き足します。見た目の演出をつけるときは、`js/fxskill.js` の部品（`shoot` 火の玉、`strike` 一太刀・一掃、`threadSteal` 糸で奪う、`flyHand` 手札へ飛ぶ、など）を `js/battle.js` から呼びます。
 

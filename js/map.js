@@ -105,7 +105,6 @@ function showMap(){
  const reach=reachable();
  if(!reach.includes(mapSel)) mapSel=null;
  saveRun('map');
- const relic=RUN.relic?RELICS.find(r=>r.id===RUN.relic):null;
  const boss=FOES[RUN.map.boss];
  const strip=RUN.deck.map((id,i)=>cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)).join('');
  const n=mapSel!=null?RUN.map.nodes[mapSel]:null;
@@ -114,7 +113,7 @@ function showMap(){
  showScreen(`<div class="wrap"><h2>${RUN.floor+1}階<small>／${FLOORS}階</small></h2><p class="lead">下から上へ進み、いちばん上のボスを倒すと次の階へ。この階のボス：${boss.name}</p>
 ${legendHTML()}
 ${mapHTML()}
-<div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${relic?`<span>お守り：${relic.n}（${relic.d}）</span>`:''}</div><div class="strip">${strip}</div>
+<div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${myCharms().map(x=>`<span>お守り：${x.n}（${x.d}）</span>`).join('')}</div><div class="strip">${strip}</div>
 <div class="btns"><button class="btn ghost" data-go="edit">デッキ編成</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p>
 <div class="mapbar">${bar}</div></div>`);
  // 進めるマスが見えるところまでスクロール

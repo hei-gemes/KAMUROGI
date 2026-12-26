@@ -15,7 +15,7 @@ const ctx={localStorage:{getItem:()=>null,setItem(){}},window:{__fast:true},docu
 const src=[...['data','rnd','core','map'].map(read),stubs,'const grabPend=()=>null,grabCard=()=>null,fieldEl=()=>null;function render(){}',read('run').match(/^const def=.*$/m)[0],read('battle'),read('ai'),
  // 入力待ちは、テストが答える
  'ask=async(mode,data)=>T.ask(mode,data||{});finishBattle=async()=>{};',
- 'const T={C,KW,RND,G:()=>G,set:g=>{G=g;},setRUN:r=>{RUN=r;},mk,has,pw,atkStop,refill,attack,doAttack,battleLoop,aiHunt,atkScore,rollCard,FIELD_MAX,fxOf,ask:null};T'].join('\n');
+ 'const T={C,KW,RND,G:()=>G,set:g=>{G=g;},setRUN:r=>{RUN=r;},mk,has,pw,atkStop,refill,attack,doAttack,doPlay,battleLoop,aiHunt,atkScore,rollCard,FIELD_MAX,fxOf,ask:null};T'].join('\n');
 const T=vm.runInNewContext(src,ctx);
 const {C}=T,K=Object.keys(T.KW),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const side=(key,life)=>({key,name:key,life,max:life,bugs:0,bmax:0,deck:[],hand:[],field:[],disc:[],gone:[]});
@@ -91,6 +91,24 @@ async function cases(){
  assert.ok(T.atkStop(a)); assert.equal(frenzy,0,'止められた札が2回目の攻撃をした');
 }
 
+// お守り：効くときだけ効き、相手の札には効かない
+async function charms(){
+ const pws=(relic,ch,turn,life)=>{ T.set({...game(life,1),turn}); T.setRUN({relic,charms:ch}); const a=card('p',3,[]),b=card('p',4,[]),c=card('e',3,[]); return [a,b,c].map(x=>T.pw(x)).join(); };
+ assert.equal(pws('kozuchi',[],'p',3),'3,4,3'); assert.equal(pws('kozuchi',[],'e',3),'4,5,3');
+ assert.equal(pws(null,['chochin'],'p',2),'3,4,3'); assert.equal(pws(null,['chochin'],'p',1),'4,5,3');
+ assert.equal(pws(null,['donguri'],'p',3),'4,4,3'); assert.equal(pws('kozuchi',['chochin','donguri'],'e',1),'6,6,3');
+ // 魔除けの鈴：最初の1枚だけ憑依されない。相手の札には効かない
+ vm.runInContext('stealWas=aiSteal;aiSteal=()=>true',Object.assign(ctx,{stealWas:null}));
+ for(const ch of [[],['suzu']]){
+  const g=game(); g.e.bugs=2; g.p.bugs=1; T.set(g); T.setRUN({relic:null,charms:ch}); T.ask=async()=>true;
+  g.p.hand=[1,2].map(()=>T.mk('tajikarao','p')); g.e.hand=[T.mk('tajikarao','e')];
+  assert.equal(await T.doPlay('p',g.p.hand[0].u),!ch.length); assert.equal(await T.doPlay('p',g.p.hand[0].u),true);
+  assert.equal(await T.doPlay('e',g.e.hand[0].u),true);
+ }
+ vm.runInContext('aiSteal=stealWas',ctx);
+ T.setRUN(null);
+}
+
 /* ---------- 2) でたらめな対戦 ---------- */
 const effects=new Set();
 function check(where){
@@ -116,7 +134,7 @@ async function battles(n){
   const deck=()=>Array.from({length:10},()=>Math.random()<0.5?pick(normal):T.rollCard(pick(['event','boss','jack','odd'])));
   const g=game(3+rnd(2),3+rnd(2)); g.turn=pick(['p','e']);
   for(const s of [g.p,g.e]){ s.deck=deck(); s.bugs=rnd(4); }
-  T.set(g); T.setRUN({relic:pick([null,'kozuchi'])}); T.refill(g.p); T.refill(g.e);
+  T.set(g); T.setRUN({relic:pick([null,'kozuchi']),charms:['suzu','chochin','donguri'].filter(()=>Math.random()<0.5)}); T.refill(g.p); T.refill(g.e);
   let steps=0;
   T.ask=async(m,d)=>{
    if(++steps>600) assert.fail('対戦が終わらない\n'+g.log.slice(-20).join('\n'));
@@ -147,6 +165,7 @@ async function battles(n){
 }
 (async()=>{
  await cases();
+ await charms();
  const k=await keywords();
  vm.runInContext(read('ai').match(/function aiBlock[\s\S]*?\n}/)[0].replace('function aiBlock','aiBlock=function'),ctx);
  const b=await battles(N);

@@ -134,10 +134,18 @@ const ELITE_FROM=[4,3,3]; // 階ごと（1階は4マス目から）
 const EVENTS={card:25,rare:20,burn:20,ambush:15,shrine:20};
 // 勝ったあとに必ず呪文を唱えられる戦い（「？」の祠は、上の EVENTS の shrine の割合で出る）
 const CHANT_AFTER=['elite','boss'];
+// お守り。効果の処理は、id を charmOn('id') で見ている場所にある（core.js の pw、battle.js の doPlay、run.js の startBattle）
+// RELICS＝1階のボスのあとに1つ選べる
 const RELICS=[
- {id:'magatama',n:'勾玉',g:'玉',d:'ライフ4で戦いを始める'},
- {id:'kitsunemen',n:'狐の面',g:'面',d:'憑依を3回使える'},
- {id:'kozuchi',n:'打ち出の小槌',g:'槌',d:'自分の場の札は、すべてパワー+1'}
+ {id:'magatama',n:'勾玉',g:'玉',d:'後攻で始まる戦いは、ライフ4で始める'},
+ {id:'kitsunemen',n:'狐の面',g:'面',d:'後攻で始まる戦いは、憑依を3回使える'},
+ {id:'kozuchi',n:'打ち出の小槌',g:'槌',d:'相手の手番中、自分の場の札はすべてパワー+1'}
+];
+// CHARMS＝弱めのお守り。RELICS とは別に、いくつでも持てる（同じものは1つまで）。もらうときは run.js の rollCharm と giveCharm を使う
+const CHARMS=[
+ {id:'suzu',n:'魔除けの鈴',g:'鈴',d:'戦いで最初に出す札は、憑依されない'},
+ {id:'chochin',n:'鬼火の提灯',g:'灯',d:'自分のライフが1のあいだ、自分の場の札はすべてパワー+1'},
+ {id:'donguri',n:'木霊のどんぐり',g:'実',d:'もとのパワーが3以下の自分の場の札は、パワー+1'}
 ];
 const TRG={P:'プ',A:'攻',D:'戦',S:'常'};
 

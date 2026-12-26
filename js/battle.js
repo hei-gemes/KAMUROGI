@@ -77,7 +77,11 @@ async function doPlay(sk,u){
  render();
  await wait(sk==='e'?900:650);
  let stolen=false;
- if(o.bugs>0&&o.field.length<FIELD_MAX) stolen=ok==='p'?await ask('steal',{c}):aiSteal(c);
+ // 魔除けの鈴：あなたがこの戦いで最初に出す札は、憑依されない
+ const ward=sk==='p'&&!s.played&&charmOn('suzu');
+ s.played=true;
+ if(ward&&o.bugs>0) say(`魔除けの鈴が鳴り、${nm(ok)}は憑依できない`);
+ if(!ward&&o.bugs>0&&o.field.length<FIELD_MAX) stolen=ok==='p'?await ask('steal',{c}):aiSteal(c);
  const from=stolen?grabPend():null;
  G.pend=null;
  c.t=Date.now();
