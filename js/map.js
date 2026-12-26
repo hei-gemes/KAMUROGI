@@ -60,12 +60,14 @@ function reachable(){
 
 /* ---------- マップ画面 ---------- */
 const ROW_H=66;
+// 背景の絵（img/bg-map.webp）の見せ場：上は山と鳥居、下は里。マスで隠れないように、上下をあけておく（px）
+const MAP_TOP=96,MAP_BOTTOM=44;
 // view＝見るだけ（右上のアイコンから開いたとき。マスは選べない）
 function mapHTML(view){
- const ns=RUN.map.nodes,H=(MAP_ROWS+1)*ROW_H+16,reach=reachable();
+ const ns=RUN.map.nodes,H=MAP_TOP+(MAP_ROWS+1)*ROW_H+MAP_BOTTOM,reach=reachable();
  // 少しだけ左右にずらして、手書きの地図っぽくする
  const X=(n,i)=>n.t==='boss'?50:(n.c+0.5)*100/MAP_COLS+((i*37)%7-3)*1.1;
- const Y=n=>H-8-ROW_H/2-n.r*ROW_H;
+ const Y=n=>H-MAP_BOTTOM-ROW_H/2-n.r*ROW_H;
  const walked=(a,b)=>{const k=RUN.path.indexOf(a);return k>=0&&RUN.path[k+1]===b;};
  const lines=ns.flatMap((n,i)=>n.nx.map(j=>`<line x1="${X(n,i)}" y1="${Y(n)}" x2="${X(ns[j],j)}" y2="${Y(ns[j])}" class="${walked(i,j)?'on':RUN.pos===i?'nx':''}" vector-effect="non-scaling-stroke"/>`)).join('');
  const btns=ns.map((n,i)=>{
