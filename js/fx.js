@@ -1,4 +1,5 @@
-// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、大当たり、ライフが割れる、ヒットストップ
+// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、大当たり、ライフが割れる、体当たり
+// キーワードと、札の効果の演出は js/fxskill.js
 // 決まり：どれも1〜2秒で必ず終わる。終わったら要素を消し、画面の描き直しを残さない（スマホが熱くならないように）
 // ・動かすのは、なるべく transform と opacity だけ（GPUだけで動くので軽い）。ずっと続く動きは作らない
 // ・設定の「演出オフ」、端末の「視差効果を減らす」、画面が裏にあるときは、何も出さない
@@ -12,7 +13,7 @@ function play(el,frames,opt,done){
  if(done) a.onfinish=a.oncancel=done;
  return a;
 }
-function clearFx(){ fxo.innerHTML=''; stopSparks(); }
+function clearFx(){ fxo.innerHTML=''; dash=null; stopSparks(); }
 
 /* ---------- 札の写し ---------- */
 // 画面の札は描き直すたびに作り直されるので、動かすのは写しのほう。消える前に grab で場所と見た目を取っておく
@@ -22,12 +23,13 @@ function grab(el){
  return {el:el.cloneNode(true),x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:el.offsetWidth,h:el.offsetHeight};
 }
 const fieldEl=u=>document.querySelector(`#ef [data-u="${u}"],#pf [data-u="${u}"]`);
-const grabCard=u=>fxOn()?grab(fieldEl(u)):null;
+// 体当たりの途中なら、飛んでいる写しのほう（ぶつかった場所で燃えるように）
+const grabCard=u=>fxOn()?grab(dash&&dash.u===u?dash.e:fieldEl(u)):null;
 const grabPend=()=>fxOn()?grab($('#mid .pend .cd')):null;
 function ghost(g,cls){
  const e=g.el;
  e.removeAttribute('data-u'); e.removeAttribute('tabindex'); e.removeAttribute('role');
- e.classList.remove('cand','sel','fresh','flash','atk');
+ e.classList.remove('cand','sel','fresh','flash','atk','away','ghost-cd','dashing');
  e.classList.add('ghost-cd',cls);
  e.style.cssText=`left:${g.x-g.w/2}px;top:${g.y-g.h/2}px;width:${g.w}px`;
  fxo.append(e);
@@ -157,9 +159,17 @@ function jackpot(delay=0){
  setTimeout(()=>{ if(cd.isConnected&&fxOn()) flameOn(cd,.9); },hit);
 }
 
-/* ---------- 6. ライフが減る：玉がパリッと割れて、「-1」が浮かんで消える ---------- */
+/* ---------- 6. ライフが減る：灯がふくらんで割れ、「-1」が浮かぶ。画面のふちが光る ---------- */
+// 画面のふちの光。自分が減ったときは赤（残り1なら2回）、相手が減ったときは藤色で弱く
+function edge(sk,last){
+ const e=document.createElement('i');
+ e.className='edge '+sk;
+ fxo.append(e);
+ const k=sk==='p'?1:.55;
+ play(e,last?[{opacity:0},{opacity:1,offset:.1},{opacity:.25,offset:.45},{opacity:.9,offset:.58},{opacity:0}]:[{opacity:0},{opacity:k,offset:.15},{opacity:0}],{duration:last?1200:750,easing:'ease-out'},()=>e.remove());
+}
 // hit＝{sk, from, to}（js/core.js の hurt が記録し、render が描き直した直後に呼ぶ）
-// 欄は描き直しで作り直されるので、割れる玉は #fxo に重ねる。欄のゆれ（css の shake）に合わせて一緒にゆらす
+// 欄は描き直しで作り直されるので、割れる灯は #fxo に重ねる。欄のゆれ（css の shake）に合わせて一緒にゆらす
 function lifeBreak(hit){
  if(!fxOn()||!hit||hit.to>=hit.from) return;
  const dots=document.querySelectorAll(`#${hit.sk}bar .dots i`),a=$('#app').getBoundingClientRect();
@@ -170,17 +180,20 @@ function lifeBreak(hit){
  let cx=0,cy=0,cnt=0;
  for(let i=hit.from-1;i>=hit.to;i--){
   const d=dots[i]; if(!d) continue;
-  const r=d.getBoundingClientRect(),s=r.width,x=r.left-a.left+s/2,y=r.top-a.top+r.height/2,delay=(hit.from-1-i)*80;
+  const r=d.getBoundingClientRect(),w=r.width,s=w*2.2,x=r.left-a.left+w/2,y=r.top-a.top+r.height/2,delay=(hit.from-1-i)*80;
   cx+=x; cy+=y; cnt++;
   const part=c=>{ const e=document.createElement('i'); e.className='shard '+c; e.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px`; box.append(e); return e; };
+  // 灯のあかりが、ぱっと広がって消える
+  play(part('lamp'),[{transform:'scale(.4)',opacity:0},{transform:'scale(1.5)',opacity:1,offset:.25},{transform:'scale(2.6)',opacity:0}],{duration:480,delay,fill:'both',easing:'ease-out'});
   // 左右の破片が、ふくらんでから割れて落ちる
-  const fall=(dx,rot)=>[{transform:'none',opacity:1},{transform:'scale(1.3)',opacity:1,offset:.15},{transform:`translate(${dx}px,${s*.15}px) rotate(${rot/3}deg)`,opacity:1,offset:.35},{transform:`translate(${dx*2.5}px,${s*1.8}px) rotate(${rot}deg)`,opacity:0}];
-  play(part('l'),fall(-4,-55),{duration:560,delay,fill:'backwards',easing:'ease-in'});
-  play(part('r'),fall(4,55),{duration:560,delay,fill:'backwards',easing:'ease-in'});
+  const fall=(dx,rot)=>[{transform:'scale(.45)',opacity:1},{transform:'scale(1.15)',opacity:1,offset:.18},{transform:`translate(${dx}px,${s*.15}px) rotate(${rot/3}deg)`,opacity:1,offset:.4},{transform:`translate(${dx*2.5}px,${s*1.6}px) rotate(${rot}deg)`,opacity:0}];
+  play(part('l'),fall(-7,-55),{duration:680,delay,fill:'both',easing:'ease-in'});
+  play(part('r'),fall(7,55),{duration:680,delay,fill:'both',easing:'ease-in'});
   // 割れた瞬間の白い輪
-  play(part('ring'),[{transform:'scale(.8)',opacity:0},{transform:'scale(.8)',opacity:1,offset:.3},{transform:'scale(2.6)',opacity:0}],{duration:300,delay,fill:'backwards',easing:'ease-out'});
+  play(part('ring'),[{transform:'scale(.8)',opacity:0},{transform:'scale(.8)',opacity:1,offset:.3},{transform:'scale(2.6)',opacity:0}],{duration:300,delay,fill:'both',easing:'ease-out'});
  }
  if(!cnt){ box.remove(); return; }
+ edge(hit.sk,hit.sk==='p'&&hit.to===1);
  const t=document.createElement('b'),up=hit.sk==='e'?1:-1;
  t.className='dmg'; t.textContent='-'+n;
  t.style.cssText=`left:${cx/cnt}px;top:${cy/cnt}px`;
@@ -192,31 +205,57 @@ function lifeBreak(hit){
  play(box,[k(0),k(-6),k(6),k(-4),k(3),k(0)],{duration:450});
 }
 
-/* ---------- 7. ヒットストップ：攻撃が当たった瞬間、ほんの一瞬だけ止まる ---------- */
-// u＝攻撃役。to＝当たる先（ブロックした札、または相手のライフの欄）
-// 攻撃役が相手のほうへ突っこみ、当たったところで STOP_MS だけ止まる。止まっているあいだは、ほかの動きもまとめて止める
+/* ---------- 7. 攻撃の体当たり：引いてから飛びこみ、当たった瞬間に一瞬止まって、画面がゆれる ---------- */
+// u＝攻撃役。to＝当たる先（ブロックした札、または相手のライフの欄）。o.p＝パワー（強いほど大きくゆれる） o.red＝狂乱の2回目（赤い残像を引く）
+// 飛ぶのは札の写し。本物は、戻るまで .away で隠しておく（cls が付け直すので、途中で描き直されても出てこない）
 // 返す Promise は止まり終わった瞬間に解けるので、呼んだ側はそこで破壊やライフ減少を起こす（演出オフのときは待たずにすぐ解ける）
-// 元の位置へ戻る動きは、呼んだ側が描き直したあと（札が作り直されたあと）に流す
-const LUNGE_MS=110,STOP_MS=90,BACK_MS=170;
-function hitStop(u,to){
+const PULL_MS=150,DASH_MS=120,STOP_MS=100,BACK_MS=240;
+let dash=null; // 体当たりの途中の札 {u, e＝写し}
+function hitStop(u,to,o={}){
  const el=fxOn()&&fieldEl(u);
  if(!el||!to) return Promise.resolve();
- const r=el.getBoundingClientRect(),q=to.getBoundingClientRect();
- let dx=q.left+q.width/2-(r.left+r.width/2),dy=q.top+q.height/2-(r.top+r.height/2);
- const d=Math.hypot(dx,dy)||1,m=Math.min(d*.45,60)/d;
- dx*=m; dy*=m;
- const t=getComputedStyle(el).transform,base=t&&t!=='none'?t:'none',hit=`${base==='none'?'':base+' '}translate(${dx}px,${dy}px) scale(1.06)`;
- const me=play(el,[{transform:base,easing:'cubic-bezier(.5,0,1,1)'},{transform:hit,offset:LUNGE_MS/(LUNGE_MS+STOP_MS)},{transform:hit}],{duration:LUNGE_MS+STOP_MS,fill:'forwards'});
+ const g=grab(el),q=to.getBoundingClientRect(),a=$('#app').getBoundingClientRect(),card=to.matches('.cd');
+ const tx=q.left-a.left+q.width/2,ty=q.top-a.top+q.height/2,dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy)||1;
+ // 札どうしは、少し重なるところまで。ライフの欄には、札の頭が当たるところまで
+ const k=Math.max(.2,(d-(card?g.h*.62:g.h*.45))/d),p=Math.min(o.p||5,12),tilt=Math.max(-9,Math.min(9,dx/14));
+ const at=(m,s,r)=>`translate(${dx*m}px,${dy*m}px) scale(${s}) rotate(${r}deg)`;
+ const pull=-Math.min(20/d,.2),hit=at(k,1.12,tilt),fr=[{transform:at(0,1.07,0),easing:'ease-out'},{transform:at(pull,1.16,-tilt/2),offset:PULL_MS/(PULL_MS+DASH_MS),easing:'cubic-bezier(.6,0,1,.7)'},{transform:hit}];
+ const shot={duration:PULL_MS+DASH_MS,fill:'forwards'};
+ if(o.red) for(let i=3;i;i--){
+  const t=ghost({...g,el:el.cloneNode(true)},'rage');
+  play(t,fr.map((f,n)=>({...f,opacity:n?.75-i*.15:0})),{...shot,delay:i*26,fill:'both'});
+  setTimeout(()=>play(t,[{opacity:.4},{opacity:0}],{duration:160,fill:'forwards'},()=>t.remove()),PULL_MS+DASH_MS+STOP_MS);
+ }
+ const e=ghost(g,'dashing'),me={u,e};
+ dash=me; el.classList.add('away');
+ play(e,fr,shot);
+ const live=()=>dash===me&&e.isConnected;
  setTimeout(()=>{
-  const held=document.getAnimations?document.getAnimations().filter(x=>x!==me&&x.playState==='running'):[];
+  if(!live()) return;
+  // 当たった瞬間の火花の形。止まっているあいだは、出たまま動かない
+  const im=document.createElement('i'),n=(d*k+(card?g.h*.42:g.h*.4))/d,z=90+p*9;
+  im.className='impact';
+  im.style.cssText=`left:${g.x+dx*n-z/2}px;top:${g.y+dy*n-z/2}px;width:${z}px;height:${z}px`;
+  fxo.append(im);
+  const rot=Math.random()*60|0,total=STOP_MS+240;
+  play(im,[{transform:`rotate(${rot}deg) scale(.8)`,opacity:1},{transform:`rotate(${rot}deg) scale(.8)`,opacity:1,offset:STOP_MS/total,easing:'ease-out'},{transform:`rotate(${rot+18}deg) scale(1.5)`,opacity:0}],{duration:total},()=>im.remove());
+  const held=document.getAnimations?document.getAnimations().filter(x=>x.playState==='running'&&x.effect&&x.effect.target!==im):[];
   held.forEach(x=>x.pause());
   setTimeout(()=>held.forEach(x=>{ if(x.playState==='paused') x.play(); }),STOP_MS);
- },LUNGE_MS);
- return wait(LUNGE_MS+STOP_MS).then(()=>{
+ },PULL_MS+DASH_MS);
+ return wait(PULL_MS+DASH_MS+STOP_MS).then(()=>{
   setTimeout(()=>{
-   const now=fieldEl(u);
-   if(now) play(now,[{transform:hit},{transform:base}],{duration:BACK_MS,easing:'ease-out'});
-   me.cancel();
+   if(!live()) return;
+   // ここは、呼んだ側が描き直したあと
+   shake(3+p*.7);
+   spark('hit',{x:g.x+dx*k,y:g.y+dy*k+Math.sign(dy)*g.h*.4,w:40,h:20});
+   const b=card&&fieldEl(+to.dataset.u),now=fieldEl(u);
+   // 残った相手の札は、はじかれてから戻る
+   if(b) play(b,[{transform:'none'},{transform:`translate(${dx/d*13}px,${dy/d*13}px) rotate(${tilt||4}deg)`,offset:.25},{transform:'none'}],{duration:300,easing:'ease-out'});
+   const end=()=>{ if(dash===me) dash=null; const c=fieldEl(u); if(c) c.classList.remove('away'); e.remove(); };
+   if(!now) return end();
+   const h=grab(now);
+   play(e,[{transform:hit},{transform:`translate(${h.x-g.x}px,${h.y-g.y}px) scale(1)`}],{duration:BACK_MS,easing:'cubic-bezier(.3,0,.3,1)'},end);
   },0);
  });
 }

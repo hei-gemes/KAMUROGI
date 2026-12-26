@@ -40,5 +40,42 @@
 .shard.l{clip-path:polygon(0 0,55% 0,40% 35%,62% 58%,44% 100%,0 100%)}
 .shard.r{clip-path:polygon(55% 0,100% 0,100% 100%,44% 100%,62% 58%,40% 35%)}
 .lifefx .shard.ring{background:none;box-shadow:0 0 0 2px #fff}
-.dmg{position:absolute;font:700 22px/1 "Zen Maru Gothic",sans-serif;color:#fff;text-shadow:0 0 8px var(--shu),0 2px 0 #000;white-space:nowrap}
+.dmg{position:absolute;font:700 28px/1 "Zen Maru Gothic",sans-serif;color:#fff;text-shadow:0 0 8px var(--shu),0 2px 0 #000;white-space:nowrap}
 .lifefx.e .dmg{text-shadow:0 0 8px var(--fuji),0 2px 0 #000}
+.shard.lamp{background:radial-gradient(circle,#fff6d8 0 14%,#ffb14d 34%,#ff6a2a55 55%,#ff6a2a00 70%)}
+.lifefx.e .shard.lamp{background:radial-gradient(circle,#fff 0 14%,#cdb0ff 34%,#8a4fe055 55%,#8a4fe000 70%)}
+/* 画面のふちの光（ぼかしの計算をしないよう、うすくなる色だけで描く） */
+.edge{position:absolute;inset:0;opacity:0}
+.edge.p{background:linear-gradient(90deg,#ff2a1ab3,#ff2a1a00 12%,#ff2a1a00 88%,#ff2a1ab3),linear-gradient(#ff2a1a80,#ff2a1a00 9%,#ff2a1a00 90%,#ff2a1a99)}
+.edge.e{background:linear-gradient(90deg,#a877ff99,#a877ff00 12%,#a877ff00 88%,#a877ff99),linear-gradient(#a877ffcc,#a877ff00 14%)}
+
+/* 攻撃の体当たり */
+.cd.away{opacity:0;animation:none;transition:none}
+.cd.dashing{box-shadow:0 0 0 3px var(--wa),0 18px 24px #000b}
+.cd.rage{box-shadow:0 0 0 2px #ff5a3c}
+.cd.rage::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#e3221ab3}
+.impact{position:absolute;background:radial-gradient(circle,#fff 0 22%,#ffe08a 38%,#ff8a3c 68%);clip-path:polygon(50% 0,57% 32%,80% 12%,69% 38%,100% 42%,72% 54%,90% 82%,62% 68%,54% 100%,44% 70%,18% 90%,31% 62%,0 56%,30% 44%,12% 16%,42% 32%)}
+
+/* キーワードと、札の効果（js/fxskill.js） */
+.fog,.orb,.lamp-on,.ring-fx{position:absolute;border-radius:50%}
+.fog.venom{background:radial-gradient(circle,#c25cffd9,#8a2be28c 40%,#5b1a9900 70%)}
+.fog.ash{background:radial-gradient(circle,#e4e6f2e6,#9aa0bd99 42%,#5d638000 70%)}
+.ring-fx{border:4px solid}
+.ring-fx.gold{border-color:#ffe08a}
+.ring-fx.jade{border-color:#a5f0b8}
+.shine{position:absolute;overflow:hidden;border-radius:3px}
+.shine b{position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,#fff0,#fffc,#fff0)}
+.claw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.claw{position:absolute}
+.claw path{fill:#ff3a24;stroke:#fff2e0;stroke-width:1.6}
+.orb.fire{background:radial-gradient(circle,#fff 0 16%,#ffd26a 34%,#ff6a2acc 52%,#ff6a2a00 70%)}
+.orb.wisp{background:radial-gradient(circle,#fff 0 16%,#d9c2ff 34%,#8a4fe0cc 52%,#8a4fe000 70%)}
+.lamp-on{background:radial-gradient(circle,#fff 0 14%,#d9ffb8 32%,#6fd88a80 52%,#6fd88a00 70%)}
+.gain{position:absolute;font:700 22px/24px "Zen Maru Gothic",sans-serif;text-align:center;color:#eaffdf;text-shadow:0 0 8px #3fae62,0 2px 0 #000}
+.wave{position:absolute;background:radial-gradient(ellipse 100% 50% at 0 50%,#ff8a3c00 45%,#ff8a3c66 68%,#ffe9b8 90%,#fff 95%,#fff0 100%);-webkit-mask-image:linear-gradient(90deg,#0000,#000 75%);mask-image:linear-gradient(90deg,#0000,#000 75%)}
+.slash{position:absolute;background:linear-gradient(#ff3a24,#fff 40% 60%,#ff3a24);clip-path:polygon(0 50%,40% 12%,75% 0,100% 50%,75% 74%,40% 78%)}
+.thread{position:absolute;height:2.5px;margin-top:-1px;transform-origin:0 50%;background:#ff4a32;box-shadow:0 0 0 1px #5a0d06}
+.cd.caught{box-shadow:0 0 0 2px var(--wa),0 12px 18px #000a}
+.kwball{position:absolute;display:grid;place-items:center;border-radius:50%;background:#f3e6cb;border:3px solid #922d29;color:#382d26;font:700 19px/1 "Noto Serif JP","Hiragino Mincho ProN",serif}
+.pillar{position:absolute;background:linear-gradient(90deg,#a5f0b800,#d6ffe0cc 30%,#fff 50%,#d6ffe0cc 70%,#a5f0b800);-webkit-mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000);mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000)}
+.ofuda{position:absolute;display:grid;place-items:center;background:#f3ebd9;border:2px solid var(--shu);color:var(--shu);font:400 24px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;box-shadow:0 3px 8px #000a}
