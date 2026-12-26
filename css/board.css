@@ -75,9 +75,9 @@
 /* 変わり札：札の外側に金のふち（選択中などの光る枠と重ならないよう outline で描く。札の中の配置は変えない） */
 .cd.rnd{outline:2px solid #ffd45e;outline-offset:0}
 .cd.big.rnd{outline-width:3px}
-/* 大当たり（キーワード3個）：朱と金の二重のふち */
-.cd.jack{outline-color:#ff5a3c;box-shadow:0 0 0 4px #ffd45e}
-.cd.big.jack{box-shadow:0 0 0 6px #ffd45e}
+/* 大当たり（キーワード3個）：紫のふちとオーラ */
+.cd.jack{outline-color:#b06bff;box-shadow:0 0 0 3px #e3c8ff,0 0 14px 4px #8a4fe0}
+.cd.big.jack{box-shadow:0 0 0 5px #e3c8ff,0 0 30px 10px #8a4fe0}
 .cd.ex{transform:rotate(-7deg);filter:saturate(.45) brightness(.88)}
 .exs{position:absolute;left:50%;bottom:22%;transform:translateX(-50%) rotate(-12deg);font:700 11px/1.3 "Zen Maru Gothic",sans-serif;text-decoration:none;color:var(--shu);border:1.5px solid var(--shu);border-radius:4px;padding:0 3px;background:#f3ebd9ee;white-space:nowrap}
 .cd.sel{transform:translateY(-9px);box-shadow:0 0 0 3px var(--wa),0 12px 18px #000a}

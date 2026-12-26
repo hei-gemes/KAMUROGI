@@ -114,19 +114,47 @@ function flipWith(draw){
  play(ray,[{opacity:0,transform:'rotate(0) scale(.4)'},{opacity:1,transform:'rotate(25deg) scale(1)',offset:.35},{opacity:0,transform:'rotate(70deg) scale(1.15)'}],{duration:total-half,delay:half-100,fill:'both'},()=>ray.remove());
 }
 
-/* ---------- 5b. 大当たり（キーワード3個の変わり札）：後光がさし、「大当たり」の判子がドンと押される ---------- */
-// delay＝札がめくられるのを待つ時間。1.8秒ほどで終わって要素を消す（見出しの「大当たり！」は残る）
+/* ---------- 5b. 大当たり（キーワード3個の変わり札）：暗くなって、紫の雷が札に2回落ち、火の粉が散る ---------- */
+// 稲妻の折れ線。(x0,y0) から (x1,y1) まで、少しずつ左右にずれながら落ちる
+function boltPath(x0,y0,x1,y1,wob){
+ const n=9;
+ let d=`M${x0} ${y0}`;
+ for(let i=1;i<=n;i++){ const k=i/n,w=i<n?(Math.random()-.5)*wob:0; d+=`L${(x0+(x1-x0)*k+w).toFixed(1)} ${(y0+(y1-y0)*k+(i<n?(Math.random()-.5)*14:0)).toFixed(1)}`; }
+ return d;
+}
+// 稲妻1本（枝つき）。ぼかしは重いので使わず、太い紫と細い白の線を重ねる。at＝落ちるまでの時間
+function bolt(x0,x1,y1,at){
+ const mid=x0+(x1-x0)*.5,s=document.createElement('div');
+ const d=boltPath(x0,-10,x1,y1,56),b=boltPath(mid,y1*.45,mid+(x0<x1?-70:70),y1*.8,26);
+ s.className='jk-bolt';
+ s.innerHTML=`<svg width="100%" height="100%" aria-hidden="true"><path class="g" d="${d}"/><path class="m" d="${d}"/><path class="m s" d="${b}"/><path class="w" d="${d}"/><path class="w s" d="${b}"/></svg>`;
+ fxo.append(s);
+ play(s,[{opacity:1},{opacity:1,offset:.3},{opacity:.35,offset:.42},{opacity:.9,offset:.55},{opacity:0}],{duration:380,delay:at,fill:'both'},()=>s.remove());
+ s.style.visibility='hidden';
+ setTimeout(()=>{ s.style.visibility=''; },at);
+}
+// delay＝札がめくられるのを待つ時間。1.8秒ほどで終わって要素を消す（札の紫のオーラは残る）
 function jackpot(delay=0){
- const z=fxOn()&&scr.querySelector('.rare .zw');
- if(!z) return;
- const add=(tag,cls,txt)=>{ const e=document.createElement(tag); e.className=cls; if(txt) e.textContent=txt; return e; };
- const ray=add('i','jk-ray'),ring=add('i','jk-ring'),seal=add('b','jk-seal','大当たり');
- z.prepend(ray); z.append(ring,seal);
- play(ray,[{opacity:0,transform:'rotate(0) scale(.3)'},{opacity:1,transform:'rotate(30deg) scale(1)',offset:.25},{opacity:1,transform:'rotate(70deg) scale(1.05)',offset:.7},{opacity:0,transform:'rotate(100deg) scale(1.2)'}],{duration:1800,delay,fill:'both'},()=>ray.remove());
- const hit=delay+380;
- play(seal,[{opacity:0,transform:'rotate(-24deg) scale(3)',easing:'ease-in'},{opacity:1,transform:'rotate(-10deg) scale(.92)',offset:.16},{opacity:1,transform:'rotate(-10deg) scale(1)',offset:.24},{opacity:1,transform:'rotate(-10deg) scale(1)',offset:.85},{opacity:0,transform:'rotate(-10deg) scale(1.08)'}],{duration:1400,delay:hit-220,fill:'both'},()=>seal.remove());
- play(ring,[{opacity:.9,transform:'scale(.4)'},{opacity:0,transform:'scale(1.9)'}],{duration:520,delay:hit,fill:'both',easing:'ease-out'},()=>ring.remove());
- shake(9,hit);
+ const z=fxOn()&&scr.querySelector('.rare .zw'),cd=z&&z.querySelector('.cd.jack');
+ if(!cd) return;
+ const add=(cls,to)=>{ const e=document.createElement('i'); e.className=cls; to.append(e); return e; };
+ const g=grab(cd),dark=add('jk-dark',fxo),aura=add('jk-aura',z),hit=delay+330,hit2=hit+300;
+ z.prepend(aura);
+ // ふだんは戦いの画面用の重なり順なので、終わるまでだけ、ごほうびの画面より手前に出す
+ const lay=[fxo,sparkCv];
+ lay.forEach(e=>e.classList.add('over'));
+ setTimeout(()=>lay.forEach(e=>e.classList.remove('over')),delay+2200);
+ // 暗転は、光る瞬間だけ薄くなる
+ play(dark,[{opacity:0},{opacity:1,offset:.2},{opacity:.85,offset:.6},{opacity:0}],{duration:1300,delay,fill:'both'},()=>dark.remove());
+ bolt(g.x+g.w*.5,g.x-g.w*.12,g.y-g.h*.3,hit);
+ bolt(g.x-g.w*.8,g.x+g.w*.2,g.y-g.h*.12,hit2);
+ // 光るのは1回だけ、弱めに（ちかちかさせない）
+ const flash=add('jk-flash',fxo);
+ play(flash,[{opacity:0},{opacity:.4,offset:.12},{opacity:0}],{duration:420,delay:hit,fill:'both',easing:'ease-out'},()=>flash.remove());
+ play(aura,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.1)',offset:.25},{opacity:0,transform:'scale(1.35)'}],{duration:1500,delay:hit,fill:'both',easing:'ease-out'},()=>aura.remove());
+ shake(8,hit); shake(5,hit2);
+ spark('jack',g,hit/1000); spark('jack',g,hit2/1000);
+ setTimeout(()=>{ if(cd.isConnected&&fxOn()) flameOn(cd,.9); },hit);
 }
 
 /* ---------- 6. ライフが減る：玉がパリッと割れて、「-1」が浮かんで消える ---------- */

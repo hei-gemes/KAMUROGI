@@ -114,11 +114,13 @@
 .rare .zw::before{content:"";position:absolute;inset:-46px;border-radius:50%;background:radial-gradient(circle,#ffd45e66,#ffd45e00 68%);pointer-events:none}
 .rare h3{margin:0 0 4px;font:400 26px/1.2 "Yuji Syuku",serif}
 .rare .lead{margin-bottom:12px}
-.rare.jk h2{font:400 34px/1.2 "Yuji Syuku",serif;color:#ffd45e}
+.rare.jk h2{font:400 34px/1.2 "Yuji Syuku",serif;color:#d9b8ff}
+.rare.jk .zw::before{background:radial-gradient(circle,#a04dff88,#a04dff00 68%)}
 @keyframes rarein{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){.rare .zw{animation:none}}
 .rk{margin:0 0 6px;font-size:13px;line-height:1.45;color:var(--dim)}
 .rk b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:8px;background:#ffd45e;color:#3a2a08;font-size:12px}
+.rk.jk b{background:#d9b8ff;color:#2a1140}
 .rare .tale{text-align:left;color:var(--txt);font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;line-height:1.8;margin-bottom:20px}
 .cd.back{display:grid;place-items:center;padding:0;border:0;color:#ffd45e;font:400 84px/1 "Yuji Syuku",serif;background:repeating-linear-gradient(45deg,#ffd45e14 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#ffd45e14 0 2px,transparent 2px 14px),#3a1a2a}
 .rare .zw .cd.big.back{cursor:pointer}

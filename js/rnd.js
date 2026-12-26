@@ -131,6 +131,9 @@ const RND={
 const RND_TIER={weak:[3,6],mid:[7,9],boss:[10,13],odd:[3,11.5],jack:[12,16]};
 // ボスの札だけ、効果ごとのパワーの上限をこれだけ超えられる
 const BOSS_UP=2;
+// 強靭+猛毒（大当たりの中のものもふくむ）を抽選で引いたとき、そのまま出す割合。外れたら、キャラから引き直す
+//   ここに書いたキャラは毒の本家で、出やすくて強い。ほかのキャラは VENOM_REST で、めったに出ない
+const VENOM={omukade:1,orochi:0.6,tsuchigumo:0.6,ushioni:0.6,yato:0.6},VENOM_REST=0.15;
 // 「？」マスで出る強さの割合（重み）
 const RND_EVENT_W={weak:28,mid:30,boss:15,odd:23,jack:4};
 // ボスの札が、大当たりになる割合
@@ -154,8 +157,10 @@ const KW_V={狂乱:1.5,狩猟:2.5,隠密:3.5,強靭:1.5};
 // 札の強さの点数＝パワー＋キーワード＋効果。パワーは6をこえると1につき0.25点
 //   点数は、AI同士の約16万戦で「その能力が付くと勝率がどれだけ上がるか」を測って決めた（大きいだけの札は思ったほど勝てず、隠密が強い）
 // 強靭+猛毒は、測ると足し算ほどは強くなかったので、そのぶん引く（同じ強さの段階なら、パワーや効果がよくなる）。隠密もあるときは十分強いので引かない
-const kwCombo=ks=>ks.includes('猛毒')&&ks.includes('強靭')&&!ks.includes('隠密')?-1.5:0;
-function rndScore(p,ks,f){ return kwCombo(ks)+Math.min(p,6)+Math.max(0,p-6)*0.25+ks.reduce((t,k)=>t+(k==='猛毒'?(p<=4?2.5:1.5):KW_V[k]),0)+RFX[f].v; }
+//   引くのは、毒の本家（VENOM のキャラ）だけ。ほかのキャラの強靭+猛毒は、パワーや効果がひかえめになる
+const isVenom=ks=>ks.includes('猛毒')&&ks.includes('強靭');
+const kwCombo=(ch,ks)=>isVenom(ks)&&VENOM[ch]&&!ks.includes('隠密')?-1.5:0;
+function rndScore(p,ks,f){ return Math.min(p,6)+Math.max(0,p-6)*0.25+ks.reduce((t,k)=>t+(k==='猛毒'?(p<=4?2.5:1.5):KW_V[k]),0)+RFX[f].v; }
 // 癖あり＝欠点つきか、小さいのにキーワードが2つ
 const rndOdd=(p,ks,f)=>!!RFX[f].bad||(p<=2&&ks.length>=2);
 
@@ -185,16 +190,15 @@ function rndPool(ch,tier){
  const jack=tier==='jack';
  for(const s of jack?RND[ch].j:RND[ch].k) for(const f of RND[ch].f){
   const ks=kwList(s),r=RFX[f];
+  if(tier==='weak'&&isVenom(ks)) continue; // 強靭+猛毒は、弱い札には付けない
   if(r.ng&&r.ng.some(k=>ks.includes(k))) continue;
   const max=Math.min(10,r.p[1]-kwDown(ks)+(jack||tier==='boss'?BOSS_UP:0)),ids=[];
   for(const p of RND[ch].p){
    if(p<r.p[0]||p>max) continue;
-   const sc=rndScore(p,ks,f);
+   const sc=rndScore(p,ks,f)+kwCombo(ch,ks);
    if(sc>=lo&&sc<=hi&&(jack?!RFX[f].bad:rndOdd(p,ks,f)===(tier==='odd'))&&!sameAsBase(ch,p,ks,f)) ids.push(`${ch}~${RND_VER}.${kwNo(ks)}.${f}.${p}`);
   }
   if(ids.length) out.push(ids);
-  // 目玉の強靭+猛毒（2個）は、2倍出やすくする
-  if(ids.length&&ks.length===2&&kwCombo(ks)) out.push(ids);
  }
  return rndCache[key]=out;
 }
@@ -202,10 +206,13 @@ function rndPool(ch,tier){
 const isJack=id=>isRnd(id)&&C[id].k.length>=3;
 // 1枚つくる：キャラ → 能力 → パワー の順に抽選。where＝boss / event（強さの名前をそのまま渡してもよい）
 function rollCard(where){
- const tier=where==='event'?wpick(RND_EVENT_W):where==='boss'&&Math.random()<JACK_BOSS?'jack':where;
+ return rollTier(where==='event'?wpick(RND_EVENT_W):where==='boss'&&Math.random()<JACK_BOSS?'jack':where);
+}
+function rollTier(tier){
  // その強さの組み合わせがほとんどないキャラは外す（同じ札ばかり出ないように。例：弱い酒呑童子）
  const ch=pickOf(Object.keys(RND).filter(c=>rndPool(c,tier).length>=3));
  const id=pickOf(pickOf(rndPool(ch,tier)));
  regCard(id);
+ if(isVenom(C[id].k)&&Math.random()>=(VENOM[ch]||VENOM_REST)) return rollTier(tier);
  return id;
 }

@@ -6,7 +6,7 @@ function ask(mode,data){ return new Promise(res=>{ UI.mode=mode; UI.data=data||{
 function answer(v){ const r=UI.res; UI.mode='wait'; UI.data=null; UI.res=null; UI.sel=null; UI.info=null; UI.peek=false; UI.confirm=null; render(); if(r) r(v); }
 // 確認ダイアログ（設定でオフなら、すぐ実行）
 function confirmThen(title,sub,fn,ok){ if(!SETTINGS.confirm) return fn(); UI.confirm={title,sub,fn,ok}; render(); }
-// verb＝詳細シートの決定ボタンに出す言葉 skip＝選ばずに終わってもよい（返すのは undefined）
+// verb＝詳細シートの決定ボタンに出す言葉 skip＝選ばずに終わってもよい（文字なら、そのボタンに出す言葉。返すのは undefined）
 async function pick(sk,cs,prompt,verb,skip){
  if(sk==='p'){ const u=await ask('target',{cs:cs.map(c=>c.u),prompt,verb,skip}); return cs.find(c=>c.u===u); }
  await wait(500);
@@ -354,7 +354,7 @@ async function attack(sk,a){
   let f=fxOf(a);
   if(f&&f.t==='A_COPY'&&o.field.length){
    const n=C[a.id].n,best=sk==='p'?null:aiCopy(a);
-   const t=sk==='p'||best?await pick(sk,sk==='p'?o.field.slice():[best],`「${n}」：化ける相手の札を選ぼう`,'この札に化ける',true):null;
+   const t=sk==='p'||best?await pick(sk,sk==='p'?o.field.slice():[best],`「${n}」：化ける相手の札を選ぶか、そのまま攻撃しよう`,'この札に化ける','化けずに攻撃する'):null;
    if(t){
     mask(a,t.id);
     say(`「${n}」が「${C[a.id].n}」に化けた！`);

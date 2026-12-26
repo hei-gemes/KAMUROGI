@@ -51,7 +51,7 @@ function midHTML(){
  if(UI.mode==='hunt') b='<button class="btn ghost" data-a="no-hunt">指名しない</button>';
  if(UI.mode==='block') b='<button class="btn ghost" data-a="no-block">ブロックしない</button>';
  if(UI.mode==='frenzy') b='<button class="btn" data-a="fz-yes">もう一度攻撃</button><button class="btn ghost" data-a="fz-no">ここでやめる</button>';
- if(UI.mode==='target'&&d.skip) b='<button class="btn ghost" data-a="no-pick">選ばない</button>';
+ if(UI.mode==='target'&&d.skip) b='<button class="btn ghost" data-a="no-pick">'+(d.skip===true?'選ばない':d.skip)+'</button>';
  if(UI.mode==='steal'&&UI.peek) b='<button class="btn" data-a="unpeek">憑依するか決める</button>';
  let pr=d.prompt||(UI.mode==='act'?'札を1枚出すか、場の札で攻撃しよう':'');
  if(['target','hunt','block'].includes(UI.mode)) pr+='（光っている札をタップ）';
@@ -68,7 +68,7 @@ function findU(u){
 function rndNote(id){
  if(!isRnd(id)) return '';
  const b=C[baseId(id)];
- return `<p class="rk"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
+ return `<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
 // plain＝呪文を出さない（まだもらっていない札）
 function infoHTML(c,plain){
