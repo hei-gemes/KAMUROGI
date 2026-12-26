@@ -47,6 +47,15 @@ STEP_JS = """
     }
     if (q('[data-go=ambush]')) { q('[data-go=ambush]').click(); return 'ev-ambush'; }
     if (q('[data-go=ev-flip]')) { q(Math.random() < 0.1 ? '[data-go=ev-leave]' : '[data-go=ev-flip]').click(); return 'ev-flip'; }
+    // ui モード：ときどき報酬の画面から勝ったときの場と記録を開き、もとの画面に戻るかを確かめる
+    if (window.__ui && q('[data-go=review]') && Math.random() < 0.3) {
+      const before = scr.innerHTML, click = s => { const el = document.querySelector(s); if (el) el.click(); return !!el; };
+      q('[data-go=review]').click();
+      const card = document.querySelector('#pf .cd, #ef .cd, #hand .cd');
+      const ok = d.G && !scr.classList.contains('on') && (!card || (card.click(), click('#sheet.on [data-a=close]')))
+        && click('#mid [data-a=menu]') && document.querySelectorAll('#modal .lg li').length > 1 && click('#modal [data-a=x]') && click('#mid [data-go=review-end]');
+      return !ok || d.G || scr.innerHTML !== before ? 'review-bad!' : 'review';
+    }
     if (q('.rare') && q('[data-go=ev-take]')) { q(Math.random() < 0.2 ? '[data-go=ev-leave]' : '[data-go=ev-take]').click(); return 'ev-rare'; }
     if (q('.rare') && q('[data-go=take]')) { q(window.__ui && Math.random() < 0.2 ? '[data-go=skip]' : '[data-go=take]').click(); return 'rare'; }
     if (q('[data-evpick]')) { if (Math.random() < 0.2) { q('[data-go=ev-leave]').click(); return 'ev-card'; } const ps = scr.querySelectorAll('[data-evpick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=ev-take]').click(); return 'ev-card'; }
@@ -184,7 +193,7 @@ with sync_playwright() as pw:
                     print('STUCK', snap, r); break
             else:
                 same = 0; last = snap
-        if 'no-options' in r or 'no-cand' in r or 'no-reach' in r or r.startswith('nav-'):
+        if 'no-options' in r or 'no-cand' in r or 'no-reach' in r or r.startswith('nav-') or r.startswith('review-bad'):
             print('BAD', r, pg.evaluate(SNAP_JS)); break
         # save モード：ときどきページを読み込み直して、「つづきから」で同じ進み具合に戻るか確かめる
         if MODE == 'save' and steps % 211 == 0:

@@ -23,6 +23,9 @@
 .pick .cd.big{width:min(100px,100%);cursor:pointer}
 .pick.on{background:#ffffff14;box-shadow:inset 0 0 0 2px var(--shu)}
 .pick small{font-size:13px;line-height:1.35;color:var(--dim)}
+/* 勝ったときの場を見返すボタン */
+.rvw{margin-top:22px;padding-top:14px;border-top:1px solid var(--edge);text-align:center}
+.rvw p{margin:0 0 10px;font-size:14px;color:var(--dim)}
 .rel{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#ffffff0a;border:1.5px solid var(--edge);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;color:var(--txt)}
 .rel .seal{width:48px;height:48px;font-size:26px;background:var(--wa);color:var(--ink)}
 .rel b{display:block;font-size:16px}

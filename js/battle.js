@@ -419,10 +419,15 @@ async function fight(a,b){
  await hitStop(a.u,fieldEl(b.u));
  await kill(list,c=>c===a?b:a);
 }
+// 決着のしかた（勝ったとき）。ライフがなくなったのか、相手が何もできなくなったのか
+const winWhy=g=>g.e.life<=0?`${g.e.name}のライフが0になった`:`${g.e.name}は、出せる札も攻撃できる札もなくなった`;
+// 決着したときの場と記録を写しておく（報酬の画面から見返せるように）
+function keepLast(){ lastG=JSON.parse(JSON.stringify({...G,pend:null,atk:null,hit:null,burst:null,flash:null})); }
 async function finishBattle(){
  const win=G.loser==='e';
  UI.mode='none'; UI.data=null;
  G.res=win?'win':'lose';
+ if(win) say(`決着：${winWhy(G)}`);
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
  render();
  if(win){ const m=$('#mid'); spark('win',{x:m.offsetWidth/2,y:m.offsetTop+m.offsetHeight/2,w:200,h:60}); }
@@ -430,6 +435,7 @@ async function finishBattle(){
  // ボスに勝ったら次の階へ（最後の階なら踏破。変わり札をもらってから、結果の画面へ）。1階のボスのあとは、お守りを選べる
  let opts=null;
  if(win){
+  keepLast();
   if(RUN.kind==='boss'){
    if(RUN.floor>=FLOORS-1) RUN.cleared=true;
    else { RUN.floor++; newFloor(); if(!RUN.relic) RUN.relicDue=true; }
