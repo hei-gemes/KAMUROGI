@@ -131,7 +131,8 @@ const NODE={
 const NODE_W={zako:50,event:30,elite:20};
 const ELITE_FROM=[4,3,3]; // 階ごと（1階は4マス目から）
 // 「？」マスで起きること（重み）。rare＝変わり札（中身は rnd.js）が1枚もらえる
-const EVENTS={card:25,rare:20,burn:20,ambush:15,shrine:20};
+// burn＝お焚き上げ prank＝座敷童子のいたずら tea＝茶屋でひと休み shrine＝古い祠
+const EVENTS={rare:20,burn:20,shrine:20,prank:20,tea:20};
 // 勝ったあとに必ず呪文を唱えられる戦い（「？」の祠は、上の EVENTS の shrine の割合で出る）
 const CHANT_AFTER=['elite','boss'];
 const RELICS=[
