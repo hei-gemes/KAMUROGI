@@ -49,7 +49,7 @@ function barHTML(sk){
 function midHTML(){
  const d=UI.data||{};
  let b='';
- if(UI.mode==='hunt') b='<button class="btn ghost" data-a="no-hunt">指名しない</button>';
+ if(UI.mode==='hunt') b=d.free?'<button class="btn" data-a="no-hunt">直接攻撃する</button>':'<button class="btn ghost" data-a="no-hunt">指名しない</button>';
  if(UI.mode==='block') b='<button class="btn ghost" data-a="no-block">ブロックしない</button>';
  if(UI.mode==='frenzy') b='<button class="btn" data-a="fz-yes">もう一度攻撃</button><button class="btn ghost" data-a="fz-no">ここでやめる</button>';
  if(UI.mode==='target'&&d.skip) b='<button class="btn ghost" data-a="no-pick">'+(d.skip===true?'選ばない':d.skip)+'</button>';

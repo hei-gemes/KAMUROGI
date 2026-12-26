@@ -66,10 +66,10 @@ function onTap(t){
    case 'play': if(m==='act'&&UI.sel) answer({t:'play',u:UI.sel}); return;
    case 'atk': if(m==='act'&&UI.sel) answer({t:'atk',u:UI.sel}); return;
    case 'pick': if(CAND_MODES.includes(m)&&UI.sel) answer(UI.sel); return;
-   case 'no-pick': if(m==='target'&&UI.data.skip) confirmThen('選ばない？','ここで終わります',()=>answer(null),'選ばない'); return;
+   case 'no-pick': if(m==='target'&&UI.data.skip){ const w=UI.data.skip; if(w===true) confirmThen('選ばない？','ここで終わります',()=>answer(null),'選ばない'); else confirmThen(w+'？','札を選ばずに進みます',()=>answer(null),w); } return;
    case 'disc-ok': if(m==='disc'&&UI.data.at!=null) answer(UI.data.at); return;
    case 'no-block': if(m==='block') confirmThen('ブロックしない？','ライフが1減ります',()=>answer(null),'ブロックしない'); return;
-   case 'no-hunt': if(m==='hunt') confirmThen('指名しない？','ブロックするかどうかは相手が選びます',()=>answer(null),'指名しない'); return;
+   case 'no-hunt': if(m==='hunt'){ if(UI.data.free) confirmThen('直接攻撃する？','隠密でブロックされないので、相手のライフが1減ります',()=>answer(null),'直接攻撃する'); else confirmThen('指名しない？',UI.data.sneak?'隠密を持つ札でブロックするかどうかを、相手が選びます':'ブロックするかどうかは相手が選びます',()=>answer(null),'指名しない'); } return;
    case 'fz-yes': if(m==='frenzy') confirmThen('もう一度攻撃する？','狂乱で、同じ札がもう一度攻撃します',()=>answer(true),'攻撃する'); return;
    case 'fz-no': if(m==='frenzy') confirmThen('攻撃をやめる？','このまま手番を終えます',()=>answer(false),'やめる'); return;
    case 'steal-yes': if(m==='steal') confirmThen('憑依して奪う？',`憑依の残り：${G.p.bugs}回 → ${G.p.bugs-1}回`,()=>answer(true),'憑依する'); return;

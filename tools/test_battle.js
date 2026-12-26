@@ -1,0 +1,155 @@
+// 戦いのテスト：node tools/test_battle.js [対戦の回数]
+// 1) キーワードの組み合わせを総当たりして、攻撃の結果が「あそびかた」どおりかを、別に書いた判定とくらべる
+// 2) 通常札と変わり札をまぜたデッキで、AIとでたらめな作戦を何度も戦わせ、おかしな状態にならないかを見張る
+// 画面と演出は使わず、進行（battle.js）とAI（ai.js）だけを動かす
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const N=+process.argv[2]||4000;
+const read=f=>fs.readFileSync(path.join(__dirname,'..','js',f+'.js'),'utf8').replace("'use strict';",'');
+// 演出の関数は、何もしないものに置きかえる（stage.js・fx.js・fxskill.js にある関数すべて）
+const stubs=['stage','fx','fxskill'].flatMap(f=>[...read(f).matchAll(/^(?:async )?function (\w+)/gm)].map(m=>`function ${m[1]}(){}`)).join('\n');
+const dummy=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':dummy,apply:()=>dummy,set:()=>true});
+const errors=[];
+const ctx={localStorage:{getItem:()=>null,setItem(){}},window:{__fast:true},document:{querySelector:()=>dummy},
+ setTimeout:f=>{ Promise.resolve().then(f); },console:{log:console.log,error:e=>errors.push(e)}};
+const src=[...['data','rnd','core','map'].map(read),stubs,'const grabPend=()=>null,grabCard=()=>null,fieldEl=()=>null;function render(){}',read('run').match(/^const def=.*$/m)[0],read('battle'),read('ai'),
+ // 入力待ちは、テストが答える
+ 'ask=async(mode,data)=>T.ask(mode,data||{});finishBattle=async()=>{};',
+ 'const T={C,KW,RND,G:()=>G,set:g=>{G=g;},setRUN:r=>{RUN=r;},mk,has,pw,atkStop,refill,attack,doAttack,battleLoop,aiHunt,atkScore,rollCard,FIELD_MAX,fxOf,ask:null};T'].join('\n');
+const T=vm.runInNewContext(src,ctx);
+const {C}=T,K=Object.keys(T.KW),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const side=(key,life)=>({key,name:key,life,max:life,bugs:0,bmax:0,deck:[],hand:[],field:[],disc:[],gone:[]});
+const game=(pl=3,el=3)=>({turn:'p',over:false,loser:null,msg:'',log:[],pend:null,atk:null,p:side('p',pl),e:side('e',el)});
+const card=(sk,p,k,fx)=>{ const id=`t${p}.${k.join('')}.${fx?fx.t+(fx.n||''):''}`; C[id]={n:id,g:'試',p,k,fx}; const c=T.mk(id,sk); T.G()[sk].field.push(c); return c; };
+const sets=[...Array(32).keys()].map(b=>K.filter((_,i)=>b>>i&1));
+
+/* ---------- 1) キーワードの総当たり ---------- */
+// 1回の戦いで、どちらが倒れるか（あそびかたの文章から書いたもの。battle.js の clash は使わない）
+function duel(a,b,rev){
+ const win=(x,y)=>rev?x.p<y.p:x.p>y.p;
+ const hit=(x,y)=>x.p===y.p||win(x,y)||x.k.includes('猛毒');
+ const die=c=>c.k.includes('強靭')&&!c.ex?(c.ex=true,false):true;
+ const ha=hit(b,a),hb=hit(a,b);
+ return [ha&&die(a),hb&&die(b)];
+}
+async function keywords(){
+ let n=0;
+ for(const ka of sets) for(const kb of sets) for(const [pa,pb] of [[3,6],[5,5],[6,3]]) for(const exA of [false,true]) for(const exB of [false,true]) for(const rev of [false,true])
+ for(const hunt of [true,false]) for(const block of [true,false]){
+  T.set(game(5,5));
+  const a=card('p',pa,ka),b=card('e',pb,kb); a.ex=exA; b.ex=exB;
+  if(rev) card('p',1,[],{t:'S_REV'});
+  // 攻撃側（p）は T.ask、守る側（AI）は差しかえた aiBlock が答える
+  const seen=[];
+  T.ask=async(m,d)=>{ seen.push([m,d]); return m==='hunt'?(hunt?b.u:null):true; };
+  vm.runInContext('aiBlock=(a,el)=>B?el[0]:null',Object.assign(ctx,{B:block}));
+  await T.attack('p',a);
+  // 期待する結果
+  const A={p:pa,k:ka,ex:exA},B={p:pb,k:kb,ex:exB};
+  let life=5,ad=false,bd=false;
+  const can=!ka.includes('隠密')||kb.includes('隠密');
+  for(let i=0;i<(ka.includes('狂乱')?2:1)&&!ad;i++){
+   const fight=!bd&&(ka.includes('狩猟')&&hunt||can&&block);
+   if(!fight) life--;
+   else [ad,bd]=duel(A,B,rev);
+  }
+  const g=T.G(),msg=JSON.stringify({ka,kb,pa,pb,exA,exB,rev,hunt,block});
+  assert.equal(g.e.life,life,'ライフ '+msg);
+  assert.equal(!g.p.field.includes(a),ad,'攻撃役 '+msg);
+  assert.equal(!g.e.field.includes(b),bd,'守る札 '+msg);
+  const h=seen.find(([m])=>m==='hunt');
+  assert.equal(!!h,ka.includes('狩猟'),'狩猟の指名 '+msg);
+  if(h) assert.equal(h[1].free,!can,'直接攻撃のボタン '+msg);
+  n++;
+ }
+ return n;
+}
+
+/* ---------- 個別の場面 ---------- */
+async function cases(){
+ // 相手（AI）は、隠密＋狩猟で削りきれるなら直接攻撃を選ぶ。狂乱もあれば、ライフ2でも
+ for(const [k,life,direct] of [[['狩猟','隠密'],1,true],[['狩猟','隠密'],3,false],[['狩猟','隠密','狂乱'],2,true],[['狩猟'],1,false]]){
+  T.set({...game(life,3),turn:'e'});
+  const a=card('e',6,k); card('p',3,[]);
+  assert.equal(T.aiHunt(a,1)===null,direct,`AIの狩猟 ${k} ライフ${life}`);
+ }
+ // 隠密や狩猟をほかの札からもらったときも同じ
+ for(const [k,fx] of [[['狩猟'],{t:'S_MOON'}],[['隠密'],{t:'S_LEAD',n:4}]]){
+  T.set(game());
+  const a=card('p',2,k); card('p',1,[],fx); card('e',6,[]);
+  let free=null; T.ask=async(m,d)=>{ if(m==='hunt') free=d.free; return null; };
+  await T.attack('p',a);
+  assert.equal(free,true); assert.equal(T.G().e.life,2);
+ }
+ // 狂乱の2回目の前に、仲間が倒れてパワーが下がり、塗壁に止められたら、もう攻撃できない
+ T.set(game());
+ const a=card('p',3,['狂乱','狩猟','猛毒']),ally=card('p',1,[],{t:'S_ALLY',n:2}),r=card('e',2,[],{t:'D_KILL'}); card('e',6,[],{t:'S_NOATK_LE',n:3});
+ vm.runInContext('pickWas=pick;pick=async(sk,cs,...x)=>sk==="e"?cs.find(c=>c.u===U):pickWas(sk,cs,...x)',Object.assign(ctx,{U:ally.u,pickWas:null}));
+ let frenzy=0; T.ask=async m=>{ if(m==='frenzy') frenzy++; return m==='hunt'?r.u:true; };
+ await T.attack('p',a);
+ vm.runInContext('pick=pickWas',ctx);
+ assert.ok(T.atkStop(a)); assert.equal(frenzy,0,'止められた札が2回目の攻撃をした');
+}
+
+/* ---------- 2) でたらめな対戦 ---------- */
+const effects=new Set();
+function check(where){
+ const g=T.G(),all=[g.p,g.e],bad=m=>assert.fail(`${where}：${m}\n${g.log.slice(-12).join('\n')}`);
+ const n=all.reduce((t,s)=>t+s.deck.length+s.hand.length+s.field.length+s.disc.length,0)+(g.pend?1:0);
+ if(n!==20) bad(`札が${n}枚ある`);
+ const us=all.flatMap(s=>[...s.hand,...s.field]).map(c=>c.u);
+ if(new Set(us).size!==us.length) bad('同じ札が2か所にある');
+ for(const s of all){
+  if(s.field.length>T.FIELD_MAX) bad('場の札が多すぎる');
+  if(!(s.life>=0&&s.life<=5)||s.bugs<0) bad('ライフか憑依がおかしい');
+  for(const c of s.field){
+   if(c.real&&c.u!==g.atk) bad('攻撃していない札が化けたまま');
+   if(!(T.pw(c)>=1)) bad('パワーがおかしい');
+   const f=T.fxOf(c); if(f) effects.add(f.t);
+  }
+ }
+}
+async function battles(n){
+ const normal=Object.keys(C).filter(id=>!/^t\d/.test(id)&&!id.includes('~'));
+ let turns=0,kinds={};
+ for(let i=0;i<n;i++){
+  const deck=()=>Array.from({length:10},()=>Math.random()<0.5?pick(normal):T.rollCard(pick(['event','boss','jack','odd'])));
+  const g=game(3+rnd(2),3+rnd(2)); g.turn=pick(['p','e']);
+  for(const s of [g.p,g.e]){ s.deck=deck(); s.bugs=rnd(4); }
+  T.set(g); T.setRUN({relic:pick([null,'kozuchi'])}); T.refill(g.p); T.refill(g.e);
+  let steps=0;
+  T.ask=async(m,d)=>{
+   if(++steps>600) assert.fail('対戦が終わらない\n'+g.log.slice(-20).join('\n'));
+   kinds[m]=(kinds[m]||0)+1; turns++;
+   check(m);
+   const a=g.atk&&[...g.p.field,...g.e.field].find(c=>c.u===g.atk);
+   if(d.cs) assert.ok(d.cs.length,'選べる札がない：'+m);
+   if(m==='act'){
+    const o=[...(g.p.field.length<T.FIELD_MAX?g.p.hand.map(c=>({t:'play',u:c.u})):[]),...g.p.field.filter(c=>!T.atkStop(c)).map(c=>({t:'atk',u:c.u}))];
+    assert.ok(o.length,'手番に何もできない'); return pick(o);
+   }
+   if(m==='hunt'){
+    const free=g.e.field.every(c=>T.has(a,'隠密')&&!T.has(c,'隠密')); assert.equal(d.free,free);
+    return Math.random()<0.4?null:pick(d.cs);
+   }
+   if(m==='block'){ for(const u of d.cs) assert.ok(!T.has(a,'隠密')||T.has(g.p.field.find(c=>c.u===u),'隠密')); return Math.random()<0.4?null:pick(d.cs); }
+   if(m==='frenzy'){ assert.ok(T.has(a,'狂乱')&&!T.atkStop(a)); return Math.random()<0.8; }
+   if(m==='target') return d.skip&&Math.random()<0.3?null:pick(d.cs);
+   if(m==='disc') return rnd(d.ids.length);
+   if(m==='steal') return Math.random()<0.5;
+   assert.fail('知らない入力待ち：'+m);
+  };
+  await T.battleLoop();
+  if(errors.length) throw errors[0];
+  check('決着'); assert.ok(g.over&&g.loser);
+ }
+ return {turns,kinds};
+}
+(async()=>{
+ await cases();
+ const k=await keywords();
+ vm.runInContext(read('ai').match(/function aiBlock[\s\S]*?\n}/)[0].replace('function aiBlock','aiBlock=function'),ctx);
+ const b=await battles(N);
+ console.log(`OK キーワードの組み合わせ${k}通り / でたらめな対戦${N}回（入力${b.turns}回）`);
+ console.log('入力待ちの種類',b.kinds,'場で見た効果',effects.size,'種類');
+})().catch(e=>{ console.error('NG',e.message||e,e.stack); process.exit(1); });

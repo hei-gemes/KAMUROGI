@@ -118,12 +118,14 @@ function atkScore(a,plain){
  if(f&&f.t==='A_BLOCKED_DIS'&&o.hand.length&&o.field.length) s+=1;
  if(f&&f.t==='A_SWEEP_LE') s+=o.field.filter(b=>pw(b)<=f.n).length*2;
  if(f&&f.t==='A_KILL_RND'&&o.field.length) s+=o.field.reduce((t,b)=>t+val(b),0)/o.field.length*0.6;
+ const el=blockersOf(a);
+ // 誰にもブロックされず、ライフを削りきれるなら、狩猟で指名するより直接攻撃
+ if(!el.length&&o.life<=1) return s+67;
  if(has(a,'狩猟')){
   const good=o.field.filter(b=>{const r=aiOutcome(a,b);return r.bD&&!r.aD;});
   if(good.length) return s+6+Math.max(...good.map(b=>val(b)))*0.5;
  }
- const el=o.field.filter(b=>!has(a,'隠密')||has(b,'隠密'));
- if(!el.length) return s+7+(o.life<=1?60:0);
+ if(!el.length) return s+7;
  let worst=99;
  for(const b of el){
   const r=aiOutcome(a,b);
@@ -132,10 +134,14 @@ function atkScore(a,plain){
  }
  return s+worst+(has(a,'狂乱')?0.5:0);
 }
-function aiHunt(a){
- const o=G.p;
+// n＝何回目の攻撃か（狂乱は2回）
+function aiHunt(a,n){
+ const o=G.p,free=!blockersOf(a).length;
+ // 隠密などで誰にもブロックされないとき：この手番で削りきれるなら、指名せずに直接攻撃
+ if(free&&o.life<=(n===1&&has(a,'狂乱')?2:1)) return null;
  const good=o.field.filter(b=>{const r=aiOutcome(a,b);return r.bD&&!r.aD;});
  if(good.length) return good.sort((x,y)=>val(y)-val(x))[0];
+ if(free) return null; // 相打ちをねらうより、直接攻撃
  const trade=o.field.filter(b=>{const r=aiOutcome(a,b);return r.bD&&val(b)>val(a);});
  return trade.length?trade[0]:null;
 }

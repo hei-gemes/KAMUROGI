@@ -372,12 +372,14 @@ async function attack(sk,a){
   }
   let b=null;
   if(has(a,'狩猟')&&o.field.length){
-   if(sk==='p'){ const v=await ask('hunt',{cs:o.field.map(c=>c.u),prompt:'狩猟：ブロックさせる相手を選べる'}); b=v?o.field.find(c=>c.u===v):null; }
-   else b=aiHunt(a);
+   if(sk==='p'){ // free＝隠密などで、指名しなければ誰にもブロックされない（直接攻撃になる）
+    const free=!blockersOf(a).length;
+    const v=await ask('hunt',{cs:o.field.map(c=>c.u),free,sneak:has(a,'隠密'),prompt:free?'狩猟：戦う相手を選ぶか、隠密で直接攻撃しよう':'狩猟：ブロックさせる相手を選べる'}); b=v?o.field.find(c=>c.u===v):null; }
+   else b=aiHunt(a,n);
    if(b){ say(`狩猟！「${C[b.id].n}」を指名した`); await burst('狩猟',`「${C[b.id].n}」を指名して戦わせる`,a.u,'kw',null,b.u); }
   }
   if(!b){
-   const el=o.field.filter(x=>!has(a,'隠密')||has(x,'隠密'));
+   const el=blockersOf(a);
    if(!el.length&&o.field.length&&has(a,'隠密')) await burst('隠密','隠密を持たない札はブロックできない',a.u);
    if(el.length){
     if(ok==='p'){ const v=await ask('block',{cs:el.map(c=>c.u),prompt:`「${C[a.id].n}」（パワー${pw(a)}）の攻撃！ブロックする札を選ぶ？`}); b=v?el.find(c=>c.u===v):null; }
@@ -392,7 +394,8 @@ async function attack(sk,a){
   }
   G.atk=null; render();
   if(G.over) break;
-  if(n===1&&s.field.includes(a)&&has(a,'狂乱')){
+  // 1回目の戦いで仲間が倒れてパワーが下がり、塗壁に止められることもある
+  if(n===1&&s.field.includes(a)&&has(a,'狂乱')&&!atkStop(a)){
    G.atk=a.u;
    await burst('狂乱','生き残ったので、もう一度攻撃できる',a.u);
    const again=sk==='p'?await ask('frenzy',{prompt:`「${C[a.id].n}」は狂乱。もう一度攻撃できる`}):aiFrenzy(a);
