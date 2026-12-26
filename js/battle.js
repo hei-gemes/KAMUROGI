@@ -55,7 +55,7 @@ async function turn(sk){
   const s=G[sk];
   say(sk==='p'?'あなたの手番':`${G.e.name}の手番`);
   render();
-  if(!s.hand.length&&!s.field.length){ say(`${nm(sk)}は何もできない…`); G.over=true; G.loser=sk; return; }
+  if((!s.hand.length||s.field.length>=FIELD_MAX)&&s.field.every(atkStop)){ say(`${nm(sk)}は何もできない…`); G.over=true; G.loser=sk; return; }
   const a=sk==='p'?await ask('act'):await aiAct();
   if(a.t==='play'){
    const stolen=await doPlay(sk,a.u);
@@ -153,6 +153,22 @@ async function onPlay(sk,c){
   }
   else say(`「${n}」：対象の札がない`);
  }
+ else if(f.t==='P_EAT'){
+  // 捨て札に置くだけで「破壊」ではないので、強靭では耐えられず、戦死の効果も出ない
+  const cs=s.field.filter(x=>x!==c);
+  if(cs.length){
+   render();
+   // 相手（AI）は、いちばん価値の低い札を喰らう
+   const low=cs.reduce((b,x)=>val(x,sk)<val(b,sk)?x:b);
+   const t=await pick(sk,sk==='p'?cs:[low],`「${n}」：喰らう自分の札を選ぼう`,'この札を喰らう');
+   const up=pw(t),at=grabCard(t.u);
+   s.field.splice(s.field.indexOf(t),1); s.disc.push(t.id);
+   if(t.o&&t.o!==sk) G[t.o].gone.push(t.id);
+   c.add=(c.add||0)+up; after=()=>crumble(at);
+   say(`「${n}」：「${C[t.id].n}」を喰らって、パワー+${up}`);
+  }
+  else say(`「${n}」：喰らう札がない`);
+ }
  else if(f.t==='P_BOUNCE'){
   const cs=o.field.slice();
   if(cs.length){
@@ -174,7 +190,7 @@ async function onPlay(sk,c){
   else say(`「${n}」：対象の札がない`);
  }
  else if(f.t==='P_STEAL_LE'||f.t==='P_STEAL_MIN'){
-  const cs=f.t==='P_STEAL_MIN'?extreme(o.field,-1):o.field.filter(x=>pw(x)<=f.n);
+  const cs=f.t==='P_STEAL_MIN'?extreme(o.field,-1).filter(x=>pw(x)<=f.n):o.field.filter(x=>pw(x)<=f.n);
   if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=f.t==='P_STEAL_MIN'&&cs.length===1?cs[0]:await pick(sk,cs,`「${n}」：奪う相手の札を選ぼう`,'この札を奪う'); const from=grabCard(t.u); after=()=>flySteal(t.u,from); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
   else say(`「${n}」：奪える札がない`);
  }
@@ -244,7 +260,7 @@ async function kill(list){
 }
 async function doAttack(sk,u){
  const s=G[sk],ok=opp(sk),o=G[ok],a=s.field.find(c=>c.u===u);
- if(!a) return;
+ if(!a||atkStop(a)) return;
  for(let n=1;n<=2;n++){
   G.atk=a.u;
   say(`${nm(sk)}の「${C[a.id].n}」（パワー${pw(a)}）が攻撃！`);
@@ -276,7 +292,11 @@ async function doAttack(sk,u){
    }
   }
   if(!b){ say(`${nm(ok)}はブロックしない。ライフ-1`); render(); await hitStop(a.u,$(`#${ok}bar .dots`)); hurt(ok,1); render(); await wait(800); }
-  else { say(`「${C[b.id].n}」（パワー${pw(b)}）がブロック！`); render(); await wait(700); await fight(a,b); }
+  else {
+   say(`「${C[b.id].n}」（パワー${pw(b)}）がブロック！`); render(); await wait(700);
+   if(f&&f.t==='A_BLOCKED_DIS'){ await burst(C[a.id].n,fxText(f),a.u,'fx'); discard(C[a.id].n,ok,f.n); render(); await wait(700); }
+   await fight(a,b);
+  }
   G.atk=null; render();
   if(G.over) break;
   if(n===1&&s.field.includes(a)&&has(a,'狂乱')){

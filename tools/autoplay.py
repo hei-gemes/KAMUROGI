@@ -102,12 +102,12 @@ STEP_JS = """
   const P = c => window.__dbg.pw(c);
   if (SMART && m === 'act') {
     const free = G.p.field.filter(a => !G.e.field.some(b => !a.sneaky));
-    const unblock = G.p.field.filter(a => window.__dbg.has(a,'隠密') ? !G.e.field.some(b=>window.__dbg.has(b,'隠密')) : G.e.field.length===0);
+    const unblock = G.p.field.filter(a => !d.atkStop(a) && (window.__dbg.has(a,'隠密') ? !G.e.field.some(b=>window.__dbg.has(b,'隠密')) : G.e.field.length===0));
     if (unblock.length) { d.answer({t:'atk', u:unblock[0].u}); return 'act'; }
-    const strong = G.p.field.filter(a => G.e.field.every(b => P(a) > P(b) && !window.__dbg.has(b,'猛毒')));
+    const strong = G.p.field.filter(a => !d.atkStop(a) && G.e.field.every(b => P(a) > P(b) && !window.__dbg.has(b,'猛毒')));
     if (strong.length && G.e.field.length) { d.answer({t:'atk', u:strong[0].u}); return 'act'; }
     if (G.p.field.length < 5 && G.p.hand.length) { const h = G.p.hand.slice().sort((x,y)=>window.__dbg.C[x.id].p - window.__dbg.C[y.id].p); d.answer({t:'play', u:(G.e.bugs>0 ? h[0] : h[h.length-1]).u}); return 'act'; }
-    const f = G.p.field.slice().sort((x,y)=>P(y)-P(x)); d.answer({t:'atk', u:f[0].u}); return 'act';
+    const f = G.p.field.filter(a => !d.atkStop(a)).sort((x,y)=>P(y)-P(x)); d.answer({t:'atk', u:f[0].u}); return 'act';
   }
   if (SMART && m === 'steal') { d.answer(window.__dbg.C[UI.data.c.id].p >= 6 || !!window.__dbg.C[UI.data.c.id].fx); return 'steal'; }
   if (SMART && m === 'block') {
@@ -123,7 +123,7 @@ STEP_JS = """
   if (m === 'act') {
     const opts = [];
     if (G.p.field.length < 5) for (const c of G.p.hand) opts.push({t:'play', u:c.u});
-    for (const c of G.p.field) opts.push({t:'atk', u:c.u});
+    for (const c of G.p.field) if (!d.atkStop(c)) opts.push({t:'atk', u:c.u});
     if (!opts.length) return 'act-no-options!';
     d.answer(pickOne(opts)); return 'act';
   }

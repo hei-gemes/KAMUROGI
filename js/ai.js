@@ -21,18 +21,21 @@ function fxVal(f,sk){
   case 'P_KILL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?1+best(cs)*0.8:0; }
   case 'P_STEAL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?best(cs)*1.4:0; }
   case 'P_KILL_MAX': return o.field.length?2+best(extreme(o.field,1))*0.8:0;
-  case 'P_STEAL_MIN': return o.field.length?best(extreme(o.field,-1))*1.4:0;
+  case 'P_STEAL_MIN': return o.field.length?best(extreme(o.field,-1).filter(x=>pw(x)<=f.n))*1.4:0;
+  case 'P_EAT': { const cs=s.field.filter(x=>C[x.id].fx!==f); return cs.length?Math.max(...cs.map(x=>pw(x)*0.5-val(x)*0.6)):0; }
   case 'P_SWEEP_LE': return o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+val(x)*0.8,0);
   case 'P_SWEEP_GE': return o.field.filter(x=>pw(x)>=f.n).reduce((t,x)=>t+val(x)*0.8,0);
   case 'P_REVIVE': return discBest(s.disc);
   case 'P_ROB': return discBest(o.disc);
   case 'A_DMG': return 3;
   case 'A_DIS': return 2;
+  case 'A_BLOCKED_DIS': return 1;
   case 'A_SWEEP_LE': return 2;
   case 'A_KILL_RND': return 5;
   case 'D_DIS': return 1;
   case 'D_DMG': return 2+(o.life<=f.n?3:0);
   case 'D_KILL': return 2.5;
+  case 'S_NOATK_LE': return 1+o.field.filter(x=>pw(x)<=f.n).length*1.5;
   case 'S_FOES': return f.n*o.field.length;
   case 'S_GRAVE': return f.n*s.disc.length;
   case 'S_MYTURN': return 2;
@@ -47,7 +50,7 @@ function fxVal(f,sk){
 const discBest=ids=>ids.length?Math.max(...ids.map(id=>val(def(id))))*0.8:0;
 function val(c,sk){
  const d=C[c.id];
- let v=d.p;
+ let v=d.p+(c.add||0);
  for(const k of d.k) v+=({狂乱:2,狩猟:1.5,猛毒:d.p<=4?3:2,隠密:2,強靭:c.ex?0:1.5})[k];
  if(d.fx) v+=fxVal(d.fx,sk)-(d.fx.sac&&sk?0.5*d.fx.sac:0);
  return v;
@@ -72,6 +75,7 @@ function atkScore(a){
  let s=0;
  if(f&&f.t==='A_DMG') s+=4+(o.life<=f.n?60:0);
  if(f&&f.t==='A_DIS'&&o.hand.length) s+=1;
+ if(f&&f.t==='A_BLOCKED_DIS'&&o.hand.length&&o.field.length) s+=1;
  if(f&&f.t==='A_SWEEP_LE') s+=o.field.filter(b=>pw(b)<=f.n).length*2;
  if(f&&f.t==='A_KILL_RND'&&o.field.length) s+=o.field.reduce((t,b)=>t+val(b),0)/o.field.length*0.6;
  if(has(a,'狩猟')){
@@ -120,7 +124,7 @@ async function aiAct(){
   if(!e.field.length) sc+=3;
   opts.push({t:'play',u:c.u,sc});
  }
- for(const a of e.field) opts.push({t:'atk',u:a.u,sc:atkScore(a)});
+ for(const a of e.field) if(!atkStop(a)) opts.push({t:'atk',u:a.u,sc:atkScore(a)});
  for(const o of opts) o.sc+=Math.random()*0.8;
  opts.sort((x,y)=>y.sc-x.sc);
  return opts[0];

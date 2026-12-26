@@ -44,8 +44,11 @@ try{ Object.assign(SETTINGS,JSON.parse(localStorage.getItem('kamurogi-settings')
 function saveSettings(){ try{ localStorage.setItem('kamurogi-settings',JSON.stringify(SETTINGS)); }catch(e){} }
 
 function ctrlOf(c){ if(!G) return null; return G.p.field.includes(c)?'p':G.e.field.includes(c)?'e':null; }
+// 塗壁（S_NOATK_LE）が相手の場にいるあいだ、パワーの低い札は攻撃できない。止めている札を返す
+function atkStop(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>{ const f=C[o.id].fx; return f&&f.t==='S_NOATK_LE'&&pw(c)<=f.n; }):undefined; }
+// add＝酒呑童子が喰らった札のパワー。場を離れるとなくなる
 function pw(c){
- const d=C[c.id],sk=ctrlOf(c); let v=d.p;
+ const d=C[c.id],sk=ctrlOf(c); let v=d.p+(c.add||0);
  if(sk){
   if(d.fx&&d.fx.t==='S_MYTURN'&&G.turn===sk) v+=d.fx.n;
   if(d.fx&&d.fx.t==='S_OPTURN'&&G.turn!==sk) v+=d.fx.n;
