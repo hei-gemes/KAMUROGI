@@ -61,36 +61,33 @@
 
 /* 分岐マップ */
 .wrap h2 small{font:700 15px/1 "Zen Maru Gothic",sans-serif;color:var(--dim);margin-left:4px}
-.legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:-6px 0 6px;padding:0;font-size:13px;color:var(--dim)}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 12px;margin:-6px 0 6px;padding:0;font-size:13px;color:var(--dim)}
 .legend li{display:flex;align-items:center;gap:6px}
-.legend .mn,.legend .mn.boss{position:static;width:26px;height:26px;font-size:15px;transform:none;cursor:default;border-width:1.5px}
+.legend .mn,.legend .mn.boss{position:static;width:28px;height:28px;padding:3px;transform:none;cursor:default}
 /* 背景の絵は画面の横幅いっぱい。上と下のふちは、まわりの藍色になじませる */
 .map{position:relative;margin:0 -16px 14px;overflow:hidden}
 .map::before{content:"";position:absolute;inset:0;background:#e6d0a6 url("../img/bg-map.webp") center/cover no-repeat;-webkit-mask-image:linear-gradient(#0000,#000 44px,#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#0000,#000 44px,#000 calc(100% - 28px),#0000)}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .map line{stroke:#6b5846;stroke-width:2;stroke-dasharray:4 5}
 .map line.nx{stroke:#33261c;stroke-width:3;stroke-dasharray:none}
-.map line.on{stroke:var(--shu);stroke-width:3;stroke-dasharray:none}
-.mn{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid #5a6597;background:#2a3463;color:var(--txt);font:400 23px/1 "Yuji Syuku",serif;padding:0;cursor:default}
-.mn.event{background:#3d3366;border-color:var(--fuji);color:#e1d4ff}
-.mn.elite{background:#5b2a2a;border-color:#d0735f;color:#ffd6cb}
-.mn.boss{width:62px;height:62px;font-size:34px;background:var(--wa);color:var(--ink);border-color:#c9b98f}
-/* まだ進めないマスは、うすい色（すかすと下の線が見えるので、色そのものを変える） */
-.map .mn{background:#7c82a3;border-color:#5a6188;color:#f6efdf}
-.map .mn.event{background:#8d7fab;border-color:#6d5f90}
-.map .mn.elite{background:#a96f64;border-color:#884c42}
-.map .mn.done{background:#b3a48b;border-color:#8f7f67;color:#5c4d3a}
-/* 今いるマス：灯のともった提灯。通った道の先に、ここだけ明かりがつく（動かさない＝スマホが熱くならない） */
-.map .mn.cur{z-index:1;opacity:1;width:52px;height:66px;border:0;border-radius:0;color:#3a1509;background:none}
-.map .mn.cur::after{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 66'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.5' cy='.5' r='.6'%3E%3Cstop offset='0' stop-color='%23fff3c9'/%3E%3Cstop offset='.55' stop-color='%23ffcf73'/%3E%3Cstop offset='1' stop-color='%23e8602f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M26 0v6M26 59v7' stroke='%23e3432a' stroke-width='2.5'/%3E%3Cellipse cx='26' cy='33' rx='24' ry='25' fill='url%28%23g%29'/%3E%3Cpath d='M7 18q19 6 38 0M2.5 28q23.5 7 47 0M2.5 39q23.5 7 47 0M7 49q19 6 38 0' fill='none' stroke='%23b5441f' stroke-opacity='.45' stroke-width='1.2'/%3E%3Crect x='14' y='5' width='24' height='6' rx='1.5' fill='%232a1712'/%3E%3Crect x='14' y='55' width='24' height='6' rx='1.5' fill='%232a1712'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-.map .mn.cur.boss{width:70px;height:88px}
-.map .mn.cur::before{content:"";position:absolute;inset:-30px;z-index:-2;border-radius:50%;background:radial-gradient(closest-side,#ffc86699,#ffb04a40 55%,#ffb04a00);pointer-events:none}
-.map .mn.reach{background:#2a3463;border-color:#2a3463}
-.map .mn.reach.event{background:#4a3a80;border-color:#4a3a80}
-.map .mn.reach.elite{background:#7a2a24;border-color:#7a2a24}
-.map .mn.boss,.map .mn.reach.boss{background:var(--wa);color:var(--ink);border-color:#7a5a34}
-.map .mn.reach{cursor:pointer;box-shadow:0 0 0 4px #fff,0 0 0 6px #33261c;animation:pulse 1.6s ease-in-out 2}
+/* マス：和紙の丸の上に絵をのせる（丸があるので、下を通る線は絵にかからない） */
+.mn{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border:0;border-radius:50%;padding:6px;background:#efdfbd;cursor:default}
+.mn img{display:block;width:100%;height:100%;pointer-events:none}
+.mn.boss{width:78px;height:78px;padding:5px}
+/* まだ進めないマスは絵をうすく。通ったマスは小さく、もっとうすく（足跡が主役） */
+.map .mn{background:radial-gradient(closest-side,#eedcb8 72%,#eedcb800)}
+.map .mn img{opacity:.6}
+.map .mn.boss img{opacity:1}
+.map .mn.done{width:34px;height:34px;padding:4px}
+.map .mn.done img{opacity:.35;filter:grayscale(1)}
+/* 今いるマス：カラス。うしろにだけ、ほんのり明かり（動かさない＝スマホが熱くならない） */
+.map .mn.cur{z-index:1;width:64px;height:64px;padding:2px;background:radial-gradient(closest-side,#fff6dc,#ffd98acc 60%,#ffc86600)}
+.map .mn.cur img{opacity:1;filter:none}
+.map .mn.reach{background:#fbf3df;cursor:pointer;box-shadow:0 0 0 4px #fff,0 0 0 6px #33261c;animation:pulse 1.6s ease-in-out 2}
+.map .mn.reach img{opacity:1}
 .map .mn.reach.on{box-shadow:0 0 0 4px var(--shu);animation:none;transform:translate(-50%,-50%) scale(1.15)}
+/* 通った道：カラスの足跡 */
+.ft{position:absolute;width:15px;height:18px;margin:-9px 0 0 -7.5px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 18'%3E%3Cpath d='M7.5 17V1.2M7.5 11.5L2 4.2M7.5 11.5L13 4.2' fill='none' stroke='%231d1613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .mn:focus-visible{outline:3px solid var(--wa);outline-offset:3px}
 @keyframes pulse{50%{box-shadow:0 0 0 7px #fff,0 0 0 9px #33261c}}
 .mapbar{position:sticky;bottom:-32px;z-index:3;margin:16px -16px -32px;padding:12px 16px 20px;background:var(--deep);border-top:1px solid var(--edge);display:flex;align-items:center;gap:12px;min-height:72px}
