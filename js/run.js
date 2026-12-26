@@ -43,7 +43,7 @@ function suspendRun(){
 // あきらめる：セーブを消してタイトルへ（設定で確認をオフにしていても、必ず確認する）
 function quitRun(){ UI.confirm={title:'このランをやめる？',sub:'今の進み具合は消えて、タイトルに戻ります',fn:()=>leaveRun(false),ok:'やめる'}; render(); }
 function leaveRun(keep){
- BID++; UI.res=null; UI.data=null;
+ BID++; UI.res=null; UI.data=null; clearFx();
  if(!keep) clearRun();
  showTitle();
 }

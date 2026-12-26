@@ -34,6 +34,10 @@ addEventListener('resize',()=>{ if(stageNow) placeStage(); });
 const SPARKS={
  play:{n:16,life:0.6,sp:150},
  bug:{n:26,life:0.8,sp:210,rgb:[190,150,255]},
+ hit:{n:22,life:0.5,sp:320,rgb:[255,206,110]},
+ tough:{n:30,life:0.6,sp:340,rgb:[255,226,150]},
+ venom:{n:16,life:0.5,sp:130,rgb:[190,90,255]},
+ heal:{n:18,life:0.8,sp:90,rgb:[150,240,170]},
  kill:{n:30,life:0.8,sp:260,rgb:[255,110,70]},
  boss:{n:40,life:0.9,sp:300,rgb:[190,120,255]},
  jack:{n:54,life:1.2,sp:380,rgb:[190,120,255]},
@@ -84,8 +88,8 @@ function paper(at,sec){
  }
  runSparks();
 }
-// 紫の炎：動いている札（el）を sec 秒のあいだ追いかけて、火の粉を上に流す
-function flameOn(el,sec){ flame={el,left:sec,img:glowOf([165,90,255])}; runSparks(); }
+// 炎：動いているもの（el）を sec 秒のあいだ追いかけて、火の粉を上に流す（色はふつう紫）
+function flameOn(el,sec,rgb){ flame={el,left:sec,img:glowOf(rgb||[165,90,255])}; runSparks(); }
 function flameStep(dt){
  flame.left-=dt;
  if(flame.left<=0||!flame.el.isConnected){ flame=null; return; }
@@ -141,6 +145,6 @@ function sparkFrame(t){
 // 設定の「演出オフ」：光の粒と、札やボタンの動きをすべて止める（判子の文字と説明は、動かさずに出す）
 function applyFx(){
  document.documentElement.classList.toggle('still',!SETTINGS.fx);
- if(!SETTINGS.fx){ stopSparks(); $('#fxo').innerHTML=''; }
+ if(!SETTINGS.fx){ stopSparks(); $('#fxo').innerHTML=''; if(typeof dash!=='undefined') dash=null; }
 }
 applyFx();

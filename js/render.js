@@ -30,6 +30,7 @@ function cls(c){
  if(d.cs&&d.cs.includes(c.u)) a.push('cand');
  if(UI.sel===c.u||UI.info===c.u) a.push('sel');
  if(G.atk===c.u) a.push('atk');
+ if(dash&&dash.u===c.u) a.push('away'); // 体当たりで飛んでいるあいだ（js/fx.js）
  if(c.ex) a.push('ex');
  if(sk&&c.o&&c.o!==sk) a.push('stolen');
  if(G.flash&&G.flash.u===c.u&&Date.now()-G.flash.t<900) a.push('flash');

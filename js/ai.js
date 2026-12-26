@@ -12,7 +12,6 @@ function fxVal(f,sk){
   case 'P_EVEN': return Math.max(0,Math.min(5,o.life)-s.life)*2;
   case 'P_DIS': return o.hand.length?1.5:0;
   case 'P_SEAL': return Math.max(0,...o.field.map(x=>kwOf(x).length))*2;
-  case 'P_BOUNCE': return o.field.length?0.5+best(o.field)*0.4:0;
   case 'P_FEW': return s.field.length+1<o.field.length?2+best(o.field)*0.8:0;
   case 'P_SWAP': return Math.max(-4,(o.life-s.life)*2.5);
   case 'P_SNATCH': return o.hand.length?4*f.n:0;
