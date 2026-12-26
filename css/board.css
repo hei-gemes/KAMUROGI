@@ -1,5 +1,5 @@
 /* 対戦画面とカード */
-#app{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 0 0 1px #0a0f24}
+#app{--hh:131px;position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 0 0 1px #0a0f24}
 .bar{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px;flex:none}
 .bar.hit{animation:shake .45s}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
@@ -26,12 +26,13 @@
 .pend{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .pend .lbl{font-size:13px;font-weight:700;background:var(--deep);border:1px solid var(--edge);padding:2px 10px;border-radius:10px;white-space:nowrap}
 .ban{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);font:400 60px/1 "Yuji Syuku",serif;color:var(--wa);text-shadow:0 0 30px var(--shu),0 3px 0 #000;white-space:nowrap;animation:pop .5s ease-out}
-.hand{flex:none;display:flex;justify-content:center;gap:5px;padding:8px 12px 14px;min-height:118px;background:linear-gradient(#0f163000,#0f1630)}
+/* 手札は扇型：少しずつ重ねて、はしの札ほど傾けて下げる（--a --b --r --d は js/render.js の fanStyle が札ごとに決める。--n は枚数-1） */
+.hand{--w:74px;--span:calc(var(--n,1)*min(var(--w)*.95,(min(100vw,480px) - 28px - var(--w))/var(--n,1)));--g:max(var(--span)/var(--n,1),var(--w)*1.06);flex:none;display:flex;align-items:center;justify-content:center;height:var(--hh);background:linear-gradient(#0f163000,#0f1630)}
 .cd{position:relative;flex:none;width:min(72px,calc((min(100vw,480px) - 48px)/5));aspect-ratio:5/7;border-radius:2.5%/1.7857%;background:#0b0d18;box-shadow:0 2px 0 #00000080,0 6px 12px #0007;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .18s,box-shadow .18s}
-/* 手札が6枚以上になったとき（札が手札に戻る効果など）は、画面からはみ出さないように札を小さくする */
-.hand:has(.cd:nth-child(6)) .cd{width:min(72px,calc((min(100vw,480px) - 50px)/6))}
-.hand:has(.cd:nth-child(7)) .cd{width:min(72px,calc((min(100vw,480px) - 55px)/7))}
-.hand:has(.cd:nth-child(8)) .cd{width:min(72px,calc((min(100vw,480px) - 60px)/8))}
+/* 扇に重ねるため、手札の札は絶対配置。1枚だけのときはまん中 */
+.hand .cd{position:absolute;top:8px;width:var(--w);left:calc(50% - var(--w)/2 - var(--span)/2 + var(--span)*var(--a) + var(--g)*var(--b));transform:translateY(calc(var(--span)/var(--n)*var(--d))) rotate(var(--r));box-shadow:-2px 1px 5px #0008,0 2px 0 #00000080}
+.hand .cd:only-child{left:calc(50% - var(--w)/2)}
+.hand .cd.sel{z-index:1;transform:translateY(-10px) scale(1.12);box-shadow:0 0 0 3px var(--wa),0 12px 18px #000a}
 /* 札の3層：イラスト → 共通の枠（img/card_frame.svg）→ 文字。どれも札いっぱいに重ね、札の幅だけで拡大縮小する */
 .cd>.card-art,.cd>.card-frame,.cd>.card-text{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none}
 .cd>img.card-art{object-fit:cover;object-position:center}
@@ -92,6 +93,7 @@
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#0d1330f7;border-top:2px solid var(--shu);border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;align-items:flex-start;transform:translateY(105%);transition:transform .2s;visibility:hidden}
 .sheet.on{transform:none;visibility:visible}
 .sheet .cd{cursor:default}
+.sheet.up{bottom:calc(var(--hh) + env(safe-area-inset-bottom,0px));padding-bottom:28px;border-radius:16px;border-bottom:1px solid var(--edge);max-height:calc(100% - var(--hh) - var(--nav,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px);overflow-y:auto}
 .sx{flex:1}
 .sx h3{margin:0;font:400 26px/1.1 "Yuji Syuku",serif}
 .sp{margin:4px 0 6px;color:var(--dim);font-size:13px}
@@ -169,6 +171,7 @@
 #app[data-stage=elite]{background:#140908}
 #app[data-stage=boss]{background:#0f0918}
 #app>.bar,#app>.fld,#app>.hand{position:relative;z-index:1}
+#app>.hand.up{z-index:21}
 #app>.mid{z-index:1}
 /* 背景にしめ縄が描かれているので、CSSの縄と紙垂は消し、場の色かぶせもやめる */
 #app[data-stage] .mid::before,#app[data-stage] .mid::after{display:none}

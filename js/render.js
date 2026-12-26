@@ -4,10 +4,11 @@
 /* ---------- 札 ---------- */
 // 札の絵・共通の枠・文字は js/card.js の cardFace で重ねる。ここでは状態の印（消耗など）を足す
 // 'big' の札だけ名前や効果の文字まで出す。それ以外（手札・場・一覧）は小さい表示
-function cardHTML(c,x,noTap){
+// st＝札に直接つける style（手札の扇の位置）
+function cardHTML(c,x,noTap,st){
  const b=C[c.id],inF=ctrlOf(c),v=inF?pw(c):b.p,d=inF?{...b,k:kwOf(c)}:b;
  const fresh=c.t&&Date.now()-c.t<300?' fresh':'';
- return `<div class="cd ${x||''}${d.rnd?' rnd':''}${fresh}" ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
+ return `<div class="cd ${x||''}${d.rnd?' rnd':''}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
 }
 // くわしく見る札：右下に虫眼鏡。押すと札を画面いっぱいに表示（鑑賞用）
 const ZOOM_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
@@ -238,6 +239,31 @@ function renderModal(){
  if(y){ const nb=m.querySelector('.box'); if(nb) nb.scrollTop=y; }
 }
 
+/* ---------- 手札（扇型） ---------- */
+// 札を少しずつ重ねて、扇のように並べる。並べ方の計算は css/board.css の .hand とセット
+// 左に見える幅に朱印（パワー）が出るので、枚数が増えても強さはわかる。選んだ札はまっすぐ持ち上げる
+// 選んだ札の右どなりが隠れて押せなくならないように、そこだけすき間 --g を空けて、ほかの札をつめる
+function fanStyle(i,n,sel){
+ const t=i-(n-1)/2,deg=t*Math.min(3,18/Math.max(1,n-1));
+ const drop=Math.abs(t)*Math.tan(Math.abs(deg)*Math.PI/360);
+ // 左はしからの位置 = 扇の幅×a + すき間×b
+ let a=n>1?i/(n-1):0,b=0;
+ if(n>2&&sel>=0&&sel<n-1){ const k=(i>sel?i-1:i)/(n-2); a=k; b=(i>sel?1:0)-k; }
+ return `--a:${a.toFixed(4)};--b:${b.toFixed(4)};--r:${deg.toFixed(2)}deg;--d:${drop.toFixed(4)}`;
+}
+let handSel=null;
+function renderHand(){
+ const el=$('#hand'),h=G.p.hand,n=h.length,at=UI.sel||UI.info,sel=h.findIndex(c=>c.u===at);
+ el.style.setProperty('--n',Math.max(1,n-1));
+ el.innerHTML=h.map((c,i)=>cardHTML(c,cls(c),false,fanStyle(i,n,sel))).join('')||'<span class="empty">手札なし</span>';
+ // 手札の札を選んでいるあいだは、説明を手札の上に出す。扇が見えたままなので、つづけてほかの札とくらべられる
+ el.classList.toggle('up',sel>=0);
+ $('#sheet').classList.toggle('up',sel>=0);
+ const u=sel>=0?at:null;
+ if(u&&u!==handSel&&fxOn()) play(el.children[sel],[{transform:'none'},{}],{duration:140,easing:'ease-out'});
+ handSel=u;
+}
+
 /* ---------- まとめて描画 ---------- */
 function render(){
  if(G){
@@ -252,7 +278,7 @@ function render(){
   // 6枚目からは2段（1段に5枚まで）
   $('#ef').classList.toggle('two',G.e.field.length>5);
   $('#pf').classList.toggle('two',G.p.field.length>5);
-  $('#hand').innerHTML=G.p.hand.map(c=>cardHTML(c,cls(c))).join('')||'<span class="empty">手札なし</span>';
+  renderHand();
   $('#mid').innerHTML=midHTML();
   const sh=sheetHTML();
   $('#sheet').innerHTML=sh;
