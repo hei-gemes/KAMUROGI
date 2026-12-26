@@ -27,7 +27,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),relic:null,charms:[],pins:[],foe:null,kind:null,ev:null,relicDue:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,pins:[],foe:null,kind:null,ev:null,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -73,8 +73,8 @@ function battleDeck(){
 function startBattle(saved){
  const st=FOES[RUN.foe];
  uid=0; UI.menu=null;
- const b=saved||{turn:Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
- const late=b.turn==='e',pl=late&&charmOn('magatama')?4:3,pb=late&&charmOn('kitsunemen')?3:2;
+ const b=saved||{turn:charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
+ const pl=3,pb=2;
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  // rest＝デッキのうち、この戦いでは使わない札
  const rest=RUN.deck.slice();
@@ -94,7 +94,7 @@ function startBattle(saved){
 
 /* ---------- 報酬とお守り ---------- */
 // ザコ戦・エリート：普通の札から3枚（1枚えらぶ）。ボス：変わり札が1枚だけ（rnd.js）
-// エリートならではのごほうびは、あとで決める
+// エリートは、そのあと呪文を唱えて、お守りを1つ選べる
 const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
 const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
 const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',last:'最後のぬしが消えたあとに、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
@@ -130,14 +130,13 @@ function rareBackHTML(tale,go){
 // 最後のボスのあとは、これで旅がおわり（結果の画面へ）
 function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.includes(RUN.kind)) startChant(); else afterChant(); }
 // 呪文を唱えおわったら（唱えない戦いのあとは、すぐに）、お守りかマップへ
-function afterChant(){ if(RUN.relicDue&&!RUN.relic){ relicSel=null; saveRun('relic'); drawRelic(); } else { RUN.relicDue=false; showMap(); } }
-// 弱めのお守り：まだ持っていないものから1つ選ぶ（id を返す。全部持っていれば null）
-function rollCharm(){ const l=CHARMS.filter(x=>!RUN.charms.includes(x.id)); return l.length?l[rnd(l.length)].id:null; }
-// 弱めのお守りを渡す（id＝CHARMS の id）。渡せたら true。セーブは、このあとの画面でする
-function giveCharm(id){ if(!CHARMS.some(x=>x.id===id)||RUN.charms.includes(id)) return false; RUN.charms.push(id); return true; }
-function drawRelic(){
- showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">1階のぬしを倒したしるしに、お守りを1つ持っていけます。最後まで効果が続きます。</p>${RELICS.map(r=>`<button class="rel${relicSel===r.id?' on':''}" data-relic="${r.id}" aria-pressed="${relicSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="relic-ok" ${relicSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
+function afterChant(){ if(RUN.charmOpts){ charmSel=null; saveRun('charm'); drawCharm(); } else showMap(); }
+// お守りの候補：まだ持っていないものから CHARM_PICKS 個（全部持っていれば null）
+function rollCharms(){ const l=shuffle(CHARMS.map(x=>x.id).filter(id=>!charmOn(id))).slice(0,CHARM_PICKS); return l.length?l:null; }
+function drawCharm(){
+ showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い妖怪を倒したしるしに、お守りを1つ持っていけます。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>CHARMS.find(x=>x.id===id)).map(r=>`<button class="rel${charmSel===r.id?' on':''}" data-charm="${r.id}" aria-pressed="${charmSel===r.id}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${charmSel?'':'disabled'}>このお守りを持っていく</button></div></div>`);
 }
+function takeCharm(){ if(!charmSel) return; RUN.charms.push(charmSel); RUN.charmOpts=null; showMap(); }
 
 function showEnd(win){
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）

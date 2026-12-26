@@ -63,9 +63,20 @@ async function turn(sk){
    const stolen=await doPlay(sk,a.u);
    if(stolen&&!G.over){ again=true; say(`奪われたので、${nm(sk)}はもう1回手番`); render(); await wait(900); }
   } else await doAttack(sk,a.u);
+  await yomi();
   // 追加のプレイ（サルタヒコ）で出した札が奪われていたら、そのぶんの手番
   if(!again&&!G.over&&s.more){ s.more--; again=true; say(`追加の札が奪われたので、${nm(sk)}はもう1回手番`); render(); await wait(900); }
  }
+}
+// お守りが効いたときの演出（u＝光らせる札）
+async function charmFx(id,u){ const x=CHARMS.find(x=>x.id===id); say(`お守り「${x.n}」の力！`); await burst(x.n,x.d,u,'fx'); }
+// 黄泉の手形：手番の行動が終わったとき、相手の捨て札ができていたら、その最初の札を自分の場に出す
+async function yomi(){
+ if(G.over||!G.e.disc.length||G.p.field.length>=FIELD_MAX||!charmOnce('p','yomi')) return;
+ await charmFx('yomi');
+ const c=mk(G.e.disc.shift(),'e'); c.t=Date.now(); G.p.field.push(c);
+ say(`「黄泉の手形」：相手の捨て札から「${C[c.id].n}」を場に出した`);
+ render(); riseUp(c.u); await wait(700);
 }
 async function doPlay(sk,u){
  const s=G[sk],ok=opp(sk),o=G[ok];
@@ -78,8 +89,7 @@ async function doPlay(sk,u){
  await wait(sk==='e'?900:650);
  let stolen=false;
  // 魔除けの鈴：あなたがこの戦いで最初に出す札は、憑依されない
- const ward=sk==='p'&&!s.played&&charmOn('suzu');
- s.played=true;
+ const ward=charmOnce(sk,'suzu');
  if(ward&&o.bugs>0) say(`魔除けの鈴が鳴り、${nm(ok)}は憑依できない`);
  if(!ward&&o.bugs>0&&o.field.length<FIELD_MAX) stolen=ok==='p'?await ask('steal',{c}):aiSteal(c);
  const from=stolen?grabPend():null;
@@ -89,6 +99,7 @@ async function doPlay(sk,u){
   o.bugs--; o.field.push(c);
   say(`${nm(ok)}が憑依！「${C[c.id].n}」を奪った`);
   await burst('憑依',`${nm(ok)}が「${C[c.id].n}」を奪った`,c.u,'bug',from);
+  if(o.hand.length&&charmOnce(sk,'noroi')){ await charmFx('noroi'); discard('呪い返しの札',ok,1); render(); await wait(700); }
   await onPlay(ok,c);
  } else {
   s.field.push(c);
@@ -276,24 +287,28 @@ async function guard(list){
 }
 // by＝倒した札（fight では、札ごとに答える関数）。牛鬼の「自分を倒した札を奪う」で使う
 async function kill(list,by){
- const dead=[],tough=[];
+ const dead=[],tough=[]; let doll=null,back=null;
  list=await guard(list);
  // 強靭をくれる札（アマテラス）が同時に破壊されても耐えられるように、まとめて先に判定する
  const safe=new Set(list.filter(c=>has(c,'強靭')&&!c.ex));
  for(const c of list){
   const sk=ctrlOf(c); if(!sk) continue;
   if(safe.has(c)){ c.ex=true; tough.push(c); continue; }
+  if(charmOnce(sk,'ningyo')){ doll=c; continue; }
   const at=grabCard(c.u);
   G[sk].field.splice(G[sk].field.indexOf(c),1);
   // 化けていた札は、化けた姿の戦死効果を使ってから、もとの札にもどる
   const f=fxOf(c);
-  unmask(c); toDisc(sk,c);
+  unmask(c);
+  if(charmOnce(sk,'hangon')){ back=mk(c.id,c.o); G[sk].hand.push(back); } else toDisc(sk,c);
   dead.push([sk,c,at,f]);
  }
  for(const [sk] of dead) for(const o of G[sk].field){ const f=fxOf(o); if(f&&f.t==='S_AVENGE') o.add=(o.add||0)+f.n; }
  for(const c of tough){ say(`「${C[c.id].n}」は強靭で耐えた（消耗）`); await burst('強靭',`「${C[c.id].n}」は1度だけ破壊に耐えた`,c.u); }
+ if(doll) await charmFx('ningyo',doll.u);
  if(dead.length){ say(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された'); render(); dead.forEach(([,,at])=>crumble(at)); await wait(900); }
  else render();
+ if(back) { await charmFx('hangon'); say(`「反魂香」：「${C[back.id].n}」が手札に戻った`); render(); }
  for(const [sk,c,at,f] of dead){
   if(G.over) return;
   if(f&&f.t==='D_KILL'&&G[opp(sk)].field.length){
@@ -437,14 +452,15 @@ async function finishBattle(){
  render();
  if(win){ const m=$('#mid'); spark('win',{x:m.offsetWidth/2,y:m.offsetTop+m.offsetHeight/2,w:200,h:60}); }
  // 結果はすぐセーブする（勝敗の演出中に閉じても、戦いをやり直せないように）
- // ボスに勝ったら次の階へ（最後の階なら踏破。変わり札をもらってから、結果の画面へ）。1階のボスのあとは、お守りを選べる
+ // ボスに勝ったら次の階へ（最後の階なら踏破。変わり札をもらってから、結果の画面へ）。エリートに勝ったら、お守りを選べる
  let opts=null;
  if(win){
   keepLast();
   if(RUN.kind==='boss'){
    if(RUN.floor>=FLOORS-1) RUN.cleared=true;
-   else { RUN.floor++; newFloor(); if(!RUN.relic) RUN.relicDue=true; }
+   else { RUN.floor++; newFloor(); }
   }
+  if(RUN.kind==='elite') RUN.charmOpts=rollCharms();
   rewardOpts=opts=makeReward(RUN.kind); saveRun('reward');
  }
  else clearRun();
