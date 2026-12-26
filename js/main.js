@@ -41,6 +41,8 @@ function onTap(t){
   else if(go==='map') showMap();
   else if(go==='take'){ if(rewardSel){ if(RUN.cleared) RUN.prize=rewardSel; gainCard(rewardSel,afterReward); } }
   else if(go==='skip') confirmThen('札を加えない？','今回のごほうびは受け取りません',afterReward,'加えない');
+  else if(go==='review') openReview();
+  else if(go==='review-end') closeReview();
   else if(go==='starter-ok') startRun();
   else if(go==='relic-ok'){ if(relicSel){ RUN.relic=relicSel; showMap(); } }
   else if(go==='title') showTitle();

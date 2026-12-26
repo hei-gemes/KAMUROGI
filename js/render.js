@@ -53,11 +53,12 @@ function midHTML(){
  if(UI.mode==='frenzy') b='<button class="btn" data-a="fz-yes">もう一度攻撃</button><button class="btn ghost" data-a="fz-no">ここでやめる</button>';
  if(UI.mode==='target'&&d.skip) b='<button class="btn ghost" data-a="no-pick">'+(d.skip===true?'選ばない':d.skip)+'</button>';
  if(UI.mode==='steal'&&UI.peek) b='<button class="btn" data-a="unpeek">憑依するか決める</button>';
+ if(UI.mode==='review') b='<button class="btn" data-go="review-end">報酬にもどる</button><button class="btn ghost" data-a="menu" data-t="log">記録を見る</button>';
  let pr=d.prompt||(UI.mode==='act'?'札を1枚出すか、場の札で攻撃しよう':'');
  if(['target','hunt','block'].includes(UI.mode)) pr+='（光っている札をタップ）';
  const pend=G.pend&&!(UI.mode==='steal'&&UI.peek)?`<div class="pend">${cardHTML(G.pend.c,'big',true)}<span class="lbl">${nm(G.pend.by)}が出した札</span></div>`:'';
- const ban=G.res?`<div class="ban">${G.res==='win'?'勝利':'敗北'}</div>`:'';
- return `<div class="msg">${G.msg||''}</div>${pr?`<div class="prm">${pr}</div>`:''}${b?`<div class="btns">${b}</div>`:''}${pend}${ban}`;
+ const ban=G.res&&UI.mode!=='review'?`<div class="ban">${G.res==='win'?'勝利':'敗北'}</div>`:'';
+ return `<div class="msg">${UI.mode==='review'?`決着：${winWhy(G)}`:G.msg||''}</div>${pr?`<div class="prm">${pr}</div>`:''}${b?`<div class="btns">${b}</div>`:''}${pend}${ban}`;
 }
 function findU(u){
  if(!G) return null;
@@ -217,7 +218,7 @@ function deckTab(){
  return `${tip}${charm}${cardRow(ids)}${spellListHTML()}`;
 }
 function logTab(){
- return `<ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
+ return `<p class="note">新しい順に並んでいます。</p><ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
 }
 // 戦い以外の画面（デッキ選びなど）で、札をタップしたときの説明
 function lookHTML(){

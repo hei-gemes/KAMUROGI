@@ -47,7 +47,8 @@ function kwOf(c){
 }
 const has=(c,k)=>kwOf(c).includes(k);
 
-let RUN=null,G=null,uid=0,rewardOpts=[],rewardSel=null,relicSel=null,starterSel=null;
+// lastG＝勝った戦いの、決着したときの状態の写し。報酬の画面から場と記録を見返すのに使う（run.js の openReview）
+let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,relicSel=null,starterSel=null;
 // mode=入力待ちの種類 sel=選んだ札 info=詳細表示中の札 confirm=確認ダイアログ menu=右上のアイコンで開く画面（マップ・デッキ・メニュー） peek=憑依の判断中に盤面を見る
 // look=戦い以外の画面で、札のくわしい説明を出している札の種類 learn=手に入れたばかりの呪文を見せている札
 const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false,look:null,zoom:null,learn:null};
@@ -89,7 +90,7 @@ function unmask(c){ if(c.real){ c.id=c.real; delete c.real; } }
 // 場の札 c の身代わりになれる札（out＝いっしょに破壊される札は、なれない）
 function guardOf(c,out){ const sk=ctrlOf(c); return sk&&G[sk].field.find(x=>{ const f=x!==c&&!out.includes(x)&&fxOf(x); return f&&f.t==='S_GUARD'; }); }
 const nm=k=>k==='p'?'あなた':G.e.name;
-function say(t){ G.msg=t; G.log.push(t); if(G.log.length>80) G.log.shift(); }
+function say(t){ G.msg=t; G.log.push(t); if(G.log.length>300) G.log.shift(); }
 function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop(),s.key)); }
 // hit＝ライフが減った記録（from→to）。描き直したときに、割れる演出を1回だけ出す（js/fx.js の lifeBreak）
 function hurt(sk,n){ const from=G[sk].life; G[sk].life=Math.max(0,from-n); G.hit={sk,t:Date.now(),from,to:G[sk].life}; if(G[sk].life<=0&&!G.over){ G.over=true; G.loser=sk; } }

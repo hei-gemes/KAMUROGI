@@ -14,7 +14,7 @@ const EV_CARDS=['card','rare']; // 札がもらえるできごと（opts に札�
 function saveRun(phase,extra){
  if(!RUN) return;
  const d={v:SAVE_VER,at:Date.now(),phase,run:JSON.parse(JSON.stringify(RUN))};
- if(phase==='reward') d.opts=rewardOpts.slice();
+ if(phase==='reward') { d.opts=rewardOpts.slice(); d.last=lastG; }
  if(phase==='battle'&&extra) d.battle=extra;
  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){}
 }
@@ -24,6 +24,11 @@ function clearRun(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 // 変わり札の id は、ここで regCard が中身を読み取って C に登録する
 const okIds=a=>Array.isArray(a)&&a.length>0&&a.every(regCard);
 const okInt=(i,max)=>Number.isInteger(i)&&i>=0&&i<max;
+// 勝ったときの場の写し。おかしいところがあれば使わない（見返すボタンが出ないだけで、報酬は選べる）
+function okLast(g){
+ const ids=a=>Array.isArray(a)&&a.every(regCard),cs=a=>Array.isArray(a)&&a.every(c=>c&&regCard(c.id)&&(!c.real||regCard(c.real)));
+ return !!g&&Array.isArray(g.log)&&ids(g.rest)&&[g.p,g.e].every(s=>s&&cs(s.hand)&&cs(s.field)&&ids(s.deck)&&ids(s.disc)&&ids(s.gone));
+}
 function okMap(m){
  if(!m||!FOES[m.boss]||!Array.isArray(m.nodes)||m.nodes.length<2) return false;
  const L=m.nodes.length;
@@ -42,8 +47,8 @@ function loadRun(){
  const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),relic:RELICS.some(x=>x.id===r.relic)?r.relic:null,
   pins:(Array.isArray(r.pins)?r.pins:[]).filter((i,k,a)=>okInt(i,r.deck.length)&&a.indexOf(i)===k).slice(0,PIN_MAX),
   foe:FOES[r.foe]?r.foe:null,kind:NODE[r.kind]?r.kind:null,ev:null,relicDue:!!r.relicDue,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
- const out={phase:d.phase,run,opts:null,battle:null};
- if(d.phase==='reward') out.opts=okIds(d.opts)?d.opts.slice(0,3):null;
+ const out={phase:d.phase,run,opts:null,battle:null,last:null};
+ if(d.phase==='reward'){ out.opts=okIds(d.opts)?d.opts.slice(0,3):null; out.last=okLast(d.last)?d.last:null; }
  if(d.phase==='battle'){
   const b=d.battle;
   out.battle=b&&okIds(b.pDeck)&&okIds(b.eDeck)&&(b.turn==='p'||b.turn==='e')?{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()}:null;
@@ -69,7 +74,7 @@ function saveLabel(s){
 function resumeRun(){
  const s=loadRun();
  if(!s){ showTitle(); return; }
- RUN=s.run; mapSel=null;
+ RUN=s.run; mapSel=null; lastG=s.last;
  if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=makeReward(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
  else if(s.phase==='relic'){ relicSel=null; saveRun('relic'); drawRelic(); }
  else if(s.phase==='battle') startBattle(s.battle);

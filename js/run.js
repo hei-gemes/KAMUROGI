@@ -37,7 +37,7 @@ function askRestart(){ UI.confirm={title:'はじめから遊ぶ？',sub:'今の�
 /* ---------- ランの途中でやめる（メニューから） ---------- */
 // 中断：セーブを残してタイトルへ（戦いの途中なら、次はその戦いの最初から）
 function suspendRun(){
- const sub=G?'「つづきから」で再開できます。この戦いは最初からやり直しになります':'「つづきから」で、ここから再開できます';
+ const sub=G&&UI.mode!=='review'?'「つづきから」で再開できます。この戦いは最初からやり直しになります':'「つづきから」で、ここから再開できます';
  UI.confirm={title:'中断してタイトルへ？',sub,fn:()=>leaveRun(true),ok:'中断する'}; render();
 }
 // あきらめる：セーブを消してタイトルへ（設定で確認をオフにしていても、必ず確認する）
@@ -106,13 +106,18 @@ function showReward(opts){
  drawReward();
  if(isJack(rewardOpts[0])) jackpot();
 }
+// 勝ったときの場を見るボタン（報酬の画面の下）。古いセーブから再開したときは写しがないので出さない
+const reviewHTML=()=>lastG?`<div class="rvw"><p>決着：${winWhy(lastG)}</p><button class="btn ghost" data-go="review">勝ったときの場と記録を見る</button></div>`:'';
+// 決着したときの場を、対戦の画面で見返す（見るだけ。札をタップすると説明が出る）
+function openReview(){ if(!lastG) return; G=lastG; hideScreen(); UI.mode='review'; UI.data=null; render(); }
+function closeReview(){ G=null; drawReward(); }
 function drawReward(){
  // 変わり札は1枚だけなので、選ばせずにそのまま見せる
  if(isRnd(rewardOpts[0])){
   rewardSel=rewardOpts[0];
-  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div></div>`);
+  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div>${reviewHTML()}</div>`);
  }
- showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div></div>`);
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`);
 }
 // 変わり札を1枚、大きく見せる（ごほうび・「？」マス・祠で共通）
 function rareHTML(id,lead){
