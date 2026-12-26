@@ -114,6 +114,7 @@
 .rare .zw::before{content:"";position:absolute;inset:-46px;border-radius:50%;background:radial-gradient(circle,#ffd45e66,#ffd45e00 68%);pointer-events:none}
 .rare h3{margin:0 0 4px;font:400 26px/1.2 "Yuji Syuku",serif}
 .rare .lead{margin-bottom:12px}
+.rare.jk h2{font:400 34px/1.2 "Yuji Syuku",serif;color:#ffd45e}
 @keyframes rarein{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){.rare .zw{animation:none}}
 .rk{margin:0 0 6px;font-size:13px;line-height:1.45;color:var(--dim)}

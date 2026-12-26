@@ -156,7 +156,7 @@ function drawEvent(){
  }
  showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`);
 }
-function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); flipWith(drawEvent); } }
+function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); flipWith(drawEvent); if(isJack(RUN.ev.opts[0])) jackpot(550); } }
 function chant(){
  const v=($('#spell')||{}).value||'',r=readSpell(v);
  // 同じ札は、1回の旅で1枚まで（強い札1枚の使い回しより、いろいろ集めた人が得をするように）

@@ -104,6 +104,7 @@ function showReward(opts){
  rewardOpts=opts||makeReward(RUN.kind); rewardSel=null;
  saveRun('reward');
  drawReward();
+ if(isJack(rewardOpts[0])) jackpot();
 }
 function drawReward(){
  // 変わり札は1枚だけなので、選ばせずにそのまま見せる
@@ -115,7 +116,7 @@ function drawReward(){
 }
 // 変わり札を1枚、大きく見せる（ごほうび・「？」マス・祠で共通）
 function rareHTML(id,lead){
- return `<div class="rare"><h2>変わり札</h2><p class="lead">${lead}</p>${zoomCardHTML(def(id))}<h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div>`;
+ return `<div class="rare${isJack(id)?' jk':''}"><h2>${isJack(id)?'大当たり！':'変わり札'}</h2><p class="lead">${lead}</p>${zoomCardHTML(def(id))}<h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div>`;
 }
 // 裏向きの変わり札（「？」マス）。札かボタンを押すとめくれる
 function rareBackHTML(tale,go){

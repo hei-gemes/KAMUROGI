@@ -1,4 +1,4 @@
-// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、ライフが割れる、ヒットストップ
+// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、大当たり、ライフが割れる、ヒットストップ
 // 決まり：どれも1〜2秒で必ず終わる。終わったら要素を消し、画面の描き直しを残さない（スマホが熱くならないように）
 // ・動かすのは、なるべく transform と opacity だけ（GPUだけで動くので軽い）。ずっと続く動きは作らない
 // ・設定の「演出オフ」、端末の「視差効果を減らす」、画面が裏にあるときは、何も出さない
@@ -112,6 +112,21 @@ function flipWith(draw){
  play(cd,[{transform:P+'rotateY(-90deg) scale(1.12)',easing:'cubic-bezier(.2,.9,.3,1.2)'},{transform:P+'rotateY(0) scale(1)'}],{duration:460,delay:half,fill:'backwards'});
  play(glow,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.7)'}],{duration:900,delay:half-150,fill:'both'},()=>glow.remove());
  play(ray,[{opacity:0,transform:'rotate(0) scale(.4)'},{opacity:1,transform:'rotate(25deg) scale(1)',offset:.35},{opacity:0,transform:'rotate(70deg) scale(1.15)'}],{duration:total-half,delay:half-100,fill:'both'},()=>ray.remove());
+}
+
+/* ---------- 5b. 大当たり（キーワード3個の変わり札）：後光がさし、「大当たり」の判子がドンと押される ---------- */
+// delay＝札がめくられるのを待つ時間。1.8秒ほどで終わって要素を消す（見出しの「大当たり！」は残る）
+function jackpot(delay=0){
+ const z=fxOn()&&scr.querySelector('.rare .zw');
+ if(!z) return;
+ const add=(tag,cls,txt)=>{ const e=document.createElement(tag); e.className=cls; if(txt) e.textContent=txt; return e; };
+ const ray=add('i','jk-ray'),ring=add('i','jk-ring'),seal=add('b','jk-seal','大当たり');
+ z.prepend(ray); z.append(ring,seal);
+ play(ray,[{opacity:0,transform:'rotate(0) scale(.3)'},{opacity:1,transform:'rotate(30deg) scale(1)',offset:.25},{opacity:1,transform:'rotate(70deg) scale(1.05)',offset:.7},{opacity:0,transform:'rotate(100deg) scale(1.2)'}],{duration:1800,delay,fill:'both'},()=>ray.remove());
+ const hit=delay+380;
+ play(seal,[{opacity:0,transform:'rotate(-24deg) scale(3)',easing:'ease-in'},{opacity:1,transform:'rotate(-10deg) scale(.92)',offset:.16},{opacity:1,transform:'rotate(-10deg) scale(1)',offset:.24},{opacity:1,transform:'rotate(-10deg) scale(1)',offset:.85},{opacity:0,transform:'rotate(-10deg) scale(1.08)'}],{duration:1400,delay:hit-220,fill:'both'},()=>seal.remove());
+ play(ring,[{opacity:.9,transform:'scale(.4)'},{opacity:0,transform:'scale(1.9)'}],{duration:520,delay:hit,fill:'both',easing:'ease-out'},()=>ring.remove());
+ shake(9,hit);
 }
 
 /* ---------- 6. ライフが減る：玉がパリッと割れて、「-1」が浮かんで消える ---------- */
