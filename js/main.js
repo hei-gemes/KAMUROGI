@@ -15,7 +15,6 @@ function onTap(t){
  if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
  // マップ・「？」マス・報酬・お守り・デッキ編成
  if(ds.node!==undefined) return selectNode(+ds.node);
- if(ds.evpick){ evSel=ds.evpick; return drawEvent(); }
  if(ds.burn!==undefined){ evSel=evSel===ds.burn?null:ds.burn; const y=scr.scrollTop; drawEvent(); scr.scrollTop=y; return; }
  if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
@@ -36,6 +35,9 @@ function onTap(t){
   else if(go==='ev-leave') confirmThen('このまま進む？','ここでは何も受け取りません',eventDone,'進む');
   else if(go==='burn-ok'){ if(evSel!=null){ const i=+evSel; confirmThen('この札を手放す？',`「${C[RUN.deck[i]].n}」がデッキからなくなります`,()=>{ burnCard(i); eventDone(); },'手放す'); } }
   else if(go==='chant') chant();
+  else if(go==='prank-ok') prank();
+  else if(go==='tea-ok') drinkTea();
+  else if(go==='ev-next') eventDone();
   else if(go==='ambush') startAmbush();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
@@ -88,7 +90,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-evpick],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-relic],[data-tab],[data-mi],[data-pin],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }

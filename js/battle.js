@@ -437,6 +437,7 @@ async function finishBattle(){
  let opts=null;
  if(win){
   keepLast();
+  RUN.warm=!!G.p.warm; // 茶屋のぬくもりは、ライフが減っていなければ次の戦いにも続く
   if(RUN.kind==='boss'){
    if(RUN.floor>=FLOORS-1) RUN.cleared=true;
    else { RUN.floor++; newFloor(); if(!RUN.relic) RUN.relicDue=true; }

@@ -114,7 +114,7 @@ function showMap(){
  showScreen(`<div class="wrap"><h2>${RUN.floor+1}階<small>／${FLOORS}階</small></h2><p class="lead">下から上へ進み、いちばん上のボスを倒すと次の階へ。この階のボス：${boss.name}</p>
 ${legendHTML()}
 ${mapHTML()}
-<div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${relic?`<span>お守り：${relic.n}（${relic.d}）</span>`:''}</div><div class="strip">${strip}</div>
+<div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${relic?`<span>お守り：${relic.n}（${relic.d}）</span>`:''}${RUN.warm?'<span>茶屋のぬくもり（ライフが減るまで、ライフ+1）</span>':''}</div><div class="strip">${strip}</div>
 <div class="btns"><button class="btn ghost" data-go="edit">デッキ編成</button></div><p class="note">戦いでは、デッキから10枚を使います。固定した札は必ず入り、残りはランダムです。</p>
 <div class="mapbar">${bar}</div></div>`);
  // 進めるマスが見えるところまでスクロール
@@ -144,11 +144,16 @@ function enterNode(i){
 
 /* ---------- 「？」マス ---------- */
 function startEvent(){
- const w={...EVENTS};
- if(RUN.deck.length<=10){ w.card+=w.burn; w.burn=0; } // デッキが10枚以下なら手放せないので、札を拾うほうに
+ const w={...EVENTS},tg=RUN.deck.map((id,i)=>i).filter(i=>!isRnd(RUN.deck[i])); // いたずらされるのは、普通の札だけ
+ const skip=k=>{ w.prank+=w[k]; w[k]=0; }; // 今は起こせないものは、いたずらに回す（変わり札が出やすくならないように）
+ if(RUN.deck.length<=10) skip('burn'); // デッキが10枚以下なら手放せない
+ if(RUN.warm) skip('tea'); // 茶屋のぬくもりは重ねられない
+ if(!tg.length) w.prank=0;
  if(RUN.lastEv) w[RUN.lastEv]=0; // 直前の「？」と同じできごとは出さない
  const k=RUN.lastEv=wpick(w);
- RUN.ev={k,tale:rnd(RND_TALES.length),open:false,opts:k==='card'?pickRewardOpts().slice(0,2):k==='rare'?[rollCard('event')]:null};
+ RUN.ev={k,tale:rnd(RND_TALES.length),open:false,opts:k==='rare'?[rollCard('event')]:null};
+ // どの札が何に変わるかは、入ったときに決めておく（閉じて開いても、選び直しにならないように）
+ if(k==='prank'){ const at=pickOf(tg); RUN.ev.at=at; RUN.ev.to=pickOf(Object.keys(C).filter(id=>id!==RUN.deck[at])); }
  evSel=null; evMsg='';
  saveRun('event');
  drawEvent();
@@ -156,9 +161,7 @@ function startEvent(){
 function drawEvent(){
  const ev=RUN.ev;
  let body='';
- if(ev.k==='card'){
-  body=`<h2>道ばたの札</h2><p class="lead">古い札が2枚落ちている。1枚だけ持っていけそうだ。</p><div class="picks two">${ev.opts.map(id=>{const d=C[id];return `<button class="pick${evSel===id?' on':''}" data-evpick="${id}" aria-pressed="${evSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="ev-take" ${evSel?'':'disabled'}>この札を持っていく</button><button class="btn ghost" data-go="ev-leave">何も持たずに進む</button></div>`;
- } else if(ev.k==='rare'){
+ if(ev.k==='rare'){
   // まず裏向きで見せて、めくったら中身がわかる
   evSel=ev.open?ev.opts[0]:null;
   body=!ev.open?`${rareBackHTML(RND_TALES[ev.tale],'ev-flip')}<div class="btns"><button class="btn" data-go="ev-flip">札をめくる</button><button class="btn ghost" data-go="ev-leave">触らずに進む</button></div>`
@@ -166,6 +169,13 @@ function drawEvent(){
  } else if(ev.k==='burn'){
   const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
   body=`<h2>お焚き上げ</h2><p class="lead">火の燃える寺に着いた。デッキの札を1枚、お焚き上げして手放せる。デッキが絞れて、ほしい札を引きやすくなる。</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=evSel===String(i);return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-burn="${i}" aria-pressed="${on}">${on?'選択中':'選ぶ'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><button class="btn" data-go="burn-ok" ${evSel!=null?'':'disabled'}>この札を手放す</button><button class="btn ghost" data-go="ev-leave">手放さずに進む</button></div>`;
+ } else if(ev.k==='prank'){
+  // ev.open＝いたずらされたあと（デッキの中身はもう変わっている）
+  const show=id=>`${zoomCardHTML(def(id))}<h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div>`;
+  body=!ev.open?`<div class="rare plain"><h2>座敷童子のいたずら</h2><p class="lead">座敷童子が「${C[RUN.deck[ev.at]].n}」を指さして笑っている。いたずらさせると、この札が別の普通の札に変わる。何になるかは、変わるまでわからない。</p>${show(RUN.deck[ev.at])}</div><div class="btns"><button class="btn" data-go="prank-ok">いたずらさせる</button><button class="btn ghost" data-go="ev-leave">断って進む</button></div>`
+   :`<div class="rare plain"><h2>札が変わった！</h2><p class="lead">座敷童子は笑いながら消えた。手もとには「${C[ev.to].n}」が残っている。</p>${show(ev.to)}</div><div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`;
+ } else if(ev.k==='tea'){
+  body=`<h2>茶屋でひと休み</h2><p class="lead">峠の茶屋で、温かいお茶をごちそうになった。</p><p class="hint">次の戦いから、ライフが1多い状態で始まる。戦いに勝っても、ライフが減らないかぎり続く。1つでも減ったら、そこで終わり。</p><div class="btns"><button class="btn" data-go="tea-ok">お茶を飲んで進む</button></div>`;
  } else if(ev.k==='shrine'){
   // 呪文が通ると、opts に札が入る（spell.js の readSpell）
   evSel=ev.opts?ev.opts[0]:null;
@@ -186,6 +196,14 @@ function chant(){
  drawEvent();
  const inp=$('#spell'); if(inp) inp.value=v;
 }
+// 座敷童子のいたずら：札を入れかえて、何になったかを見せる（固定していた札なら、固定は外れる）
+function prank(){
+ const ev=RUN.ev;
+ if(!ev||ev.k!=='prank'||ev.open) return;
+ RUN.deck[ev.at]=ev.to; RUN.pins=RUN.pins.filter(x=>x!==ev.at); ev.open=true;
+ saveRun('event'); drawEvent();
+}
+function drinkTea(){ RUN.warm=true; eventDone(); }
 function burnCard(i){
  RUN.deck.splice(i,1);
  RUN.pins=RUN.pins.filter(x=>x!==i).map(x=>x>i?x-1:x);
