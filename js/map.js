@@ -60,23 +60,41 @@ function reachable(){
 
 /* ---------- マップ画面 ---------- */
 const ROW_H=66;
+// 背景の絵（img/bg-map.webp）の見せ場：上は山と鳥居、下は里。マスで隠れないように、上下をあけておく（px）
+const MAP_TOP=96,MAP_BOTTOM=44;
+// マスの絵（img/map/<種類>.webp、今いるマスはカラス crow）
+const nodeIcon=k=>`<img src="img/map/${k}.webp" alt="" draggable="false">`;
+// 通った道につける、カラスの足跡。from から to（横は%、縦はpx）へ、左右の足を交互に置く
+// 向きと間隔は、マップの幅が390pxのときの長さで決める（幅が少し違っても見た目はほぼ同じ）
+function crowSteps(x1,y1,x2,y2){
+ const dx=(x2-x1)*3.9,dy=y2-y1,len=Math.hypot(dx,dy),a=17,b=len-26; // 両はしは、マスの絵のぶんあける
+ const n=Math.max(2,Math.round((b-a)/14)+1),deg=Math.atan2(dx,-dy)*180/Math.PI;
+ return Array.from({length:n},(_,i)=>{
+  const t=(a+(b-a)*i/(n-1))/len;
+  return `<i class="ft" style="left:${(x1+(x2-x1)*t).toFixed(2)}%;top:${(y1+dy*t).toFixed(1)}px;transform:rotate(${deg.toFixed(1)}deg) translateX(${i%2?5:-5}px)"></i>`;
+ }).join('');
+}
 // view＝見るだけ（右上のアイコンから開いたとき。マスは選べない）
 function mapHTML(view){
- const ns=RUN.map.nodes,H=(MAP_ROWS+1)*ROW_H+16,reach=reachable();
+ const ns=RUN.map.nodes,H=MAP_TOP+(MAP_ROWS+1)*ROW_H+MAP_BOTTOM,reach=reachable();
  // 少しだけ左右にずらして、手書きの地図っぽくする
  const X=(n,i)=>n.t==='boss'?50:(n.c+0.5)*100/MAP_COLS+((i*37)%7-3)*1.1;
- const Y=n=>H-8-ROW_H/2-n.r*ROW_H;
+ const Y=n=>H-MAP_BOTTOM-ROW_H/2-n.r*ROW_H;
  const walked=(a,b)=>{const k=RUN.path.indexOf(a);return k>=0&&RUN.path[k+1]===b;};
- const lines=ns.flatMap((n,i)=>n.nx.map(j=>`<line x1="${X(n,i)}" y1="${Y(n)}" x2="${X(ns[j],j)}" y2="${Y(ns[j])}" class="${walked(i,j)?'on':RUN.pos===i?'nx':''}" vector-effect="non-scaling-stroke"/>`)).join('');
+ let steps='';
+ const lines=ns.flatMap((n,i)=>n.nx.map(j=>{
+  const p=[X(n,i),Y(n),X(ns[j],j),Y(ns[j])];
+  if(walked(i,j)){ steps+=crowSteps(...p); return ''; }
+  return `<line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" class="${RUN.pos===i?'nx':''}" vector-effect="non-scaling-stroke"/>`;
+ })).join('');
  const btns=ns.map((n,i)=>{
   const st=RUN.path.includes(i)?(i===RUN.pos?'cur':'done'):reach.includes(i)?'reach':'';
-  const g=n.t==='boss'?FOES[RUN.map.boss].g:NODE[n.t].g;
   const lab=`${n.t==='boss'?'ボス：'+FOES[RUN.map.boss].name:NODE[n.t].n}${st==='reach'?'（進める）':st==='cur'?'（今いるところ）':''}`;
-  return `<button class="mn ${n.t} ${st}${!view&&mapSel===i?' on':''}" style="left:${X(n,i)}%;top:${Y(n)}px" ${st==='reach'&&!view?`data-node="${i}"`:'tabindex="-1"'} aria-label="${lab}">${g}</button>`;
+  return `<button class="mn ${n.t} ${st}${!view&&mapSel===i?' on':''}" style="left:${X(n,i)}%;top:${Y(n)}px" ${st==='reach'&&!view?`data-node="${i}"`:'tabindex="-1"'} aria-label="${lab}">${nodeIcon(st==='cur'?'crow':n.t)}</button>`;
  }).join('');
- return `<div class="map${view?' view':''}" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${btns}</div>`;
+ return `<div class="map${view?' view':''}" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${steps}${btns}</div>`;
 }
-const legendHTML=()=>`<ul class="legend">${Object.keys(NODE).map(k=>`<li><span class="mn ${k}">${k==='boss'?FOES[RUN.map.boss].g:NODE[k].g}</span>${NODE[k].n}</li>`).join('')}</ul>`;
+const legendHTML=()=>`<ul class="legend">${[...Object.keys(NODE).map(k=>[k,NODE[k].n]),['crow','今ここ']].map(([k,n])=>`<li><span class="mn ${k}">${nodeIcon(k)}</span>${n}</li>`).join('')}</ul>`;
 // 今いるマス（まだなら進めるマス）が見えるところまで、box の中をスクロール
 function scrollToHere(box){
  const el=box.querySelector('.map .mn.on')||box.querySelector('.map .mn.reach')||box.querySelector('.map .mn.cur');
