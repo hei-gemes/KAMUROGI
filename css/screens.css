@@ -1,6 +1,10 @@
 /* タイトル・マップ・「？」マス・報酬・お守り・結果の画面 */
 #scr{position:absolute;inset:0;z-index:40;overflow:auto;display:none;padding:28px 16px 32px}
 #scr.on{display:block}
+/* 戦いに勝ったあと：しめ縄の絵。中身をスクロールしても、絵は動かない */
+#scr.win{background:#0b0b0d url("../img/bg-reward.webp") top center/cover no-repeat}
+/* 見出しが、しめ縄と紙垂（しで）に重ならない高さまで下げる */
+#app.run #scr.win{padding-top:calc(max(7.2vh,min(13.5vw,65px)) + 4px)}
 .ttl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .ttl h1{margin:0;font:400 58px/1.05 "Yuji Syuku",serif;letter-spacing:.04em}
 .ttl .sub{margin:0;color:var(--dim)}
