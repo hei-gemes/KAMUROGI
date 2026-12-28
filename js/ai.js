@@ -168,7 +168,7 @@ function playScore(c){
 // サルタヒコの効果で、追加で出す札
 const aiExtra=()=>G.e.hand.reduce((b,c)=>playScore(c)>playScore(b)?c:b);
 async function aiAct(){
- await wait(800);
+ await beat(800);
  const e=G.e,opts=[];
  if(e.field.length<FIELD_MAX) for(const c of e.hand){
   opts.push({t:'play',u:c.u,sc:playScore(c)+(e.field.length?0:3)});

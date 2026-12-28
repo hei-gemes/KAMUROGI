@@ -63,10 +63,16 @@ const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:nu
 const mk=(id,o)=>({u:++uid,id,o,ex:false,t:0});
 
 // 設定（このブラウザにだけ保存）
-// confirm=決定の前に確認を出す fx=演出（光の粒や動き）を出す
-const SETTINGS={confirm:true,fx:true};
+// confirm=決定の前に確認を出す fx=演出（光の粒や動き）を出す pace=相手の行動の速さ（PACE のどれか）
+const SETTINGS={confirm:true,fx:true,pace:'normal'};
 try{ Object.assign(SETTINGS,JSON.parse(localStorage.getItem('kamurogi-settings')||'{}')); }catch(e){}
 function saveSettings(){ try{ localStorage.setItem('kamurogi-settings',JSON.stringify(SETTINGS)); }catch(e){} }
+
+// 相手の行動の速さ。k＝「〇〇が〇〇した」を見せておく長さの倍率
+const PACE={slow:{n:'ゆっくり',k:1.8},normal:{n:'ふつう',k:1},fast:{n:'はやい',k:.65}};
+// 相手（G.by＝今行動している側）の行動のあいだだけ、長さを変える。自分の行動は、いつも同じ速さ
+const paceOf=()=>G&&G.by==='e'?(PACE[SETTINGS.pace]||PACE.normal).k:1;
+const beat=ms=>wait(ms*paceOf());
 
 function ctrlOf(c){ if(!G) return null; return G.p.field.includes(c)?'p':G.e.field.includes(c)?'e':null; }
 // 塗壁（S_NOATK_LE）が相手の場にいるあいだ、パワーの低い札は攻撃できない。止めている札を返す
@@ -98,7 +104,8 @@ function guardOf(c,out){ const sk=ctrlOf(c); return sk&&G[sk].field.find(x=>{ co
 // 指名されていないとき、攻撃役 a をブロックできる札（隠密は、隠密を持つ札だけ）
 const blockersOf=a=>G[opp(ctrlOf(a))].field.filter(x=>!has(a,'隠密')||has(x,'隠密'));
 const nm=k=>k==='p'?'あなた':G.e.name;
-function say(t){ G.msg=t; G.log.push(t); if(G.log.length>300) G.log.shift(); }
+// 記録（G.log）の1行：t＝文 by＝だれの行動か（記録の色） h＝ここから新しい区切り（手番のはじまり・決着）
+function say(t,h){ G.msg=t; G.log.push({t,by:G.by,h:!!h}); if(G.log.length>300) G.log.shift(); }
 function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop(),s.key)); }
 // hit＝ライフが減った記録（from→to）。描き直したときに、割れる演出を1回だけ出す（js/fx.js の lifeBreak）
 function hurt(sk,n){ if(n>0&&G[sk].warm){ G[sk].warm=false; say('茶屋のぬくもりが消えた'); } const from=G[sk].life; G[sk].life=Math.max(0,from-n); G.hit={sk,t:Date.now(),from,to:G[sk].life}; if(G[sk].life<=0&&!G.over){ G.over=true; G.loser=sk; } }

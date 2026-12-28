@@ -132,7 +132,7 @@ async function charms(){
 /* ---------- 2) でたらめな対戦 ---------- */
 const effects=new Set();
 function check(where){
- const g=T.G(),all=[g.p,g.e],bad=m=>assert.fail(`${where}：${m}\n${g.log.slice(-12).join('\n')}`);
+ const g=T.G(),all=[g.p,g.e],bad=m=>assert.fail(`${where}：${m}\n${g.log.slice(-12).map(l=>l.t).join('\n')}`);
  const n=all.reduce((t,s)=>t+s.deck.length+s.hand.length+s.field.length+s.disc.length,0)+(g.pend?1:0);
  if(n!==20) bad(`札が${n}枚ある`);
  const us=all.flatMap(s=>[...s.hand,...s.field]).map(c=>c.u);
@@ -157,7 +157,7 @@ async function battles(n){
   T.set(g); T.setRUN({charms:T.CHARMS.map(x=>x.id).filter(()=>Math.random()<0.5)}); T.refill(g.p); T.refill(g.e);
   let steps=0;
   T.ask=async(m,d)=>{
-   if(++steps>600) assert.fail('対戦が終わらない\n'+g.log.slice(-20).join('\n'));
+   if(++steps>600) assert.fail('対戦が終わらない\n'+g.log.slice(-20).map(l=>l.t).join('\n'));
    kinds[m]=(kinds[m]||0)+1; turns++;
    check(m);
    const a=g.atk&&[...g.p.field,...g.e.field].find(c=>c.u===g.atk);

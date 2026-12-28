@@ -25,7 +25,7 @@ STEP_JS = """
     const q = s => scr.querySelector(s);
     const cf = document.querySelector('#modal.on [data-a=cf-ok]');
     if (cf) { cf.click(); return 'cf'; }
-    // ui モード：ときどき上の帯のアイコン（お守り・マップ・デッキ・メニュー）を開いて閉じ、もとの画面が変わっていないかを確かめる
+    // ui モード：ときどき上の帯のアイコン（お守り・マップ・持ち物・メニュー）を開いて閉じ、もとの画面が変わっていないかを確かめる
     if (window.__ui && d.RUN && !d.RUN.done && Math.random() < 0.2) {
       const nv = [...document.querySelectorAll('#nav button')], before = scr.innerHTML, learn = d.UI.learn;
       if (nv.length !== (d.RUN.charms.length ? 4 : 3)) return 'nav-missing!';
@@ -52,7 +52,7 @@ STEP_JS = """
       q('[data-go=review]').click();
       const card = document.querySelector('#pf .cd, #ef .cd, #hand .cd');
       const ok = d.G && !scr.classList.contains('on') && (!card || (card.click(), click('#sheet.on [data-a=close]')))
-        && click('#mid [data-a=menu]') && document.querySelectorAll('#modal .lg li').length > 1 && click('#modal [data-a=x]') && click('#mid [data-go=review-end]');
+        && click('#mid [data-a=menu]') && document.querySelectorAll('#modal .lgs').length > 1 && click('#modal [data-a=x]') && click('#mid [data-go=review-end]');
       return !ok || d.G || scr.innerHTML !== before ? 'review-bad!' : 'review';
     }
     if (q('.rare') && q('[data-go=ev-take]')) { q(Math.random() < 0.2 ? '[data-go=ev-leave]' : '[data-go=ev-take]').click(); return 'ev-rare'; }
@@ -90,7 +90,7 @@ STEP_JS = """
     const click = s => { const el = qa(s); if (!el) return false; el.click(); return true; };
     if (qa('#modal.on [data-a=cf-ok]')) { click('#modal [data-a=cf-ok]'); return 'cf'; }
     if (UI.menu) { if (Math.random()<0.5) { const ts=[...document.querySelectorAll('#modal [data-tab]')]; if (ts.length) ts[Math.floor(Math.random()*ts.length)].click(); const mi=document.querySelector('#modal [data-mi]'); if (mi) mi.click(); } if (Math.random()<0.5) click('#modal [data-a=x]'); else qa('#modal').click(); return 'menu'; }
-    if (Math.random() < 0.05 && m !== 'none') { const nv = [...document.querySelectorAll('#nav button')]; nv[Math.floor(Math.random()*nv.length)].click(); return 'open-menu'; }
+    if (Math.random() < 0.05 && m !== 'none') { const nv = [...document.querySelectorAll('#nav button, #pbar .bag')]; if (nv.length !== (d.RUN.charms.length ? 4 : 3)) return 'nav-missing!'; nv[Math.floor(Math.random()*nv.length)].click(); return 'open-menu'; }
     const sheetBtn = qa('#sheet.on [data-a=play], #sheet.on [data-a=atk], #sheet.on [data-a=pick]');
     if (sheetBtn && !sheetBtn.disabled) { sheetBtn.click(); return 'sheet'; }
     if (m === 'act') {
