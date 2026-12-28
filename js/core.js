@@ -104,7 +104,8 @@ function guardOf(c,out){ const sk=ctrlOf(c); return sk&&G[sk].field.find(x=>{ co
 // 指名されていないとき、攻撃役 a をブロックできる札（隠密は、隠密を持つ札だけ）
 const blockersOf=a=>G[opp(ctrlOf(a))].field.filter(x=>!has(a,'隠密')||has(x,'隠密'));
 const nm=k=>k==='p'?'あなた':G.e.name;
-function say(t){ G.msg=t; G.log.push(t); if(G.log.length>300) G.log.shift(); }
+// 記録（G.log）の1行：t＝文 by＝だれの行動か（記録の色） h＝ここから新しい区切り（手番のはじまり・決着）
+function say(t,h){ G.msg=t; G.log.push({t,by:G.by,h:!!h}); if(G.log.length>300) G.log.shift(); }
 function refill(s){ while(s.hand.length<5&&s.deck.length) s.hand.push(mk(s.deck.pop(),s.key)); }
 // hit＝ライフが減った記録（from→to）。描き直したときに、割れる演出を1回だけ出す（js/fx.js の lifeBreak）
 function hurt(sk,n){ if(n>0&&G[sk].warm){ G[sk].warm=false; say('茶屋のぬくもりが消えた'); } const from=G[sk].life; G[sk].life=Math.max(0,from-n); G.hit={sk,t:Date.now(),from,to:G[sk].life}; if(G[sk].life<=0&&!G.over){ G.over=true; G.loser=sk; } }

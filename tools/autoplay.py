@@ -52,7 +52,7 @@ STEP_JS = """
       q('[data-go=review]').click();
       const card = document.querySelector('#pf .cd, #ef .cd, #hand .cd');
       const ok = d.G && !scr.classList.contains('on') && (!card || (card.click(), click('#sheet.on [data-a=close]')))
-        && click('#mid [data-a=menu]') && document.querySelectorAll('#modal .lg li').length > 1 && click('#modal [data-a=x]') && click('#mid [data-go=review-end]');
+        && click('#mid [data-a=menu]') && document.querySelectorAll('#modal .lgs').length > 1 && click('#modal [data-a=x]') && click('#mid [data-go=review-end]');
       return !ok || d.G || scr.innerHTML !== before ? 'review-bad!' : 'review';
     }
     if (q('.rare') && q('[data-go=ev-take]')) { q(Math.random() < 0.2 ? '[data-go=ev-leave]' : '[data-go=ev-take]').click(); return 'ev-rare'; }

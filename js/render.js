@@ -234,7 +234,15 @@ function charmTab(){
  return `${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。エリートか、1・2階のボスに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}`;
 }
 function logTab(){
- return `<p class="note">新しい順に並んでいます。</p><ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;
+ // 手番ごとのかたまりに分ける。古いセーブの記録は、ただの文字の並び
+ const gs=[];
+ for(const x of G.log){
+  const l=typeof x==='string'?{t:x,h:/の手番$/.test(x)}:x;
+  if(l.h||!gs.length) gs.push({h:l.h?l:{t:'はじまり'},l:l.h?[]:[l]});
+  else gs[gs.length-1].l.push(l);
+ }
+ const who=l=>l.by==='p'||l.by==='e'?` class="${l.by}"`:'';
+ return `<p class="note">新しい手番が上です。手番の中は、起きた順に並んでいます。<br><span class="lgk p">あなたの行動</span><span class="lgk e">相手の行動</span></p>${gs.reverse().map(g=>`<section class="lgs${g.h.by?' '+g.h.by:''}"><h3>${g.h.t}</h3>${g.l.length?`<ul class="lg">${g.l.map(l=>`<li${who(l)}>${l.t}</li>`).join('')}</ul>`:''}</section>`).join('')}`;
 }
 // 戦い以外の画面（デッキ選びなど）で、札をタップしたときの説明
 function lookHTML(){

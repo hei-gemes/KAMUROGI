@@ -58,7 +58,7 @@ async function turn(sk){
   again=false;
   G.by=sk; // 今行動している側。憑依・ブロック・戦死では、手番でない側にもなる
   const s=G[sk];
-  say(sk==='p'?'あなたの手番':`${G.e.name}の手番`);
+  say(sk==='p'?'あなたの手番':`${G.e.name}の手番`,true);
   render();
   if((!s.hand.length||s.field.length>=FIELD_MAX)&&s.field.every(atkStop)){ say(`${nm(sk)}は何もできない…`); G.over=true; G.loser=sk; return; }
   const a=sk==='p'?await ask('act'):await aiAct();
@@ -472,7 +472,8 @@ async function finishBattle(){
  const win=G.loser==='e';
  UI.mode='none'; UI.data=null;
  G.res=win?'win':'lose';
- if(win) say(`決着：${winWhy(G)}`);
+ G.by=null;
+ say(win?`決着：${winWhy(G)}`:'決着',true);
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
  render();
  if(win){ const m=$('#mid'); spark('win',{x:m.offsetWidth/2,y:m.offsetTop+m.offsetHeight/2,w:200,h:60}); }
