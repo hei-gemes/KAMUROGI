@@ -64,10 +64,12 @@ const spellText=s=>s.slice(0,4)+'　'+s.slice(4);
 //   RUN.found＝この旅で手に入れた変わり札（手放したものも含む）。同じ札は、同じ旅で2枚は出せない
 function gainCard(id,next,known){
  RUN.deck.push(id);
- if(isRnd(id)&&!RUN.found.includes(id)) RUN.found.push(id);
+ addFound(id);
  next();
- if(isRnd(id)&&!known){ UI.learn=id; renderModal(); }
+ if(!known) showSpell(id);
 }
+function addFound(id){ if(isRnd(id)&&!RUN.found.includes(id)) RUN.found.push(id); }
+function showSpell(id){ if(isRnd(id)){ UI.learn=id; renderModal(); } }
 const spellMemo=id=>`${C[id].n}（パワー${C[id].p}） ${spellText(spellOf(id))}`;
 const copyBtn=ids=>`<button class="btn ghost" data-copy="${ids.join(' ')}">${ids.length>1?'まとめてコピー':'コピー'}</button>`;
 function learnHTML(){

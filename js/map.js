@@ -153,7 +153,7 @@ function startEvent(){
  const k=RUN.lastEv=wpick(w);
  RUN.ev={k,tale:rnd(RND_TALES.length),open:false,opts:k==='rare'?[rollCard('event')]:null};
  // どの札が何に変わるかは、入ったときに決めておく（閉じて開いても、選び直しにならないように）
- if(k==='prank'){ const at=pickOf(tg); RUN.ev.at=at; RUN.ev.to=pickOf(Object.keys(C).filter(id=>id!==RUN.deck[at])); }
+ if(k==='prank'){ const at=pickOf(tg); RUN.ev.at=at; RUN.ev.to=Math.random()<PRANK_RARE?rollCard('boss'):pickOf(Object.keys(C).filter(id=>id!==RUN.deck[at])); }
  evSel=null; evMsg='';
  saveRun('event');
  drawEvent();
@@ -183,11 +183,12 @@ function drawEvent(){
    :`${rareHTML(evSel,RARE_LEAD.event)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`;
  } else if(ev.k==='burn'){
   const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
-  body=`<div class="pn"><h2>お焚き上げ</h2><p class="lead">デッキの札を1枚、お焚き上げして手放せる。デッキが絞れて、ほしい札を引きやすくなる。</p></div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=evSel===String(i);return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-burn="${i}" aria-pressed="${on}">${on?'選択中':'選ぶ'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><button class="btn" data-go="burn-ok" ${evSel!=null?'':'disabled'}>この札を手放す</button><button class="btn ghost" data-go="ev-leave">手放さずに進む</button></div>`;
+  body=`<div class="pn"><h2>お焚き上げ</h2><p class="lead">デッキの札を1枚、お焚き上げして手放せる。デッキの枚数が減り、ほしい札を引きやすくなる。</p></div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=evSel===String(i);return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-burn="${i}" aria-pressed="${on}">${on?'選択中':'選ぶ'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><button class="btn" data-go="burn-ok" ${evSel!=null?'':'disabled'}>この札を手放す</button><button class="btn ghost" data-go="ev-leave">手放さずに進む</button></div>`;
  } else if(ev.k==='prank'){
   // ev.open＝いたずらされたあと（デッキの中身はもう変わっている）
   const show=id=>`${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div>`;
-  body=!ev.open?`<div class="rare plain"><div class="pn"><h2>座敷童子のいたずら</h2><p class="lead">座敷童子が「${C[RUN.deck[ev.at]].n}」を指さして笑っている。いたずらさせると、この札が別の普通の札に変わる。何になるかは、変わるまでわからない。</p></div>${show(RUN.deck[ev.at])}</div><div class="btns"><button class="btn" data-go="prank-ok">いたずらさせる</button><button class="btn ghost" data-go="ev-leave">断って進む</button></div>`
+  body=!ev.open?`<div class="rare plain"><div class="pn"><h2>座敷童子のいたずら</h2><p class="lead">座敷童子が「${C[RUN.deck[ev.at]].n}」を指さして笑っている。いたずらさせると、この札が別の札に変わる。何になるかは、変わるまでわからない。</p></div>${show(RUN.deck[ev.at])}</div><div class="btns"><button class="btn" data-go="prank-ok">いたずらさせる</button><button class="btn ghost" data-go="ev-leave">断って進む</button></div>`
+   :isRnd(ev.to)?`${rareHTML(ev.to,RARE_LEAD.prank)}<div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`
    :`<div class="rare plain"><div class="pn"><h2>札が変わった！</h2><p class="lead">座敷童子は笑いながら消えた。手もとには「${C[ev.to].n}」が残っている。</p></div>${show(ev.to)}</div><div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`;
  } else if(ev.k==='tea'){
   body=`<div class="pn"><h2>茶屋でひと休み</h2><p class="lead">温かいお茶をごちそうになった。</p><p class="hint">次の戦いから、ライフが1多い状態で始まる。戦いに勝っても、ライフが減らないかぎり続く。1つでも減ったら、そこで終わり。</p></div><div class="btns"><button class="btn" data-go="tea-ok">お茶を飲んで進む</button></div>`;
@@ -213,9 +214,12 @@ function chant(){
 function prank(){
  const ev=RUN.ev;
  if(!ev||ev.k!=='prank'||ev.open) return;
- RUN.deck[ev.at]=ev.to; RUN.pins=RUN.pins.filter(x=>x!==ev.at); ev.open=true;
+ RUN.deck[ev.at]=ev.to; addFound(ev.to); RUN.pins=RUN.pins.filter(x=>x!==ev.at); ev.open=true;
  saveRun('event'); drawEvent();
+ if(isJack(ev.to)) jackpot();
 }
+// いたずらのあと。変わり札になっていたら、マップのうえに呪文を見せる
+function prankDone(){ const id=RUN.ev.to; eventDone(); showSpell(id); }
 function drinkTea(){ RUN.warm=true; eventDone(); }
 function burnCard(i){
  RUN.deck.splice(i,1);

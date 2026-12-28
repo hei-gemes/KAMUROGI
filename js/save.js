@@ -60,7 +60,7 @@ function loadRun(){
  if(d.phase==='event'){
   const e=r.ev;
   // いたずら：対象の札と、変わったあとの札がそろっているか
-  const okPrank=e&&(e.k!=='prank'||okInt(e.at,r.deck.length)&&Object.hasOwn(C,e.to)&&!isRnd(e.to));
+  const okPrank=e&&(e.k!=='prank'||okInt(e.at,r.deck.length)&&regCard(e.to));
   if(e&&okPrank&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&(pos!=null||CHANT_AFTER.includes(e.from))) run.ev={k:e.k,from:CHANT_AFTER.includes(e.from)?e.from:null,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,seen:!!e.seen||!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):e.k==='shrine'&&okIds(e.opts)?e.opts.slice(0,1):null,...(e.k==='prank'?{at:e.at,to:e.to}:{})};
   else out.phase='map';
  }

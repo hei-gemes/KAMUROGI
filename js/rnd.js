@@ -138,6 +138,8 @@ const VENOM={omukade:1,orochi:0.6,tsuchigumo:0.6,ushioni:0.6,yato:0.6},VENOM_RES
 const RND_EVENT_W={weak:28,mid:30,boss:15,odd:23,jack:4};
 // ボスの札が、大当たりになる割合
 const JACK_BOSS=0.2;
+// 座敷童子のいたずらで、変わり札に変わる割合。変わるときの中身は、ボスの札と同じ（強いものだけ。JACK_BOSS の割合で大当たり）
+const PRANK_RARE=0.1;
 
 // 「？」マスで、札をめくる前に出る文（どれかひとつ）。強いか弱いか、めくるまでわからないことを伝える
 const RND_TALES=[
