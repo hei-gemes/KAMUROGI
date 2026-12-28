@@ -1,0 +1,101 @@
+/* ⚙ の「あそびかた」「アイコン」の図（js/help.js）。図の中は css/board.css の対戦画面の見た目をそのまま使う */
+.hbox{display:flex;flex-direction:column;height:min(100%,700px)}
+.hbox>*{flex:none}
+.hbox .mfoot{margin-top:auto}
+.hh{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 8px}
+.box.tx .hh h3{margin:0;font-size:18px}
+.hh span{font-size:13px;color:var(--dim)}
+.box.tx .help p,.box.tx .help ul{margin:0 0 6px}
+.dm{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#0d1330;margin:0 0 10px;pointer-events:none}
+.dmi{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px}
+.dm.col .dmi{flex-direction:column;align-items:stretch}
+.box .dm .cd,.box .kp .cd{margin:0}
+.dm .cd{width:60px}
+.dm .dmi p{margin:0;font-size:13px;line-height:1.4}
+.ar{flex:none;width:24px;height:24px;fill:none;stroke:var(--shu2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ar.up{transform:rotate(-90deg)}
+.ar.dn{transform:rotate(90deg)}
+.bar.in{display:inline-flex;padding:0}
+.bugs.in{display:inline-flex}
+/* 破壊される札・使えない札 */
+.cd.dead>*,.cd.no>*{opacity:.4}
+.cd.dead::after{content:"";position:absolute;inset:12% 0;background:linear-gradient(45deg,#0000 46%,#ff5a3d 46% 54%,#0000 54%),linear-gradient(-45deg,#0000 46%,#ff5a3d 46% 54%,#0000 54%)}
+/* 番号 */
+.no-b{flex:none;width:20px;height:20px;border-radius:50%;background:#ffd45e;color:#2a1d08;font:700 13px/20px "Zen Maru Gothic",sans-serif;text-align:center;box-shadow:0 0 0 2px #0d1330}
+.dmi>.no-b,.bigc>.no-b{position:absolute;z-index:22}
+.hn{list-style:none;margin:0;padding:0}
+.box.tx .hn li{display:flex;gap:9px;align-items:flex-start;margin:0 0 5px;font-size:13px;line-height:1.5}
+.hn li span>b{margin-right:7px;color:var(--wa)}
+/* 勝ちかた */
+.hl{display:flex;align-items:center;gap:7px;font-size:13px}
+.hl>b{width:88px;font-size:12px;white-space:nowrap}
+.hl .ar{width:20px;height:20px}
+.hl em{width:58px;text-align:center;font:400 22px/1 "Yuji Syuku",serif;color:#ffd45e;white-space:nowrap}
+.hl em.bad{color:var(--dim)}
+/* 自分の番・憑依 */
+.hp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:13px;line-height:1.4}
+.hp>b{white-space:nowrap}
+.hp .cd.sel{transform:none}
+.hl2{display:flex;align-items:center;gap:8px;height:48px}
+.slot{width:36px;height:48px;border:2px dashed #8a8fb3;border-radius:4px}
+.or{flex:none;font-style:normal;font-weight:700;font-size:13px;line-height:1.4;text-align:center;color:#ffd45e}
+.stp{font:700 13px/20px "Zen Maru Gothic",sans-serif;width:20px;height:20px;border-radius:50%;background:#ffd45e;color:#2a1d08}
+.poss{height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.poss .bugs i{width:13px;height:13px;margin:0 2px}
+/* 攻撃とブロック */
+.hd3{display:flex;gap:44px;font-size:12px;color:var(--dim);height:14px;line-height:14px}
+.hd3 span{width:52px;text-align:center;white-space:nowrap}
+.hb{display:flex;align-items:center;gap:10px}
+.dm .hb .cd{width:54px}
+.hb p{flex:1}
+.hb p b{display:block;color:#ffd45e}
+.lf{width:54px;display:flex;justify-content:center}
+/* 札の説明 */
+.dm .sheet{position:absolute;transition:none;padding:18px 16px 16px;height:100%;border-bottom:0}
+.dm .sheet .cd.big{width:150px}
+.box.tx .dm .sx h3{margin:0;font-size:26px;color:var(--txt)}
+.box.tx .dm .kl{padding:0;margin:0 0 6px}
+.box.tx .dm .kl li{font-size:13px}
+.dm .sx .btn{display:inline-flex;align-items:center;margin-top:6px}
+/* 対戦画面（上半分・下半分） */
+.dm.stg .dmi{display:block;padding:0}
+.dm.stg .dmi::before{content:"";position:absolute;left:0;right:0;height:693px;background:url("../img/bg-normal.webp") center/100% 100%}
+.dm.stg.up .dmi::before{top:-83px}
+.dm.stg.low .dmi::before{top:-383px}
+.dm.stg .dmi>*{position:relative}
+.dm.stg .dmi>.no-b{position:absolute}
+.dm.stg .bar{text-shadow:0 1px 3px #000;gap:10px;padding:8px 10px;height:50px}
+.dm.stg .bar .lb{display:none}
+.dm.stg .fld{height:132px;min-height:0;background:none}
+.dm.stg .cd{width:68px}
+.dm.stg .mid{height:74px}
+.dm .mid::before,.dm .mid::after{display:none}
+.dm.stg .hand{--w:74px;--hh:131px;--span:calc(var(--n)*70.3px);background:linear-gradient(#0000,#000a)}
+.dm.stg .hand .cd{width:var(--w)}
+.hnav{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:var(--deep);border-bottom:1px solid var(--edge)}
+.dm .fld.two{width:100%}
+.dm .fld.two .cd{width:54px}
+/* 札の見かた */
+.bigc{position:relative;flex:none;margin:0 14px 0 6px}
+.dm .bigc .cd{width:106px}
+.box.tx .dm .cal{flex:1;list-style:none;padding:0;margin:0}
+.box.tx .dm .cal li{display:flex;gap:8px;align-items:center;margin:0 0 14px;font-size:13px;font-weight:700}
+.dm.mks .dmi{gap:7px;align-items:flex-start;padding:12px 6px 0}
+.mk{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;font-size:11px;line-height:1.35;white-space:nowrap}
+.dm .mk .cd{width:48px}
+/* キーワードと、効果が出るとき */
+.kr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff17}
+.kr:last-child{border:0}
+.kr>div:last-child{flex:1}
+.box.tx .kr p{margin:3px 0 0;font-size:13px;line-height:1.45}
+.kr .ico{vertical-align:middle}
+.kr small{display:block;font-size:12px;color:var(--dim)}
+.kp{flex:none;display:flex;align-items:center;gap:4px;pointer-events:none}
+.kp:has(.ar){width:120px}
+.box .kp .cd{width:46px}
+.kp .ar{width:18px;height:18px}
+.arx{display:flex;flex-direction:column;gap:6px}
+/* めくるボタン */
+.pgs{flex-wrap:nowrap}
+.pgs .btn{white-space:nowrap}
+.pgb{padding:0 14px}

@@ -38,11 +38,12 @@ function cls(c){
 }
 
 /* ---------- 対戦画面 ---------- */
-function barHTML(sk){
- const s=G[sk],slots=Math.max(s.max,s.life);
+// g＝対戦の状態（⚙ の説明の図では、見本の状態を渡す）
+function barHTML(sk,g=G){
+ const s=g[sk],slots=Math.max(s.max,s.life);
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
- const left=sk==='e'?`<span class="who"><span class="seal">${G.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
+ const left=sk==='e'?`<span class="who"><span class="seal">${g.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
  const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
@@ -170,18 +171,10 @@ function menuHTML(){
  }
  const tabs=RUN?['rules','kw','set']:['rules','kw','set','deck'];
  if(!tabs.includes(m.tab)) m.tab='rules';
- const body={rules:rulesTab,kw:kwTab,set:setTab,deck:deckTab}[m.tab]();
+ const help=HELP[m.tab],body=help?helpTab(m):{set:setTab,deck:deckTab}[m.tab]();
  // ランの途中（マップ・戦い）は、中断とやめるボタンを出す
  const ops=RUN?`<div class="runops"><button class="btn ghost" data-go="suspend">中断してタイトルへ</button><button class="btn ghost warn" data-go="quit">このランをやめる</button></div>`:'';
- return `<div class="box tx menu" role="dialog" aria-modal="true">${tabBar(tabs,m.tab)}${body}<div class="mfoot">${m.tab==='deck'?pickHTML():''}<div class="btns"><button class="btn" data-a="x">閉じる</button></div>${ops}</div></div>`;
-}
-function rulesTab(){
- return `<h3>目的</h3><p>相手のライフを0にしたら勝ち。</p>
-<h3>準備</h3><p>ライフ3、憑依2回、山札10枚。手札は5枚で、減ったらすぐ山札から5枚まで引きます。</p>
-<h3>手番にできること（どちらか1つ）</h3><ul><li>手札から札を1枚出す</li><li>場の札1枚で攻撃する</li></ul>
-<h3>憑依（ひょうい）</h3><p>相手が札を出した瞬間に、その札を奪って自分の場に出せます。プレイ効果も奪った側が使います。奪われた側は、すぐにもう1回手番になります。</p>
-<h3>攻撃とブロック</h3><p>守る側は札1枚でブロックするか選べます。しなければライフ-1。ブロックしたらパワーの低い方が破壊、同じなら両方破壊。</p>
-<h3>そのほか</h3><ul><li>自分の手番に何もできないと負け（手札がなく、場の札がどれも攻撃できないときも）</li><li>場に出せるのは最大${FIELD_MAX}枚（6枚目からは2段に並びます）</li><li>「奪」の印は、奪って（奪われて）場にいる札</li></ul>`;
+ return `<div class="box tx menu${help?' hbox':''}" role="dialog" aria-modal="true">${tabBar(tabs,m.tab)}${body}<div class="mfoot">${m.tab==='deck'?pickHTML():''}${help?pagerHTML(m):'<div class="btns"><button class="btn" data-a="x">閉じる</button></div>'}${ops}</div></div>`;
 }
 function setTab(){
  return `<h3>相手の行動の速さ</h3><p class="note">相手が札を出す・攻撃するなどの「〇〇が〇〇した」を見せておく長さ。自分の行動の速さは変わりません。</p>
@@ -189,13 +182,8 @@ function setTab(){
 <h3>操作と演出</h3><label class="sw"><input type="checkbox" id="opt-confirm" ${SETTINGS.confirm?'checked':''}><span>決定の前に確認を出す</span></label>
 <label class="sw"><input type="checkbox" id="opt-nofx" ${SETTINGS.fx?'':'checked'}><span>演出オフ<small>光の粒や札の動きを止めます。スマホが熱くなるときに</small></span></label>`;
 }
-// 小さい札のアイコンの説明（≡メニューやタイトルの「あそびかた」から、いつでも見られる）
+// 小さい札のアイコン（説明は js/help.js）
 const iconKW=k=>`<span class="ico ik">${KW[k]}</span>`,iconFX=t=>`<span class="ico it">${TRG[t]}</span>`;
-function kwTab(){
- return `<p class="note">手札や場の小さい札は、イラスト・パワー・アイコンだけを表示します。札をタップすると名前と効果、虫眼鏡で札全体を大きく見られます。</p>
-<h3>キーワード（丸いアイコン）</h3><table class="kt">${Object.keys(KW).map(k=>`<tr><td>${iconKW(k)}${k}</td><td>${KWD[k]}</td></tr>`).join('')}</table>
-<h3>効果が出るタイミング（四角いアイコン）</h3><table class="kt"><tr><td>${iconFX('P')}プレイ</td><td>場に出たとき</td></tr><tr><td>${iconFX('A')}攻撃</td><td>攻撃したとき（ブロックが決まる前）</td></tr><tr><td>${iconFX('D')}戦死</td><td>破壊されて捨て札に行ったとき</td></tr><tr><td>${iconFX('S')}常時</td><td>場にいるあいだずっと</td></tr></table>`;
-}
 const byP=(a,b)=>C[a].p-C[b].p;
 // pins＝神社で固定した札（ids の何番目か）
 function cardRow(ids,pins=[]){
@@ -250,7 +238,7 @@ function renderModal(){
  const m=$('#modal');
  let h='',k='';
  if(UI.confirm){ h=confirmHTML(); k='cf'; }
- else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab; }
+ else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab+(UI.menu.pg?':'+UI.menu.pg:''); }
  else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
  else if(G&&UI.mode==='disc'){ h=discHTML(); k='disc'; }
  else if(UI.learn){ h=learnHTML(); k='learn'; }
@@ -260,7 +248,7 @@ function renderModal(){
  if(h===lastModal.h) return;
  // 同じタブを開いたまま中身だけ変わったときは、スクロール位置を保つ
  const old=m.querySelector('.box'),y=old&&k===lastModal.k?old.scrollTop:0;
- m.innerHTML=h; m.classList.toggle('on',!!h);
+ m.innerHTML=h; m.classList.toggle('on',!!h); fitHelp();
  const fresh=k!==lastModal.k;
  lastModal={h,k};
  if(fresh&&k==='menu:map') scrollToHere(m.querySelector('.box'));
