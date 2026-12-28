@@ -63,10 +63,16 @@ const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:nu
 const mk=(id,o)=>({u:++uid,id,o,ex:false,t:0});
 
 // 設定（このブラウザにだけ保存）
-// confirm=決定の前に確認を出す fx=演出（光の粒や動き）を出す
-const SETTINGS={confirm:true,fx:true};
+// confirm=決定の前に確認を出す fx=演出（光の粒や動き）を出す pace=相手の行動の速さ（PACE のどれか）
+const SETTINGS={confirm:true,fx:true,pace:'normal'};
 try{ Object.assign(SETTINGS,JSON.parse(localStorage.getItem('kamurogi-settings')||'{}')); }catch(e){}
 function saveSettings(){ try{ localStorage.setItem('kamurogi-settings',JSON.stringify(SETTINGS)); }catch(e){} }
+
+// 相手の行動の速さ。k＝「〇〇が〇〇した」を見せておく長さの倍率
+const PACE={slow:{n:'ゆっくり',k:1.8},normal:{n:'ふつう',k:1},fast:{n:'はやい',k:.65}};
+// 相手（G.by＝今行動している側）の行動のあいだだけ、長さを変える。自分の行動は、いつも同じ速さ
+const paceOf=()=>G&&G.by==='e'?(PACE[SETTINGS.pace]||PACE.normal).k:1;
+const beat=ms=>wait(ms*paceOf());
 
 function ctrlOf(c){ if(!G) return null; return G.p.field.includes(c)?'p':G.e.field.includes(c)?'e':null; }
 // 塗壁（S_NOATK_LE）が相手の場にいるあいだ、パワーの低い札は攻撃できない。止めている札を返す

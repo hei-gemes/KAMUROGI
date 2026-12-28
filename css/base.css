@@ -19,7 +19,7 @@ input,textarea,.spl{-webkit-user-select:text;user-select:text;-webkit-touch-call
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #922817}
 .btn.ghost{background:transparent;border:1.5px solid #8a8fb3;box-shadow:none;color:var(--txt)}
 .btn[disabled]{background:#4b5277;box-shadow:none;cursor:default;color:#d6d3e0}
-.btn:focus-visible,.ic:focus-visible,.pick:focus-visible,.rel:focus-visible,.cd:focus-visible{outline:3px solid var(--wa);outline-offset:2px}
+.btn:focus-visible,.pick:focus-visible,.rel:focus-visible,.cd:focus-visible{outline:3px solid var(--wa);outline-offset:2px}
 .btns{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .note{font-size:13px;color:var(--dim);margin:10px 0 0}
 /* 設定の「演出オフ」 */

@@ -15,7 +15,6 @@
 .bugs{display:flex;gap:5px;padding:0 2px}
 .bugs i{width:9px;height:9px;transform:rotate(45deg);background:var(--wa)}
 .bugs i.off{background:transparent;box-shadow:inset 0 0 0 1.5px #5d6590}
-.ic{min-width:44px;height:34px;padding:0 10px;border-radius:17px;border:1.5px solid #5a6597;background:transparent;color:var(--txt);font-weight:700;font-size:13px;cursor:pointer;flex:none}
 .fld{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 12px;min-height:116px}
 .fld.e{background:linear-gradient(#0f1630d9,#0f163040)}
 .empty{color:#7880ad;font-size:13px}
@@ -51,7 +50,7 @@
 .card-text.mini .ofr{fill:none;stroke:#312e28;stroke-width:6;opacity:.88}
 .card-text.mini .sl{fill:#922d29;stroke:#642621;stroke-width:3}
 .card-text.mini .sl-in{fill:none;stroke:#efd1a0;stroke-width:2.4}
-/* 小さい札のアイコン：丸＝キーワード、四角＝効果が出るタイミング（説明は ≡ や ？ の「アイコン」タブ） */
+/* 小さい札のアイコン：丸＝キーワード、四角＝効果が出るタイミング（説明は ⚙ の「アイコン」タブ） */
 .card-text .ki circle{fill:#f3e6cb;stroke:#922d29;stroke-width:5}
 .card-text .ki text{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;fill:#382d26}
 .card-text .fi rect{fill:#922d29;stroke:#efd1a0;stroke-width:4}
@@ -59,7 +58,6 @@
 .ico{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;vertical-align:-5px;font-weight:700;font-size:12px;line-height:1}
 .ico.ik{border-radius:50%;background:#f3e6cb;color:#382d26;box-shadow:inset 0 0 0 2px #922d29;font-family:"Noto Serif JP","Hiragino Mincho ProN",serif}
 .ico.it{border-radius:4px;background:#922d29;color:#fff0d2;box-shadow:inset 0 0 0 1.5px #efd1a0}
-.ic.q{min-width:34px;padding:0}
 /* 虫眼鏡ボタンと、札を画面いっぱいに見る表示 */
 .zw{position:relative;flex:none;display:inline-block;align-self:flex-start}
 .box .zw{display:block;width:max-content;margin:14px auto 10px}
@@ -143,6 +141,9 @@
 .tab{flex:1 0 auto;min-height:40px;padding:0 10px;border:0;border-radius:20px;background:transparent;color:var(--dim);font-weight:700;font-size:14px;cursor:pointer}
 .tab.on{background:var(--wa);color:var(--ink)}
 .tab:focus-visible{outline:3px solid var(--wa);outline-offset:1px}
+/* 設定の3択 */
+.seg{display:flex;gap:4px;margin:8px 0 4px;padding:3px;border:1px solid var(--edge);border-radius:24px}
+.seg .tab{flex:1}
 .mrow{display:flex;flex-wrap:wrap;gap:10px 8px;padding:8px 4px}
 .mc{background:none;border:0;padding:0;border-radius:8px;cursor:pointer}
 .mc .cd{width:60px;cursor:pointer}
@@ -184,7 +185,7 @@
 #app[data-stage] .bar{text-shadow:0 1px 3px #000}
 .mdet .zw{display:inline-block;margin:0}
 
-/* 旅のあいだ、いつも上に出ている帯：今いるところと、マップ・デッキ（枚数）・メニューのアイコン */
+/* 旅のあいだ、いつも上に出ている帯：今いるところと、マップ・持ち物（デッキの枚数つき。対戦中は山札の横に出す）・メニューのアイコン */
 #nav{display:none}
 /* iOS 26以降は、ホーム画面から開くと、画面の上のふちにぼかしを重ねる。いちばん上に「固定（fixed / sticky）・横幅いっぱい・無地」のものがあると、ぼかしのかわりにその色で塗られる。
    旅のあいだは #nav（sticky）、帯のない画面では、目に見えない #edge がその役目（文字の形に切り抜くので何も描かれない。高さは10pxより大きくする）。背景を半透明にしたり、backdrop-filter を付けたりしない */
@@ -202,6 +203,9 @@
 .nv{position:relative;flex:none;width:48px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--wa);padding:0;cursor:pointer}
 .nv svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .nv i{position:absolute;right:1px;bottom:1px;min-width:19px;height:17px;padding:0 4px;border-radius:9px;background:var(--shu);color:#fff;font:700 11px/17px "Zen Maru Gothic",sans-serif;text-align:center}
+/* 対戦画面の、山札の横の持ち物 */
+.bar .nv.bag{width:44px;height:36px;margin:0 -6px 0 -4px}
+.bar .nv.bag svg{width:27px;height:27px}
 .nv.on{color:#ffd45e}
 /* 開いているアイコンは、下線でしめす */
 .nv.on::after,.chn.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-3px;height:3px;border-radius:2px;background:#ffd45e}
@@ -209,13 +213,10 @@
 #nav.off .nv,#nav.off .chn{opacity:.4;cursor:default}
 #app.run #scr{top:calc(var(--nav) + env(safe-area-inset-top,0px));padding-top:20px}
 #app.run .modal{padding-top:calc(var(--nav) + env(safe-area-inset-top,0px) + 12px)}
-.tabs.vh{padding:14px 0 10px}
-.tabs.vh h2{margin:0}
-.tabs.vh small{margin-left:10px;font:700 14px/1 "Zen Maru Gothic",sans-serif;color:var(--dim)}
 .mfoot .mdet{margin:0 0 12px;max-height:42vh;overflow:auto}
 /* 背の低い画面（iPhone SE など）では、帯が増えたぶん場の余白をつめる */
 /* 幅のせまい画面では、お守りが2つでも帯におさまるようにつめる */
-@media (max-width:359px){#app.run #nav{gap:0;padding:0 4px 0 8px}.nv{width:42px}.chn{gap:2px;padding:0 2px}.chn .chi{width:28px;height:28px}}
+@media (max-width:359px){.tabs{gap:0}.tabs .tab{padding:0 7px;font-size:13px}#app.run #nav{gap:0;padding:0 4px 0 8px}.nv{width:42px}.chn{gap:2px;padding:0 2px}.chn .chi{width:28px;height:28px}}
 @media (max-height:620px){#app.run{--nav:40px}.nv,.chn{height:36px}#app.run .bar{padding-top:4px;padding-bottom:4px}#app.run .fld{min-height:104px;padding-top:4px;padding-bottom:4px}}
 @media (max-height:700px){#app.run .fld.two .cd{width:48px}}
 @media (max-height:620px){#app.run .fld.two{gap:4px 5px}#app.run .fld.two .cd{width:40px}#app.run .mid{min-height:60px;padding:4px 12px}}
