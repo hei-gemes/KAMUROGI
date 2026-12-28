@@ -131,13 +131,16 @@
 | `js/ai.js` | 相手AIの判断 |
 | `js/run.js` | ローグライトの流れ（タイトル、戦いの開始、報酬、お守り、結果） |
 | `js/map.js` | 分岐マップ（マップを作る、マップ画面、マスに入る、神社、「？」マス） |
+| `js/assets.js` | 画像の先読み（起動したら全部の画像を読み込み、端末にしまっておく） |
+| `sw.js` | 端末にしまった画像を、通信を待たずに出す（画像だけ。html・css・js は受け持たない） |
 | `js/main.js` | タップ操作と起動 |
 | `tools/autoplay.py` | 自動テスト |
 | `tools/test_cards.js` | 通常札に上位互換・下位互換の組がないかのテスト |
+| `tools/test_assets.js` | 画像が先読みの一覧にもれなく入っているかのテスト（絵を足したら動かす） |
 | `tools/test_spell.js` | 復活の呪文のテスト |
 | `tools/test_battle.js` | 戦いのテスト（キーワードの組み合わせの総当たりと、でたらめな対戦） |
 
-JSファイルは `index.html` に書いた順番（data → rnd → core → save → spell → card → render → stage → fx → fxskill → battle → ai → run → map → main）で読み込まれます。順番を入れ替えると動かなくなるので注意してください。
+JSファイルは `index.html` に書いた順番（data → rnd → core → save → spell → card → render → stage → fx → fxskill → battle → ai → run → map → assets → main）で読み込まれます。順番を入れ替えると動かなくなるので注意してください。
 
 ## スマホを熱くしないために
 

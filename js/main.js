@@ -135,3 +135,4 @@ function start(data){
 }
 window.claude?.hot?.snapshot?.(()=>({run:RUN}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+preloadImgs(); // 画像の先読み（assets.js）

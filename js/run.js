@@ -10,8 +10,6 @@ function showScreen(html,bg='pic cmn'){
  scr.innerHTML=html; scr.className='on '+bg; scr.scrollTop=0;
  renderModal();
 }
-// 次に出る背景の絵を、先に読み込んでおく
-const preloadBg=(...a)=>a.forEach(k=>{ preloadBg.o=preloadBg.o||{}; if(!preloadBg.o[k]) (preloadBg.o[k]=new Image()).src=`img/bg-${k}.webp`; });
 function hideScreen(){ scr.classList.remove('on'); scr.innerHTML=''; }
 const def=id=>({u:0,id,ex:false,t:0});
 
@@ -22,7 +20,6 @@ function showTitle(){
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
  const info=s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'';
  showScreen(`<div class="ttl"><div class="hd"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p></div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`,'pic top');
- preloadBg('common');
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }

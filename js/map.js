@@ -118,7 +118,6 @@ function showMap(){
  const reach=reachable();
  if(!reach.includes(mapSel)) mapSel=null;
  saveRun('map');
- preloadEvents(); preloadBg('clear','lose');
  renderNav(); // 上の帯の高さが決まってから、マップの高さを計算する
  const boss=FOES[RUN.map.boss],n=mapSel!=null?RUN.map.nodes[mapSel]:null;
  // 下の帯：ふだんはマークの説明だけ。マスを選ぶと、そのマスの説明と「進む」ボタンに変わる
@@ -194,8 +193,6 @@ const EV_INTRO={
  shrine:{n:'古い祠',t:'森の奥に、苔むした祠がある。閉じた扉のすき間から、淡い光がもれている。',go:'祠に近づく'},
  jinja:{n:'神社',t:'杉並木の石畳を抜けると、灯籠の明かりに照らされた社があらわれた。しんと澄んだ気配のなか、懐の札がかすかに震える。',go:'お参りする'} // 神社のマス
 };
-// 絵を先に読み込んでおく（入ったときに、絵が遅れて出ないように）
-function preloadEvents(){ if(preloadEvents.done) return; preloadEvents.done=Object.keys(EV_INTRO).map(k=>{ const i=new Image(); i.src=`img/bg-ev-${k}.webp`; return i; }); }
 function openEvent(){ if(!RUN.ev) return; RUN.ev.seen=true; saveRun('event'); drawEvent(); }
 function drawEvent(){
  const ev=RUN.ev,bg=ev.from?'win':`evbg ev-${ev.k}`;
