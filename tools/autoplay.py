@@ -37,6 +37,9 @@ STEP_JS = """
       return d.UI.menu || scr.innerHTML !== before || d.UI.learn !== learn ? 'nav-changed!' : 'nav';
     }
     if (q('[data-starter]')) { const ss=[...scr.querySelectorAll('[data-starter]')]; const s=(window.__starter&&q('[data-starter='+window.__starter+']'))||ss[Math.floor(Math.random()*ss.length)]; s.click(); q('[data-go=starter-ok]').click(); return 'starter'; }
+    if (q('[data-way]')) { const ws=scr.querySelectorAll('[data-way]'); ws[Math.floor(Math.random()*ws.length)].click(); q('[data-go=way-ok]').click(); return d.RUN.ev.way === 'slot' ? 'jinja-slot' : 'jinja-way'; }
+    if (q('[data-go=way-back]') && Math.random() < 0.2) { const old=JSON.stringify(d.RUN.ev.old); q('[data-go=way-back]').click(); return JSON.stringify(d.RUN.pins) === old && q('[data-way]') ? 'jinja-back' : 'nav-jinja-back!'; }
+    if (!q('[data-pin]') && q('[data-go=jinja-ok]')) { q('[data-go=jinja-ok]').click(); return 'jinja-slot-ok'; }
     if (q('[data-pin]')) { const ps=[...scr.querySelectorAll('[data-pin]')].filter(b=>!b.disabled); if(ps.length) ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=jinja-ok]').click(); return 'jinja'; }
     if (q('.map')) {
       if (q('[data-go=enter]')) { q('[data-go=enter]').click(); return 'enter'; }
@@ -149,11 +152,11 @@ STEP_JS = """
 
 # セーブの確認用：今の進み具合（RUN）と、保存されている中身
 RUN_JS = """
-() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, pins:R.pins}) : null; }
+() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, pins:R.pins}) : null; }
 """
 SAVED_JS = """
 () => { const s = localStorage.getItem('kamurogi-run'); if (!s) return null; const d = JSON.parse(s); const R = d.run;
-  return JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, pins:R.pins}); }
+  return JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, pins:R.pins}); }
 """
 
 SNAP_JS = """

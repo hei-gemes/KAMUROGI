@@ -50,6 +50,8 @@ const has=(c,k)=>kwOf(c).includes(k);
 // lastG＝勝った戦いの、決着したときの状態の写し。報酬の画面から場と記録を見返すのに使う（run.js の openReview）
 let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,charmSel=null,charmDrop=null,starterSel=null;
 // 持っているお守り（RUN.charms に id が並ぶ）。お守りを使えるのは、あなた（'p'）だけ
+// 持てるお守りの数。RUN.slot＝神社で枠を1つ増やした
+const charmMax=()=>CHARM_MAX+(RUN&&RUN.slot?1:0);
 const charmOn=id=>!!RUN&&(RUN.charms||[]).includes(id);
 // お守りの絵（img/charm/<id>.webp）
 const charmIcon=id=>`<img class="chi" src="img/charm/${id}.webp" alt="" draggable="false">`;
