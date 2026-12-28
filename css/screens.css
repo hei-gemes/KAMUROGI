@@ -5,16 +5,30 @@
 #scr.win{background:#0b0b0d url("../img/bg-reward.webp") top center/cover no-repeat}
 /* 見出しが、しめ縄と紙垂（しで）に重ならない高さまで下げる */
 #app.run #scr.win{padding-top:calc(max(7.2vh,min(13.5vw,65px)) + 4px)}
+/* 背景の絵：汎用（組紐と紅葉）・タイトル・全クリア・敗北。横の位置は、月や舟がスマホで切れないように決めてある */
+#scr.pic{background:#0b1322 center/cover no-repeat}
+#scr.cmn{background-image:url("../img/bg-common.webp")}
+#scr.top{background-image:url("../img/bg-title.webp");background-position:70% 50%}
+#scr.clr{background-image:url("../img/bg-clear.webp");background-position:85% 50%}
+#scr.los{background-image:url("../img/bg-lose.webp");background-position:90% 50%}
+.pic .ttl .sub,.pic .ttl .note,.pic .lead{color:#dcd7e6}
+.pic .ttl,.pic h2,.pic .lead,.pic>.wrap>.note{text-shadow:0 1px 6px #060a16,0 0 14px #060a16}
+.pic .cd,.pic .btn{text-shadow:none}
+.pic .btn.ghost,.pic .ttl .sv{background:#0a0d1cc8}
+.pic .sdk{background:#121b38e6}
+.pic .sdk.on{background:#1d2850f0}
+/* 呪文の一覧は、うしろの絵が少し透けるようにする */
+.pic .spls{background:#0a1026cc}
+/* 題名は上、ボタンは下に寄せて、まん中の絵を見せる */
+.hd{margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+.top .hd{padding-top:19vh}
+.clr .hd{padding-top:5vh}
+.first .hd{padding-top:14vh}
+.los .hd{padding-top:14vh}
 .ttl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .ttl h1{margin:0;font:400 58px/1.05 "Yuji Syuku",serif;letter-spacing:.04em}
 .ttl .sub{margin:0;color:var(--dim)}
 .ttl .sv{margin:0;font-size:14px;background:#ffffff12;border-radius:12px;padding:6px 12px}
-.fan{position:relative;height:214px;width:300px;margin:6px 0 8px}
-.moon{position:absolute;left:50%;top:0;width:170px;height:170px;margin-left:-85px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fbf3df,#e6d6b0 62%,#cdb98e);box-shadow:0 0 70px #f3ebd950}
-.fan .cd{position:absolute;bottom:0;left:50%;cursor:default}
-.fan .cd:nth-child(2){transform:translateX(-128%) rotate(-13deg)}
-.fan .cd:nth-child(3){transform:translateX(-50%) translateY(-16px)}
-.fan .cd:nth-child(4){transform:translateX(28%) rotate(13deg)}
 .wrap{max-width:440px;margin:0 auto}
 .wrap h2{margin:0;font:400 36px/1.1 "Yuji Syuku",serif}
 .lead{margin:6px 0 18px;color:var(--dim)}

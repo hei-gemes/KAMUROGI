@@ -113,7 +113,7 @@ function showMap(){
  const reach=reachable();
  if(!reach.includes(mapSel)) mapSel=null;
  saveRun('map');
- preloadEvents();
+ preloadEvents(); preloadBg('clear','lose');
  renderNav(); // 上の帯の高さが決まってから、マップの高さを計算する
  const boss=FOES[RUN.map.boss],n=mapSel!=null?RUN.map.nodes[mapSel]:null;
  // 下の帯：ふだんはマークの説明だけ。マスを選ぶと、そのマスの説明と「進む」ボタンに変わる

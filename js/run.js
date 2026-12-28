@@ -2,14 +2,16 @@
 'use strict';
 
 const scr=$('#scr');
-// bg＝背景の絵のクラス。'win'＝戦いに勝ったあと（報酬・呪文・お守り）のしめ縄の絵、'evbg ev-◯'＝「？」マスのできごとの絵
-function showScreen(html,bg=''){
+// bg＝背景の絵のクラス。何も書かなければ、どの画面にも合う汎用の絵（組紐と紅葉）。'pic ◯'＝タイトル・全クリア・敗北の絵、'win'＝戦いに勝ったあと（報酬・呪文・お守り）のしめ縄の絵、'evbg ev-◯'＝「？」マスのできごとの絵
+function showScreen(html,bg='pic cmn'){
  UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false; UI.look=null; UI.zoom=null; UI.learn=null;
  $('#sheet').classList.remove('on');
  $('#fxl').innerHTML=''; $('#fxl').dataset.t='';
  scr.innerHTML=html; scr.className='on '+bg; scr.scrollTop=0;
  renderModal();
 }
+// 次に出る背景の絵を、先に読み込んでおく
+const preloadBg=(...a)=>a.forEach(k=>{ preloadBg.o=preloadBg.o||{}; if(!preloadBg.o[k]) (preloadBg.o[k]=new Image()).src=`img/bg-${k}.webp`; });
 function hideScreen(){ scr.classList.remove('on'); scr.innerHTML=''; }
 const def=id=>({u:0,id,ex:false,t:0});
 
@@ -19,7 +21,8 @@ function showTitle(){
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
  const info=s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'';
- showScreen(`<div class="ttl"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p><div class="fan"><div class="moon"></div>${cardHTML(def('amaterasu'),'big',true)}${cardHTML(def('orochi'),'big',true)}${cardHTML(def('kappa'),'big',true)}</div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`);
+ showScreen(`<div class="ttl"><div class="hd"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p></div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`,'pic top');
+ preloadBg('common');
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
@@ -140,8 +143,10 @@ function takeCharm(){
 }
 function endCharm(){ RUN.charmOpts=null; showMap(); }
 
-function showEnd(win){
+function showEnd(win,list){
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）
+ // 全クリアは、先に絵と「百鬼踏破」だけを見せる。ここで閉じても呪文をなくさないように、セーブは一覧を出すときに消す
+ if(win&&!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">百鬼踏破</p><p class="sub">${FLOORS}つの階をすべて踏破した！</p></div><div class="btns"><button class="btn" data-go="end-list">旅の成果を見る</button></div></div>`,'pic clr first');
  clearRun();
- showScreen(`<div class="ttl"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`);
+ showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,win?'pic clr':'pic los');
 }
