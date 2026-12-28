@@ -22,6 +22,7 @@ function onTap(t){
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
  if(ds.charm){ charmSel=ds.charm; return drawCharm(); }
  if(ds.drop){ charmDrop=ds.drop; return drawCharm(); }
+ if(ds.way) return pickWay(ds.way);
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.dsel!==undefined){ if(UI.mode==='disc') UI.data.at=+ds.dsel; return render(); }
  if(ds.look){ UI.look=ds.look; return renderModal(); }
@@ -43,6 +44,8 @@ function onTap(t){
   else if(go==='tea-ok') drinkTea();
   else if(go==='ev-next') prankDone();
   else if(go==='jinja-ok') eventDone();
+  else if(go==='way-ok') takeWay();
+  else if(go==='way-back') backWay();
   else if(go==='take'){ if(rewardSel){ if(RUN.cleared) RUN.prize=rewardSel; gainCard(rewardSel,afterReward); } }
   else if(go==='skip') confirmThen('札を加えない？','今回のごほうびは受け取りません',afterReward,'加えない');
   else if(go==='review') openReview();
@@ -94,7 +97,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-pg],[data-pace],[data-mi],[data-pin],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-pg],[data-pace],[data-mi],[data-pin],[data-way],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }

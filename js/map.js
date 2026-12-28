@@ -152,17 +152,47 @@ function enterNode(i){
  startBattle();
 }
 
-/* ---------- 神社（戦いで必ず使う札を決める） ---------- */
+/* ---------- 神社（戦いで必ず使う札を決めるか、お守りの枠を増やす） ---------- */
 // 「？」マスと同じように、まず背景の絵と短い文（EV_INTRO）を見せる
-function startJinja(){ RUN.ev={k:'jinja'}; saveRun('event'); drawEvent(); }
+function startJinja(){ jinjaSel=null; RUN.ev={k:'jinja'}; saveRun('event'); drawEvent(); }
+// 選んでいる途中のもの（'pin'=札を固定する 'slot'=お守りの枠を増やす）
+let jinjaSel=null;
+const slotEmpty='<span class="chi slot" aria-hidden="true"></span>';
+// 枠をまだ増やしていなければ、先にどちらかを選ぶ。もう増やした旅では、すぐに札の固定へ進む
 function drawJinja(){
+ const ev=RUN.ev;
+ if(ev.way==='slot') return showScreen(`<div class="wrap ev"><div class="pn"><h2>枠が増えた</h2><p class="lead">これからこの旅のあいだ、お守りを${charmMax()}つまで持てる。</p><div class="slots">${RUN.charms.map(charmIcon).join('')}${slotEmpty.repeat(charmMax()-RUN.charms.length)}</div></div><div class="btns"><button class="btn" data-go="jinja-ok">神社を出る</button></div></div>`,'evbg ev-jinja');
+ if(!RUN.slot&&ev.way!=='pin') return drawJinjaWay();
+ drawPins();
+}
+function drawJinjaWay(){
+ const row=(k,ic,n,d)=>`<button class="rel${jinjaSel===k?' on':''}" data-way="${k}" aria-pressed="${jinjaSel===k}">${ic}<span><b>${n}</b><span>${d}</span></span></button>`;
+ const top=RUN.pins.length?RUN.deck[RUN.pins[0]]:RUN.deck.slice().sort((a,b)=>C[b].p-C[a].p)[0];
+ showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">願いごとを、どちらか1つ選べる。</p></div><div class="ways">${row('pin',`<span class="wic">${cardHTML(def(top),'pin',true)}</span>`,'札を固定する',`戦いで必ず使う札を、${PIN_MAX}枚まで決める。${RUN.pins.length?`今は${RUN.pins.length}枚を固定中で、選び直せる。`:''}`)}${row('slot',`<span class="wic">${slotEmpty}</span>`,'お守りの枠を増やす',`持てるお守りが、${CHARM_MAX}つから${CHARM_MAX+1}つになる。1回の旅で1度だけ。${RUN.pins.length?'固定中の札は、そのまま残る。':'札の固定は、次の神社までできない。'}`)}</div><div class="btns"><button class="btn" data-go="way-ok" ${jinjaSel?'':'disabled'}>${jinjaSel==='slot'?'枠を増やす':jinjaSel==='pin'?'札を選ぶ':'どちらかを選ぶ'}</button></div></div>`,'evbg ev-jinja');
+}
+function pickWay(k){ jinjaSel=k; const y=scr.scrollTop; drawJinja(); scr.scrollTop=y; }
+function takeWay(){
+ const ev=RUN.ev;
+ if(!ev||ev.k!=='jinja'||ev.way||RUN.slot||!jinjaSel) return;
+ ev.way=jinjaSel;
+ if(jinjaSel==='slot') RUN.slot=true; else ev.old=RUN.pins.slice();
+ saveRun('event'); drawEvent();
+}
+// 札を固定する画面から、選ぶところへ戻る。両方はもらえないように、固定は神社に入る前に戻す
+function backWay(){
+ const ev=RUN.ev;
+ if(!ev||ev.k!=='jinja'||ev.way!=='pin'||!ev.old) return;
+ RUN.pins=ev.old; delete ev.old; delete ev.way;
+ saveRun('event'); drawEvent();
+}
+function drawPins(){
  const pins=RUN.pins,full=pins.length>=PIN_MAX,size=deckSize();
  const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
- showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">お参りすると、札を${PIN_MAX}枚まで固定できる。固定した札は、戦いで使う${size}枚に必ず入る。次の神社で選び直せる。</p>${RUN.deck.length<=size?`<p class="hint">今はデッキが${RUN.deck.length}枚なので、毎回すべての札を使う。札が増えると、固定が効いてくる。</p>`:''}</div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><b class="pc">固定 ${pins.length} / ${PIN_MAX}</b><button class="btn" data-go="jinja-ok">神社を出る</button></div></div>`,'evbg ev-jinja');
+ showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">お参りすると、札を${PIN_MAX}枚まで固定できる。固定した札は、戦いで使う${size}枚に必ず入る。次の神社で選び直せる。</p>${RUN.deck.length<=size?`<p class="hint">今はデッキが${RUN.deck.length}枚なので、毎回すべての札を使う。札が増えると、固定が効いてくる。</p>`:''}</div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><b class="pc">固定 ${pins.length} / ${PIN_MAX}</b><button class="btn" data-go="jinja-ok">神社を出る</button>${RUN.ev.old?'<button class="btn ghost" data-go="way-back">選び直す</button>':''}</div></div>`,'evbg ev-jinja');
 }
 function togglePin(i){
  const p=RUN.pins,k=p.indexOf(i);
- if(!RUN.ev||RUN.ev.k!=='jinja') return;
+ if(!RUN.ev||RUN.ev.k!=='jinja'||!RUN.slot&&RUN.ev.way!=='pin') return;
  if(k>=0) p.splice(k,1); else if(p.length<PIN_MAX) p.push(i);
  saveRun('event');
  const y=scr.scrollTop; drawJinja(); scr.scrollTop=y;

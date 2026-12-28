@@ -28,7 +28,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,pins:[],foe:null,kind:null,ev:null,lastEv:null,warm:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,pins:[],foe:null,kind:null,ev:null,lastEv:null,warm:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -127,15 +127,15 @@ function afterChant(){ if(RUN.charmOpts){ charmSel=charmDrop=null; saveRun('char
 // お守りの候補：まだ持っていないものから CHARM_PICKS 個（全部持っていれば null）
 function rollCharms(){ const l=shuffle(CHARMS.map(x=>x.id).filter(id=>!charmOn(id))).slice(0,CHARM_PICKS); return l.length?l:null; }
 const charmRow=(id,key,on)=>{ const r=CHARMS.find(x=>x.id===id); return `<button class="rel${on?' on':''}" data-${key}="${id}" aria-pressed="${on}">${charmIcon(id)}<span><b>${r.n}</b><span>${r.d}</span></span></button>`; };
-// お守りを選ぶ画面。もう CHARM_MAX 個持っていたら、手放すものも選んで入れ替える
+// お守りを選ぶ画面。もう charmMax() 個持っていたら、手放すものも選んで入れ替える
 function drawCharm(){
- const full=RUN.charms.length>=CHARM_MAX,ok=charmSel&&(!full||charmDrop),y=scr.scrollTop;
- showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い妖怪を倒したしるしに、お守りを1つ選べます。持てるのは${CHARM_MAX}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${CHARM_MAX}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`,'win');
+ const full=RUN.charms.length>=charmMax(),ok=charmSel&&(!full||charmDrop),y=scr.scrollTop;
+ showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い妖怪を倒したしるしに、お守りを1つ選べます。持てるのは${charmMax()}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${charmMax()}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`,'win');
  scr.scrollTop=y;
 }
 function takeCharm(){
  if(!charmSel) return;
- if(RUN.charms.length>=CHARM_MAX){ if(!charmDrop) return; RUN.charms=RUN.charms.filter(x=>x!==charmDrop); }
+ if(RUN.charms.length>=charmMax()){ if(!charmDrop) return; RUN.charms=RUN.charms.filter(x=>x!==charmDrop); }
  RUN.charms.push(charmSel); endCharm();
 }
 function endCharm(){ RUN.charmOpts=null; showMap(); }
