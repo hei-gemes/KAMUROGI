@@ -11,7 +11,8 @@ const CAND_MODES=['target','hunt','block'];
 function onTap(t){
  const ds=t.dataset,go=ds.go,a=ds.a;
  // メニューのタブと札
- if(ds.tab){ UI.menu.tab=ds.tab; UI.menu.pick=null; return render(); }
+ if(ds.tab){ UI.menu.tab=ds.tab; UI.menu.pick=null; UI.menu.pg=0; return render(); }
+ if(ds.pg){ UI.menu.pg=+ds.pg; return render(); }
  if(ds.pace){ SETTINGS.pace=ds.pace; saveSettings(); return render(); }
  if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
  // マップ・「？」マス・報酬・お守り・神社
@@ -93,7 +94,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-pace],[data-mi],[data-pin],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-pg],[data-pace],[data-mi],[data-pin],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }
