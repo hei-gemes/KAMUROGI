@@ -8,6 +8,7 @@ const imgList=()=>{
  const bg=k=>`img/bg-${k}.webp`;
  return [...new Set([
   'img/card_frame.svg',bg('title'),bg('common'),bg('map'),
+  ...['map','bag','menu'].map(k=>`img/nav/${k}.webp`),
   ...['crow',...Object.keys(NODE)].map(k=>`img/map/${k}.webp`),
   bg('normal'),
   ...CHARMS.map(x=>`img/charm/${x.id}.webp`),
