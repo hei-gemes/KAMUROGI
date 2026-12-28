@@ -186,8 +186,12 @@
 
 /* 旅のあいだ、いつも上に出ている帯：今いるところと、マップ・デッキ（枚数）・メニューのアイコン */
 #nav{display:none}
+/* iOS 26以降は、ホーム画面から開くと、画面の上のふちにぼかしを重ねる。いちばん上に「固定（fixed / sticky）・横幅いっぱい・無地」のものがあると、ぼかしのかわりにその色で塗られる。
+   旅のあいだは #nav（sticky）、帯のない画面では、目に見えない #edge がその役目（文字の形に切り抜くので何も描かれない。高さは10pxより大きくする）。背景を半透明にしたり、backdrop-filter を付けたりしない */
+#edge{position:fixed;top:0;left:0;right:0;height:12px;z-index:60;pointer-events:none;background:var(--deep);-webkit-background-clip:text;background-clip:text}
+#app.run #edge{display:none}
 #app.run{--nav:44px}
-#app.run #nav{position:relative;z-index:60;flex:none;height:var(--nav);display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:var(--deep);border-bottom:1px solid var(--edge)}
+#app.run #nav{position:sticky;top:0;z-index:60;flex:none;height:var(--nav);display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:var(--deep);border-bottom:1px solid var(--edge)}
 .here{flex:none;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:19px;font-weight:700;color:var(--wa)}
 /* カラスは黒い絵なので、紺色の帯の上では白黒を逆にして見せる */
 .crw img{display:block;width:32px;height:32px;filter:invert(1) sepia(.3)}
