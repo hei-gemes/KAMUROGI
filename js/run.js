@@ -137,7 +137,7 @@ function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.inclu
 function afterChant(){ if(RUN.charmOpts){ charmSel=charmDrop=null; saveRun('charm'); drawCharm(); } else showMap(); }
 // お守りの候補：まだ持っていないものから CHARM_PICKS 個（全部持っていれば null）
 function rollCharms(){ const l=shuffle(CHARMS.map(x=>x.id).filter(id=>!charmOn(id))).slice(0,CHARM_PICKS); return l.length?l:null; }
-const charmRow=(id,key,on)=>{ const r=CHARMS.find(x=>x.id===id); return `<button class="rel${on?' on':''}" data-${key}="${id}" aria-pressed="${on}"><span class="seal">${r.g}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`; };
+const charmRow=(id,key,on)=>{ const r=CHARMS.find(x=>x.id===id); return `<button class="rel${on?' on':''}" data-${key}="${id}" aria-pressed="${on}"><span class="seal">${charmIcon(id)}</span><span><b>${r.n}</b><span>${r.d}</span></span></button>`; };
 // お守りを選ぶ画面。もう CHARM_MAX 個持っていたら、手放すものも選んで入れ替える
 function drawCharm(){
  const full=RUN.charms.length>=CHARM_MAX,ok=charmSel&&(!full||charmDrop),y=scr.scrollTop;

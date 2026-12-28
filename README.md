@@ -231,7 +231,7 @@ watatsumi:{n:'ワタツミ',g:'潮',p:6,k:[],fx:{t:'P_RECALL_ALL'}},
 - `FLOORS` `MAP_ROWS` `MAP_COLS` `MAP_PATHS`：階の数、1階のマスの数（ボスを除く）、マップの横の列数、道の本数
 - `NODE_W` `ELITE_FROM`：マスの種類の出やすさ、エリートが何マス目から出るか
 - `EVENTS`：「？」マスで起きることの出やすさ
-- `CHARMS` `CHARM_PICKS` `CHARM_MAX`：エリートか1・2階のボスに勝つと選べるお守り、選択肢の数、持てる数。いっぱいなら入れ替え。効果の処理は `js/battle.js` に書く（陣太鼓と福の神の小判は `js/run.js` の `startBattle` と `deckSize`）
+- `CHARMS` `CHARM_PICKS` `CHARM_MAX`：エリートか1・2階のボスに勝つと選べるお守り、選択肢の数、持てる数。いっぱいなら入れ替え。効果の処理は `js/battle.js` に書く（陣太鼓と福の神の小判は `js/run.js` の `startBattle` と `deckSize`）。絵は `img/charm/<id>.webp`（216px、背景は透明）
 
 新しい種類の効果を作るときは、`js/data.js`（説明文の `fxText`）、`js/battle.js`（実際の処理）、`js/ai.js`（AIが効果の価値を見積もる `fxVal`）の3か所に書き足します。見た目の演出をつけるときは、`js/fxskill.js` の部品（`shoot` 火の玉、`strike` 一太刀・一掃、`threadSteal` 糸で奪う、`flyHand` 手札へ飛ぶ、など）を `js/battle.js` から呼びます。
 

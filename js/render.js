@@ -201,7 +201,7 @@ function pickHTML(){
 }
 function deckTab(){
  const tip='<p class="note">札をタップすると、くわしい説明が出ます。</p>';
- const charm=myCharms().map(x=>`<p class="note">お守り：${x.n}（${x.d}）</p>`).join('');
+ const charm=myCharms().map(x=>`<p class="note chl">${charmIcon(x.id)}<span>お守り：${x.n}（${x.d}）</span></p>`).join('');
  if(G){
   const p=G.p,e=G.e;
   const groups=[

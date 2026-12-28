@@ -51,6 +51,8 @@ const has=(c,k)=>kwOf(c).includes(k);
 let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,charmSel=null,charmDrop=null,starterSel=null;
 // 持っているお守り（RUN.charms に id が並ぶ）。お守りを使えるのは、あなた（'p'）だけ
 const charmOn=id=>!!RUN&&(RUN.charms||[]).includes(id);
+// お守りの絵（img/charm/<id>.webp）
+const charmIcon=id=>`<img class="chi" src="img/charm/${id}.webp" alt="" draggable="false">`;
 const myCharms=()=>CHARMS.filter(x=>charmOn(x.id));
 // 戦いで1回だけ効くお守り。sk の側がまだ使えるなら、使ったことにして true を返す
 function charmOnce(sk,id){ if(sk!=='p'||!charmOn(id)||G.used&&G.used[id]) return false; G.used={...G.used,[id]:true}; return true; }
