@@ -57,8 +57,8 @@ const C={
 // イラストがある札（img/cards/<id>.webp を置いたら、ここに id を足す。推奨 1000×1400px、文字や枠は描かない）
 //   ない札は、仮に g の漢字を大きく表示する
 const ART=[];
-// デッキ編成で「必ず入れる」と固定できる枚数
-const PIN_MAX=3;
+// 神社で「必ず入れる」と固定できる枚数
+const PIN_MAX=2;
 // 場に出せる札の上限（本家マインドバグには上限がないが、画面に収めるため10枚まで。ふだんは5枚前後に収まる）
 const FIELD_MAX=10;
 
@@ -119,16 +119,19 @@ const ENC={
 };
 
 // マップ：FLOORS階まで。1階は MAP_ROWS マス＋ボス。横は MAP_COLS 列、道は MAP_PATHS 本
-const FLOORS=3,MAP_ROWS=7,MAP_COLS=4,MAP_PATHS=4;
-// マスの種類 g=印 n=名前 d=説明
+const FLOORS=3,MAP_ROWS=9,MAP_COLS=4,MAP_PATHS=4;
+// マスの種類 n=名前 d=説明 m=マップの下に出すマークの名前（なければ n と同じ）
 const NODE={
  zako:{n:'ザコ戦',d:'ふつうの妖怪と戦う。勝つと札を1枚選べる'},
- event:{n:'「？」',d:'何が起きるかわからない'},
+ event:{n:'「？」',m:'できごと',d:'何が起きるかわからない'},
+ jinja:{n:'神社',d:`戦いで必ず使う札を、${PIN_MAX}枚まで決められる`},
  elite:{n:'エリート',d:'強い妖怪と戦う。勝つと札を1枚とお守りを1つ選べて、呪文も唱えられる'},
  boss:{n:'ボス',d:'この階のぬし。勝つと強い「変わり札」が1枚もらえて、1・2階ではお守りも選べる'}
 };
-// マスの種類の出やすさ（重み）。1マス目は必ずザコ戦。エリートは ELITE_FROM マス目から
-const NODE_W={zako:50,event:30,elite:20};
+// マスの種類の出やすさ（重み）。1マス目は必ずザコ戦、ボスの1つ手前は必ず神社。エリートは ELITE_FROM マス目から
+// 神社は、途中にも JINJA_FROM マス目から出る（神社が2つ続くことはない）
+const NODE_W={zako:44,event:33,elite:18,jinja:12};
+const JINJA_FROM=3;
 const ELITE_FROM=[4,3,3]; // 階ごと（1階は4マス目から）
 // 「？」マスで起きること（重み）。rare＝変わり札（中身は rnd.js）が1枚もらえる
 // burn＝お焚き上げ prank＝座敷童子のいたずら tea＝茶屋でひと休み shrine＝古い祠

@@ -1,4 +1,4 @@
-// ローグライトの流れ：タイトル、デッキ編成、戦いの開始、報酬、お守り、結果画面（マップは map.js）
+// ローグライトの流れ：タイトル、戦いの開始、報酬、お守り、結果画面（マップは map.js）
 'use strict';
 
 const scr=$('#scr');
@@ -49,21 +49,10 @@ function leaveRun(keep){
  showTitle();
 }
 
-/* ---------- デッキ編成（固定する札を選ぶ） ---------- */
-function showDeckEdit(){
- const pins=RUN.pins,full=pins.length>=PIN_MAX;
- const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
- showScreen(`<div class="wrap"><h2>デッキ編成</h2><p class="lead">戦いでは、デッキから${deckSize()}枚を使います。固定した札（最大${PIN_MAX}枚）は必ず入り、残りはランダムで選ばれます。</p>${RUN.deck.length<=deckSize()?'<p class="hint">今はデッキの札が少ないので、毎回すべての札を使います。札が増えると、固定が効いてきます。</p>':''}<p class="pc">固定 ${pins.length} / ${PIN_MAX}</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns"><button class="btn" data-go="map">マップへ戻る</button></div></div>`);
-}
-function togglePin(i){
- const p=RUN.pins,k=p.indexOf(i);
- if(k>=0) p.splice(k,1); else if(p.length<PIN_MAX) p.push(i);
- saveRun('map');
- const y=scr.scrollTop; showDeckEdit(); scr.scrollTop=y;
-}
+/* ---------- 戦いのデッキ（必ず入れる札は、神社で決める。map.js） ---------- */
 // 戦いで使う札の枚数（福の神の小判があれば1枚多い）
 const deckSize=()=>charmOn('koban')?11:10;
-// 固定した札＋残りからランダムで、deckSize 枚を選ぶ
+// 神社で固定した札（RUN.pins）＋残りからランダムで、deckSize 枚を選ぶ
 function battleDeck(){
  const all=RUN.deck.map((_,i)=>i);
  const pins=(RUN.pins||[]).filter(i=>i<RUN.deck.length).slice(0,PIN_MAX);
