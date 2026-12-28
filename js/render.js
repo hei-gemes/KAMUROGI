@@ -139,7 +139,7 @@ const NAV_ICON={
  menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/></svg>'
 };
 // 開いている画面が、どのアイコンのものか
-const navOf=t=>t==='map'||t==='deck'?t:'menu';
+const navOf=t=>t==='map'||t==='deck'||t==='charm'?t:'menu';
 function hereLabel(){
  const n=RUN.pos==null?null:RUN.map.nodes[RUN.pos];
  return `${RUN.floor+1}階・${!n?'入口':n.t==='boss'?'ボス':`${n.r+1}マス目`}`;
@@ -150,7 +150,10 @@ function renderNav(){
  el.classList.toggle('off',!!UI.confirm); // 確認の途中は押せない
  const cur=UI.menu?navOf(UI.menu.tab):'';
  const b=(k,t,lab,num)=>`<button class="nv${cur===k?' on':''}" data-a="menu" data-t="${t}" data-nav="${k}" aria-label="${lab}" aria-expanded="${cur===k}"${UI.confirm?' disabled':''}>${NAV_ICON[k]}${num!=null?`<i>${num}</i>`:''}</button>`;
- const h=on?`<span class="here" role="img" aria-label="今いるところ：${hereLabel()}"><span class="crw"><img src="img/map/crow.webp" alt="" draggable="false"></span>${RUN.floor+1}-${RUN.pos==null?0:RUN.map.nodes[RUN.pos].r+1}</span>${b('map','map','マップを見る')}${b('deck','deck',`デッキを見る（${RUN.deck.length}枚）`,RUN.deck.length)}${b('menu','rules','メニュー（あそびかた・設定・中断）')}`:'';
+ // 持っているお守り。タップすると効果が見られる
+ const ch=on?myCharms():[];
+ const chb=ch.length?`<button class="chn${cur==='charm'?' on':''}" data-a="menu" data-t="charm" data-nav="charm" aria-label="お守りを見る（${ch.map(x=>x.n).join('・')}）" aria-expanded="${cur==='charm'}"${UI.confirm?' disabled':''}>${ch.map(x=>charmIcon(x.id)).join('')}</button>`:'';
+ const h=on?`<span class="here" role="img" aria-label="今いるところ：${hereLabel()}"><span class="crw"><img src="img/map/crow.webp" alt="" draggable="false"></span>${RUN.floor+1}-${RUN.pos==null?0:RUN.map.nodes[RUN.pos].r+1}</span>${chb}${b('map','map','マップを見る')}${b('deck','deck',`デッキを見る（${RUN.deck.length}枚）`,RUN.deck.length)}${b('menu','rules','メニュー（あそびかた・設定・中断）')}`:'';
  if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; }
 }
 const TABS={rules:'あそびかた',kw:'アイコン',deck:'デッキ',log:'記録'};
@@ -162,6 +165,8 @@ function menuHTML(){
   if(m.tab==='map') return `<div class="box menu mapv" role="dialog" aria-modal="true" aria-label="マップ（${hereLabel()}）"><div class="mapw">${mapHTML(true)}<div class="mbar">${legendHTML()}<button class="btn" data-a="x">閉じる</button></div></div></div>`;
   return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs vh"><h2>デッキ<small>${RUN.deck.length}枚</small></h2></div>${deckTab()}<div class="mfoot">${pickHTML()}<div class="btns"><button class="btn" data-a="x">閉じる</button></div></div></div>`;
  }
+ // 上の帯のお守りをタップしたとき
+ if(RUN&&m.tab==='charm') return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs vh"><h2>お守り</h2></div>${myCharms().map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')}<div class="mfoot"><div class="btns"><button class="btn" data-a="x">閉じる</button></div></div></div>`;
  const tabs=RUN?(G?['rules','kw','log']:['rules','kw']):['rules','kw','deck'];
  if(!tabs.includes(m.tab)) m.tab='rules';
  const body={rules:rulesTab,kw:kwTab,deck:deckTab,log:logTab}[m.tab]();
