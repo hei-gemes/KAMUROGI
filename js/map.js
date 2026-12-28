@@ -71,11 +71,11 @@ const nodeIcon=k=>`<img src="img/map/${k}.webp" alt="" draggable="false">`;
 // 通った道につける、カラスの足跡。from から to（横は%、縦はpx）へ、左右の足を交互に置く
 // 向きと間隔は、マップの幅が390pxのときの長さで決める（幅が少し違っても見た目はほぼ同じ）
 function crowSteps(x1,y1,x2,y2){
- const dx=(x2-x1)*3.9,dy=y2-y1,len=Math.hypot(dx,dy),a=17,b=len-26; // 両はしは、マスの絵のぶんあける
- const n=Math.max(2,Math.round((b-a)/14)+1),deg=Math.atan2(dx,-dy)*180/Math.PI;
+ const dx=(x2-x1)*3.9,dy=y2-y1,len=Math.hypot(dx,dy),a=14,b=len-21; // 両はしは、マスの絵のぶんあける
+ const n=Math.max(2,Math.round((b-a)/11)+1),deg=Math.atan2(dx,-dy)*180/Math.PI;
  return Array.from({length:n},(_,i)=>{
   const t=(a+(b-a)*i/(n-1))/len;
-  return `<i class="ft" style="left:${(x1+(x2-x1)*t).toFixed(2)}%;top:${(y1+dy*t).toFixed(1)}px;transform:rotate(${deg.toFixed(1)}deg) translateX(${i%2?5:-5}px)"></i>`;
+  return `<i class="ft" style="left:${(x1+(x2-x1)*t).toFixed(2)}%;top:${(y1+dy*t).toFixed(1)}px;transform:rotate(${deg.toFixed(1)}deg) translateX(${i%2?3.5:-3.5}px)"></i>`;
  }).join('');
 }
 // マップを見せられる高さ（画面から、上の帯をのぞいた分）
@@ -149,11 +149,12 @@ function enterNode(i){
 }
 
 /* ---------- 神社（戦いで必ず使う札を決める） ---------- */
-function startJinja(){ RUN.ev={k:'jinja'}; saveRun('event'); drawJinja(); }
+// 「？」マスと同じように、まず背景の絵と短い文（EV_INTRO）を見せる
+function startJinja(){ RUN.ev={k:'jinja'}; saveRun('event'); drawEvent(); }
 function drawJinja(){
  const pins=RUN.pins,full=pins.length>=PIN_MAX,size=deckSize();
  const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
- showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">お参りすると、札を${PIN_MAX}枚まで固定できる。固定した札は、戦いで使う${size}枚に必ず入る。次の神社で選び直せる。</p>${RUN.deck.length<=size?`<p class="hint">今はデッキが${RUN.deck.length}枚なので、毎回すべての札を使う。札が増えると、固定が効いてくる。</p>`:''}</div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><b class="pc">固定 ${pins.length} / ${PIN_MAX}</b><button class="btn" data-go="jinja-ok">神社を出る</button></div></div>`,'win evbg');
+ showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">お参りすると、札を${PIN_MAX}枚まで固定できる。固定した札は、戦いで使う${size}枚に必ず入る。次の神社で選び直せる。</p>${RUN.deck.length<=size?`<p class="hint">今はデッキが${RUN.deck.length}枚なので、毎回すべての札を使う。札が増えると、固定が効いてくる。</p>`:''}</div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><b class="pc">固定 ${pins.length} / ${PIN_MAX}</b><button class="btn" data-go="jinja-ok">神社を出る</button></div></div>`,'evbg ev-jinja');
 }
 function togglePin(i){
  const p=RUN.pins,k=p.indexOf(i);
@@ -185,18 +186,19 @@ const EV_INTRO={
  burn:{n:'お焚き上げ',t:'山あいの寺で、火が静かに燃えている。役目を終えた札を天へ還す、お焚き上げの火だという。',go:'札を選ぶ'},
  prank:{n:'座敷童子のいたずら',t:'古い屋敷の座敷。誰もいないはずなのに、手まりがひとつ、ころころと転がってきた。くすくすと笑う声がする。',go:'声のするほうへ'},
  tea:{n:'茶屋でひと休み',t:'日の暮れた峠に、提灯がひとつ灯っている。「お疲れでしょう。お茶をどうぞ」と、奥から声がした。',go:'腰をおろす'},
- shrine:{n:'古い祠',t:'森の奥に、苔むした祠がある。閉じた扉のすき間から、淡い光がもれている。',go:'祠に近づく'}
+ shrine:{n:'古い祠',t:'森の奥に、苔むした祠がある。閉じた扉のすき間から、淡い光がもれている。',go:'祠に近づく'},
+ jinja:{n:'神社',t:'杉木立の石畳を抜けると、灯籠の明かりに照らされた社があらわれた。しんと澄んだ気配のなか、懐の札がかすかに震える。',go:'お参りする'} // 神社のマス
 };
 // 絵を先に読み込んでおく（入ったときに、絵が遅れて出ないように）
 function preloadEvents(){ if(preloadEvents.done) return; preloadEvents.done=Object.keys(EV_INTRO).map(k=>{ const i=new Image(); i.src=`img/bg-ev-${k}.webp`; return i; }); }
 function openEvent(){ if(!RUN.ev) return; RUN.ev.seen=true; saveRun('event'); drawEvent(); }
 function drawEvent(){
- if(RUN.ev.k==='jinja') return drawJinja();
  const ev=RUN.ev,bg=ev.from?'win':`evbg ev-${ev.k}`;
  if(!ev.from&&!ev.seen){
   const x=EV_INTRO[ev.k];
-  return showScreen(`<div class="wrap ev evin"><div class="pn"><p class="evk">「？」のマス</p><h2>${x.n}</h2><p class="lead tale">${x.t||RND_TALES[ev.tale]}</p></div><div class="btns"><button class="btn" data-go="ev-open">${x.go}</button></div></div>`,bg);
+  return showScreen(`<div class="wrap ev evin"><div class="pn">${ev.k==='jinja'?'':'<p class="evk">「？」のマス</p>'}<h2>${x.n}</h2><p class="lead tale">${x.t||RND_TALES[ev.tale]}</p></div><div class="btns"><button class="btn" data-go="ev-open">${x.go}</button></div></div>`,bg);
  }
+ if(ev.k==='jinja') return drawJinja();
  let body='';
  if(ev.k==='rare'){
   // まず裏向きで見せて、めくったら中身がわかる
