@@ -71,6 +71,7 @@ STEP_JS = """
     }
     if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
     if (q('[data-charm]')) { const rs = scr.querySelectorAll('[data-charm]'); rs[Math.floor(Math.random()*rs.length)].click(); const dr = scr.querySelectorAll('[data-drop]'); if (dr.length) dr[Math.floor(Math.random()*dr.length)].click(); scr.querySelector(Math.random() < 0.1 ? '[data-go=charm-no]' : '[data-go=charm-ok]').click(); return dr.length ? 'charm-swap' : 'charm'; }
+    if (q('[data-go=end-list]')) { q('[data-go=end-list]').click(); return 'end-list'; }
     const big = q('.big-r');
     if (big) { const r = big.textContent; const R = d.RUN; const st = R ? R.floor : '?'; const foe = R ? R.foe : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st + ':' + foe; }
     if (q('[data-go=cont]')) { q('[data-go=cont]').click(); return 'cont'; }

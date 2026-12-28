@@ -143,8 +143,10 @@ function takeCharm(){
 }
 function endCharm(){ RUN.charmOpts=null; showMap(); }
 
-function showEnd(win){
+function showEnd(win,list){
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）
+ // 全クリアは、先に絵と「百鬼踏破」だけを見せる。ここで閉じても呪文をなくさないように、セーブは一覧を出すときに消す
+ if(win&&!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">百鬼踏破</p><p class="sub">${FLOORS}つの階をすべて踏破した！</p></div><div class="btns"><button class="btn" data-go="end-list">旅の成果を見る</button></div></div>`,'pic clr first');
  clearRun();
  showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,win?'pic clr':'pic los');
 }
