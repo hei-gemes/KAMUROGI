@@ -82,7 +82,9 @@
 
 /* 分岐マップ */
 /* マップの画面：絵を全面に敷き、上に重ねるのはマスと、下の帯（マークの説明）だけ */
-#app.run #scr.mp{padding:0;background:#e6d0a6}
+#app.run #scr.mp{padding:0}
+/* 上下の端で跳ね返って、絵の外の無地が見えないようにする（iPhone）。跳ね返りが止まらない古い端末でも、うしろに同じ絵を敷いておく */
+#app #scr.mp,.box.mapv{overscroll-behavior:none;background:#e6d0a6 url("../img/bg-map.webp") center/100% 100% no-repeat}
 .mapw{position:relative;min-height:100%;background:#e6d0a6;overflow:clip}
 .map{position:relative}
 /* 背景の絵：山は上のふち、里は下のふちに、横幅いっぱいで置く。マップが絵より長いぶんは、紙だけのところで重ねてつなぐ */
@@ -211,7 +213,7 @@
 
 /* 見るだけのマップ（右上のアイコンから開いたとき）。帯の下を、マップの画面と同じように全面で見せる */
 #app.run .modal:has(.mapv){padding:calc(var(--nav) + env(safe-area-inset-top,0px)) 0 0}
-.box.mapv{width:100%;height:100%;padding:0;border:0;border-radius:0;background:#e6d0a6;text-align:left}
+.box.mapv{width:100%;height:100%;padding:0;border:0;border-radius:0;text-align:left}
 .mapv .legend{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}
 .map.view .mn{cursor:default}
 .map.view .mn.reach{animation:none}
