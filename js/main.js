@@ -13,7 +13,7 @@ function onTap(t){
  // メニューのタブと札
  if(ds.tab){ UI.menu.tab=ds.tab; UI.menu.pick=null; return render(); }
  if(ds.mi){ UI.menu.pick=UI.menu.pick===ds.mi?null:ds.mi; return render(); }
- // マップ・「？」マス・報酬・お守り・デッキ編成
+ // マップ・「？」マス・報酬・お守り・神社
  if(ds.node!==undefined) return selectNode(+ds.node);
  if(ds.burn!==undefined){ evSel=evSel===ds.burn?null:ds.burn; const y=scr.scrollTop; drawEvent(); scr.scrollTop=y; return; }
  if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
@@ -40,8 +40,7 @@ function onTap(t){
   else if(go==='prank-ok') prank();
   else if(go==='tea-ok') drinkTea();
   else if(go==='ev-next') prankDone();
-  else if(go==='edit') showDeckEdit();
-  else if(go==='map') showMap();
+  else if(go==='jinja-ok') eventDone();
   else if(go==='take'){ if(rewardSel){ if(RUN.cleared) RUN.prize=rewardSel; gainCard(rewardSel,afterReward); } }
   else if(go==='skip') confirmThen('札を加えない？','今回のごほうびは受け取りません',afterReward,'加えない');
   else if(go==='review') openReview();

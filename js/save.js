@@ -1,12 +1,12 @@
 // セーブ：ローグライトの進み具合を、このブラウザ（localStorage）に保存する
-// 保存するのは「何階か・マップと通った道・デッキ・固定した札・お守り」と「今どの画面か」
+// 保存するのは「何階か・マップと通った道・デッキ・神社で固定した札・お守り」と「今どの画面か」
 // 設定（確認ダイアログのオン・オフ）は core.js で別に保存している
 'use strict';
 
 const SAVE_KEY='kamurogi-run';
 // 2＝分岐マップになった形。1（3連戦のころ）のセーブは読み込まない
 const SAVE_VER=3;
-// phase：map=マップ（デッキ編成もここ） reward=札を選ぶ画面 charm=お守りを選ぶ画面 battle=戦い event=「？」マス
+// phase：map=マップ reward=札を選ぶ画面 charm=お守りを選ぶ画面 battle=戦い event=「？」マスと神社
 const PHASES=['map','reward','charm','battle','event'];
 const EV_KINDS=Object.keys(EVENTS);
 const EV_CARDS=['rare']; // 札がもらえるできごと（opts に札が入る）
@@ -61,7 +61,8 @@ function loadRun(){
   const e=r.ev;
   // いたずら：対象の札と、変わったあとの札がそろっているか
   const okPrank=e&&(e.k!=='prank'||okInt(e.at,r.deck.length)&&regCard(e.to));
-  if(e&&okPrank&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&(pos!=null||CHANT_AFTER.includes(e.from))) run.ev={k:e.k,from:CHANT_AFTER.includes(e.from)?e.from:null,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,seen:!!e.seen||!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):e.k==='shrine'&&okIds(e.opts)?e.opts.slice(0,1):null,...(e.k==='prank'?{at:e.at,to:e.to}:{})};
+  if(e&&e.k==='jinja'&&pos!=null) run.ev={k:'jinja'};
+  else if(e&&okPrank&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&(pos!=null||CHANT_AFTER.includes(e.from))) run.ev={k:e.k,from:CHANT_AFTER.includes(e.from)?e.from:null,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,seen:!!e.seen||!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):e.k==='shrine'&&okIds(e.opts)?e.opts.slice(0,1):null,...(e.k==='prank'?{at:e.at,to:e.to}:{})};
   else out.phase='map';
  }
  const co=CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charmOpts)&&r.charmOpts.includes(x)&&!run.charms.includes(x));
@@ -73,7 +74,7 @@ function loadRun(){
 
 // タイトルに出す「前回の続き」の説明
 function saveLabel(s){
- const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',battle:'戦いの最初から',event:r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
+ const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?'神社':r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
  const at=r.pos==null?'入口':r.map.nodes[r.pos].t==='boss'?'ボス':`${r.map.nodes[r.pos].r+1}マス目`;
  return `${r.floor+1}階・${at}・${where}（デッキ${r.deck.length}枚）`;
 }

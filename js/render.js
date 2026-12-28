@@ -150,21 +150,17 @@ function renderNav(){
  el.classList.toggle('off',!!UI.confirm); // 確認の途中は押せない
  const cur=UI.menu?navOf(UI.menu.tab):'';
  const b=(k,t,lab,num)=>`<button class="nv${cur===k?' on':''}" data-a="menu" data-t="${t}" data-nav="${k}" aria-label="${lab}" aria-expanded="${cur===k}"${UI.confirm?' disabled':''}>${NAV_ICON[k]}${num!=null?`<i>${num}</i>`:''}</button>`;
- const h=on?`<span class="here">${hereLabel()}</span>${b('map','map','マップを見る')}${b('deck','deck',`デッキを見る（${RUN.deck.length}枚）`,RUN.deck.length)}${b('menu','rules','メニュー（あそびかた・設定・中断）')}`:'';
+ const h=on?`<span class="here" role="img" aria-label="今いるところ：${hereLabel()}"><span class="crw"><img src="img/map/crow.webp" alt="" draggable="false"></span>${RUN.floor+1}-${RUN.pos==null?0:RUN.map.nodes[RUN.pos].r+1}</span>${b('map','map','マップを見る')}${b('deck','deck',`デッキを見る（${RUN.deck.length}枚）`,RUN.deck.length)}${b('menu','rules','メニュー（あそびかた・設定・中断）')}`:'';
  if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; }
-}
-// マップを見るだけの画面
-function mapView(){
- const boss=FOES[RUN.map.boss];
- return `<p class="note">この階のボス：${boss.name}（${boss.desc}）</p>${legendHTML()}${mapHTML(true)}`;
 }
 const TABS={rules:'あそびかた',kw:'アイコン',deck:'デッキ',log:'記録'};
 function menuHTML(){
  const m=UI.menu;
  // 旅のあいだのマップとデッキは、右上のアイコンからひとつの画面として開く
  if(RUN&&(m.tab==='map'||m.tab==='deck')){
-  const isMap=m.tab==='map';
-  return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs vh"><h2>${isMap?`マップ<small>${hereLabel()}</small>`:`デッキ<small>${RUN.deck.length}枚</small>`}</h2></div>${isMap?mapView():deckTab()}<div class="mfoot">${isMap?'':pickHTML()}<div class="btns"><button class="btn" data-a="x">閉じる</button></div></div></div>`;
+  // マップは、マップの画面と同じ全面の絵で見せる
+  if(m.tab==='map') return `<div class="box menu mapv" role="dialog" aria-modal="true" aria-label="マップ（${hereLabel()}）"><div class="mapw">${mapHTML(true)}<div class="mbar">${legendHTML()}<button class="btn" data-a="x">閉じる</button></div></div></div>`;
+  return `<div class="box tx menu" role="dialog" aria-modal="true"><div class="tabs vh"><h2>デッキ<small>${RUN.deck.length}枚</small></h2></div>${deckTab()}<div class="mfoot">${pickHTML()}<div class="btns"><button class="btn" data-a="x">閉じる</button></div></div></div>`;
  }
  const tabs=RUN?(G?['rules','kw','log']:['rules','kw']):['rules','kw','deck'];
  if(!tabs.includes(m.tab)) m.tab='rules';
@@ -191,8 +187,9 @@ function kwTab(){
 <h3>効果が出るタイミング（四角いアイコン）</h3><table class="kt"><tr><td>${iconFX('P')}プレイ</td><td>場に出たとき</td></tr><tr><td>${iconFX('A')}攻撃</td><td>攻撃したとき（ブロックが決まる前）</td></tr><tr><td>${iconFX('D')}戦死</td><td>破壊されて捨て札に行ったとき</td></tr><tr><td>${iconFX('S')}常時</td><td>場にいるあいだずっと</td></tr></table>`;
 }
 const byP=(a,b)=>C[a].p-C[b].p;
-function cardRow(ids){
- return ids.length?`<div class="mrow">${ids.map(id=>`<button class="mc${UI.menu.pick===id?' on':''}" data-mi="${id}" aria-label="${C[id].n}">${cardHTML(def(id),'',true)}</button>`).join('')}</div>`:'<p class="none">なし</p>';
+// pins＝神社で固定した札（ids の何番目か）
+function cardRow(ids,pins=[]){
+ return ids.length?`<div class="mrow">${ids.map((id,i)=>`<button class="mc${UI.menu.pick===id?' on':''}" data-mi="${id}" aria-label="${C[id].n}${pins.includes(i)?'（固定中）':''}">${cardHTML(def(id),pins.includes(i)?'pin':'',true)}</button>`).join('')}</div>`:'<p class="none">なし</p>';
 }
 // 選んだ札の説明。一覧のどこをタップしても見えるように、画面の下に出す
 function pickHTML(){
@@ -201,7 +198,7 @@ function pickHTML(){
 }
 function deckTab(){
  const tip='<p class="note">札をタップすると、くわしい説明が出ます。</p>';
- const charm=myCharms().map(x=>`<p class="note chl">${charmIcon(x.id)}<span>お守り：${x.n}（${x.d}）</span></p>`).join('');
+ const charm=myCharms().map(x=>`<p class="note chl">${charmIcon(x.id)}<span>お守り：${x.n}（${x.d}）</span></p>`).join('')+(RUN&&RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':'');
  if(G){
   const p=G.p,e=G.e;
   const groups=[
@@ -215,8 +212,8 @@ function deckTab(){
   return `<p class="note">この戦いで使っている${G.p.size||10}枚が、今どこにあるか。札をタップすると、くわしい説明が出ます。</p>${charm}${groups.filter(([t,ids])=>ids.length||['手札','山札（順番はわからない）'].includes(t)).map(([t,ids])=>`<h3>${t}（${ids.length}）</h3>${cardRow(ids)}`).join('')}${G.rest.length?`<h3>この戦いでは使わない札（${G.rest.length}）</h3>${cardRow(G.rest.slice().sort(byP))}`:''}${spellListHTML()}`;
  }
  if(!RUN) return tip+STARTERS.map(s=>`<h3>はじめのデッキ：${s.n}（10枚）</h3>${cardRow(s.deck.slice().sort(byP))}`).join('');
- const ids=RUN.deck.slice().sort(byP);
- return `${tip}${charm}${cardRow(ids)}${spellListHTML()}`;
+ const at=RUN.deck.map((_,i)=>i).sort((a,b)=>byP(RUN.deck[a],RUN.deck[b])||a-b);
+ return `${tip}${charm}${RUN.deck.length>deckSize()?`<p class="note">戦いでは、この中から${deckSize()}枚を使います。「固定」の札は必ず入り、残りはランダムです。</p>`:''}${cardRow(at.map(i=>RUN.deck[i]),at.map((i,k)=>RUN.pins.includes(i)?k:-1))}${spellListHTML()}`;
 }
 function logTab(){
  return `<p class="note">新しい順に並んでいます。</p><ul class="lg">${G.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ul>`;

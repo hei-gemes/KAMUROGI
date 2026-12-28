@@ -37,16 +37,18 @@ function genMap(floor){
  const boss=nodes.length;
  for(const n of nodes) if(n.r===R-1) n.nx.push(boss);
  nodes.push({r:R,c:-1,t:'boss',nx:[]});
- // マスの種類を決める。1マス目はザコ戦。エリートは決まった段から、2連続にはしない
+ // マスの種類を決める。1マス目はザコ戦、ボスの1つ手前は神社。エリートと神社は決まった段から、2連続にはしない
  const parents=i=>nodes.filter(n=>n.nx.includes(i));
  const eliteOk=(n,i)=>n.r+1>=ELITE_FROM[floor]&&!parents(i).some(p=>p.t==='elite');
  nodes.forEach((n,i)=>{
   if(n.t==='boss'||n.r===0) return;
-  n.t=wpick({...NODE_W,elite:eliteOk(n,i)?NODE_W.elite:0});
+  if(n.r===R-1){ n.t='jinja'; return; }
+  const jinjaOk=n.r+1>=JINJA_FROM&&n.r<R-2&&!parents(i).some(p=>p.t==='jinja');
+  n.t=wpick({...NODE_W,elite:eliteOk(n,i)?NODE_W.elite:0,jinja:jinjaOk?NODE_W.jinja:0});
  });
  // エリートが1つもなければ、1つ置く
  if(!nodes.some(n=>n.t==='elite')){
-  const cs=nodes.map((n,i)=>i).filter(i=>nodes[i].t!=='boss'&&nodes[i].r>0&&eliteOk(nodes[i],i)&&!nodes[i].nx.some(j=>nodes[j].t==='elite'));
+  const cs=nodes.map((n,i)=>i).filter(i=>!['boss','jinja'].includes(nodes[i].t)&&nodes[i].r>0&&eliteOk(nodes[i],i)&&!nodes[i].nx.some(j=>nodes[j].t==='elite'));
   if(cs.length) nodes[pickOf(cs)].t='elite';
  }
  return {boss:ENC.boss[floor],nodes};
@@ -62,6 +64,8 @@ function reachable(){
 const ROW_H=66;
 // 背景の絵（img/bg-map.webp）の見せ場：上は山と鳥居、下は里。マスで隠れないように、上下をあけておく（px）
 const MAP_TOP=96,MAP_BOTTOM=44;
+// マップの下に出すマークの説明の高さ（css/screens.css の .mbar とそろえる）
+const LEGEND_H=60;
 // マスの絵（img/map/<種類>.webp、今いるマスはカラス crow）
 const nodeIcon=k=>`<img src="img/map/${k}.webp" alt="" draggable="false">`;
 // 通った道につける、カラスの足跡。from から to（横は%、縦はpx）へ、左右の足を交互に置く
@@ -74,12 +78,16 @@ function crowSteps(x1,y1,x2,y2){
   return `<i class="ft" style="left:${(x1+(x2-x1)*t).toFixed(2)}%;top:${(y1+dy*t).toFixed(1)}px;transform:rotate(${deg.toFixed(1)}deg) translateX(${i%2?5:-5}px)"></i>`;
  }).join('');
 }
+// マップを見せられる高さ（画面から、上の帯をのぞいた分）
+const viewH=()=>{ const a=$('#app'); return a.clientHeight-parseFloat(getComputedStyle(a).paddingTop)-$('#nav').offsetHeight; };
 // view＝見るだけ（右上のアイコンから開いたとき。マスは選べない）
 function mapHTML(view){
- const ns=RUN.map.nodes,H=MAP_TOP+(MAP_ROWS+1)*ROW_H+MAP_BOTTOM,reach=reachable();
+ // 段の数は、今のマップから数える（前の版のセーブは段が少ない）。画面が縦に長いときは、段の間を広げて画面いっぱいにする
+ const ns=RUN.map.nodes,R=ns[ns.length-1].r+1,reach=reachable();
+ const rowH=Math.max(ROW_H,Math.min(ROW_H*1.5,(viewH()-MAP_TOP-MAP_BOTTOM-LEGEND_H)/R)),H=Math.round(MAP_TOP+R*rowH+MAP_BOTTOM);
  // 少しだけ左右にずらして、手書きの地図っぽくする
  const X=(n,i)=>n.t==='boss'?50:(n.c+0.5)*100/MAP_COLS+((i*37)%7-3)*1.1;
- const Y=n=>H-MAP_BOTTOM-ROW_H/2-n.r*ROW_H;
+ const Y=n=>H-MAP_BOTTOM-rowH/2-n.r*rowH;
  const walked=(a,b)=>{const k=RUN.path.indexOf(a);return k>=0&&RUN.path[k+1]===b;};
  let steps='';
  const lines=ns.flatMap((n,i)=>n.nx.map(j=>{
@@ -94,7 +102,7 @@ function mapHTML(view){
  }).join('');
  return `<div class="map${view?' view':''}" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${steps}${btns}</div>`;
 }
-const legendHTML=()=>`<ul class="legend">${[...Object.keys(NODE).map(k=>[k,NODE[k].n]),['crow','今ここ']].map(([k,n])=>`<li><span class="mn ${k}">${nodeIcon(k)}</span>${n}</li>`).join('')}</ul>`;
+const legendHTML=()=>`<ul class="legend">${Object.keys(NODE).map(k=>`<li>${nodeIcon(k)}${NODE[k].m||NODE[k].n}</li>`).join('')}</ul>`;
 // 今いるマス（まだなら進めるマス）が見えるところまで、box の中をスクロール
 function scrollToHere(box){
  const el=box.querySelector('.map .mn.on')||box.querySelector('.map .mn.reach')||box.querySelector('.map .mn.cur');
@@ -106,17 +114,11 @@ function showMap(){
  if(!reach.includes(mapSel)) mapSel=null;
  saveRun('map');
  preloadEvents();
- const boss=FOES[RUN.map.boss];
- const strip=RUN.deck.map((id,i)=>cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)).join('');
- const n=mapSel!=null?RUN.map.nodes[mapSel]:null;
- const bar=n?`<div><b>${n.t==='boss'?`ボス：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。':''}${NODE[n.t].d}</p></div><button class="btn" data-go="enter">このマスへ進む</button>`
-  :`<p>白くふちどられたマスから、次に進む先を選ぼう</p>`;
- showScreen(`<div class="wrap"><h2>${RUN.floor+1}階<small>／${FLOORS}階</small></h2><p class="lead">下から上へ進み、いちばん上のボスを倒すと次の階へ。この階のボス：${boss.name}</p>
-${legendHTML()}
-${mapHTML()}
-<div class="mine"><span>デッキ ${RUN.deck.length}枚</span><span>固定 ${RUN.pins.length}/${PIN_MAX}</span>${myCharms().map(x=>`<span class="chl">${charmIcon(x.id)}<span>お守り：${x.n}（${x.d}）</span></span>`).join('')}${RUN.warm?'<span>茶屋のぬくもり（ライフが減るまで、ライフ+1）</span>':''}</div><div class="strip">${strip}</div>
-<div class="btns"><button class="btn ghost" data-go="edit">デッキ編成</button></div><p class="note">戦いでは、デッキから${deckSize()}枚を使います。固定した札は必ず入り、残りはランダムです。</p>
-<div class="mapbar">${bar}</div></div>`);
+ renderNav(); // 上の帯の高さが決まってから、マップの高さを計算する
+ const boss=FOES[RUN.map.boss],n=mapSel!=null?RUN.map.nodes[mapSel]:null;
+ // 下の帯：ふだんはマークの説明だけ。マスを選ぶと、そのマスの説明と「進む」ボタンに変わる
+ const bar=n?`<div><b>${n.t==='boss'?`ボス：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。':''}${NODE[n.t].d}</p></div><button class="btn" data-go="enter">進む</button>`:legendHTML();
+ showScreen(`<div class="mapw">${mapHTML()}<div class="mbar">${bar}</div></div>`,'mp');
  // 進めるマスが見えるところまでスクロール
  scrollToHere(scr);
 }
@@ -124,6 +126,9 @@ function selectNode(i){
  if(!reachable().includes(i)) return;
  mapSel=mapSel===i?null:i;
  const y=scr.scrollTop; showMap(); scr.scrollTop=y;
+ // 選んだマスが、下の帯に隠れないように
+ const el=scr.querySelector('.mn.on');
+ if(el) scr.scrollTop+=Math.max(0,el.getBoundingClientRect().bottom+14-scr.querySelector('.mbar').getBoundingClientRect().top);
 }
 
 /* ---------- マスに入る ---------- */
@@ -138,8 +143,24 @@ function enterNode(i){
  mapSel=null;
  RUN.pos=i; RUN.path.push(i); RUN.kind=n.t;
  if(n.t==='event') return startEvent();
+ if(n.t==='jinja') return startJinja();
  RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?pickOf(ENC.elite[RUN.floor]):zakoFoe(n);
  startBattle();
+}
+
+/* ---------- 神社（戦いで必ず使う札を決める） ---------- */
+function startJinja(){ RUN.ev={k:'jinja'}; saveRun('event'); drawJinja(); }
+function drawJinja(){
+ const pins=RUN.pins,full=pins.length>=PIN_MAX,size=deckSize();
+ const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
+ showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">お参りすると、札を${PIN_MAX}枚まで固定できる。固定した札は、戦いで使う${size}枚に必ず入る。次の神社で選び直せる。</p>${RUN.deck.length<=size?`<p class="hint">今はデッキが${RUN.deck.length}枚なので、毎回すべての札を使う。札が増えると、固定が効いてくる。</p>`:''}</div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><b class="pc">固定 ${pins.length} / ${PIN_MAX}</b><button class="btn" data-go="jinja-ok">神社を出る</button></div></div>`,'win evbg');
+}
+function togglePin(i){
+ const p=RUN.pins,k=p.indexOf(i);
+ if(!RUN.ev||RUN.ev.k!=='jinja') return;
+ if(k>=0) p.splice(k,1); else if(p.length<PIN_MAX) p.push(i);
+ saveRun('event');
+ const y=scr.scrollTop; drawJinja(); scr.scrollTop=y;
 }
 
 /* ---------- 「？」マス ---------- */
@@ -170,6 +191,7 @@ const EV_INTRO={
 function preloadEvents(){ if(preloadEvents.done) return; preloadEvents.done=Object.keys(EV_INTRO).map(k=>{ const i=new Image(); i.src=`img/bg-ev-${k}.webp`; return i; }); }
 function openEvent(){ if(!RUN.ev) return; RUN.ev.seen=true; saveRun('event'); drawEvent(); }
 function drawEvent(){
+ if(RUN.ev.k==='jinja') return drawJinja();
  const ev=RUN.ev,bg=ev.from?'win':`evbg ev-${ev.k}`;
  if(!ev.from&&!ev.seen){
   const x=EV_INTRO[ev.k];
@@ -187,7 +209,7 @@ function drawEvent(){
  } else if(ev.k==='prank'){
   // ev.open＝いたずらされたあと（デッキの中身はもう変わっている）
   const show=id=>`${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div>`;
-  body=!ev.open?`<div class="rare plain"><div class="pn"><h2>座敷童子のいたずら</h2><p class="lead">座敷童子が「${C[RUN.deck[ev.at]].n}」を指さして笑っている。いたずらさせると、この札が別の札に変わる。何になるかは、変わるまでわからない。</p></div>${show(RUN.deck[ev.at])}</div><div class="btns"><button class="btn" data-go="prank-ok">いたずらさせる</button><button class="btn ghost" data-go="ev-leave">断って進む</button></div>`
+  body=!ev.open?`<div class="rare plain"><div class="pn"><h2>座敷童子のいたずら</h2><p class="lead">座敷童子が「${C[RUN.deck[ev.at]].n}」を指さして笑っている。いたずらさせると、この札が別の札に変わる。何になるかは、変わるまでわからない。${RUN.pins.includes(ev.at)?'固定も外れる。':''}</p></div>${show(RUN.deck[ev.at])}</div><div class="btns"><button class="btn" data-go="prank-ok">いたずらさせる</button><button class="btn ghost" data-go="ev-leave">断って進む</button></div>`
    :isRnd(ev.to)?`${rareHTML(ev.to,RARE_LEAD.prank)}<div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`
    :`<div class="rare plain"><div class="pn"><h2>札が変わった！</h2><p class="lead">座敷童子は笑いながら消えた。手もとには「${C[ev.to].n}」が残っている。</p></div>${show(ev.to)}</div><div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`;
  } else if(ev.k==='tea'){
@@ -210,7 +232,7 @@ function chant(){
  drawEvent();
  const inp=$('#spell'); if(inp) inp.value=v;
 }
-// 座敷童子のいたずら：札を入れかえて、何になったかを見せる（固定していた札なら、固定は外れる）
+// 座敷童子のいたずら：札を入れかえて、何になったかを見せる（神社で固定していた札なら、固定は外れる）
 function prank(){
  const ev=RUN.ev;
  if(!ev||ev.k!=='prank'||ev.open) return;

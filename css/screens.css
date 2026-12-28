@@ -18,8 +18,6 @@
 .wrap{max-width:440px;margin:0 auto}
 .wrap h2{margin:0;font:400 36px/1.1 "Yuji Syuku",serif}
 .lead{margin:6px 0 18px;color:var(--dim)}
-.mine{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.mine span{font-size:13px;background:#ffffff12;border-radius:12px;padding:3px 10px}
 .strip{display:flex;gap:6px;overflow-x:auto;padding:8px 4px 12px;margin:0 -4px 14px}
 .strip .cd{cursor:default}
 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
@@ -37,7 +35,6 @@
 .rel .chi{width:60px;height:60px}
 .chl{display:flex;align-items:center;gap:8px}
 .chl .chi{width:36px;height:36px;flex:none}
-.mine .chl span{background:none;padding:0}
 .rel b{display:block;font-size:16px}
 .rel span{font-size:13px;color:var(--dim)}
 .dl{list-style:none;margin:10px 0;padding:0;text-align:left}
@@ -47,7 +44,7 @@
 .dl p{margin:2px 0 0;font-size:13px;color:var(--dim)}
 .big-r{font:400 64px/1.1 "Yuji Syuku",serif;margin:0}
 
-/* デッキ編成とお守り選び */
+/* 神社とお守り選び */
 .cd.pin{box-shadow:0 0 0 2px var(--shu),0 3px 0 #a8976f,0 6px 12px #0007}
 .cd.pin::before{content:"固定";position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:2;background:var(--shu);color:#fff;font:700 10px/16px "Zen Maru Gothic",sans-serif;padding:0 6px;border-radius:8px;white-space:nowrap}
 .strip{padding-top:14px}
@@ -70,13 +67,15 @@
 .sdk .strip .cd{flex:none;cursor:pointer}
 
 /* 分岐マップ */
-.wrap h2 small{font:700 15px/1 "Zen Maru Gothic",sans-serif;color:var(--dim);margin-left:4px}
-.legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 12px;margin:-6px 0 6px;padding:0;font-size:13px;color:var(--dim)}
-.legend li{display:flex;align-items:center;gap:6px}
-.legend .mn,.legend .mn.boss{position:static;width:28px;height:28px;padding:3px;transform:none;cursor:default}
-/* 背景の絵は画面の横幅いっぱい。上と下のふちは、まわりの藍色になじませる */
-.map{position:relative;margin:0 -16px 14px;overflow:hidden}
-.map::before{content:"";position:absolute;inset:0;background:#e6d0a6 url("../img/bg-map.webp") center/cover no-repeat;-webkit-mask-image:linear-gradient(#0000,#000 44px,#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#0000,#000 44px,#000 calc(100% - 28px),#0000)}
+/* マップの画面：絵を全面に敷き、上に重ねるのはマスと、下の帯（マークの説明）だけ */
+#app.run #scr.mp{padding:0;background:#e6d0a6}
+.mapw{position:relative;min-height:100%;background:#e6d0a6;overflow:clip}
+.map{position:relative}
+/* 背景の絵：山は上のふち、里は下のふちに、横幅いっぱいで置く。マップが絵より長いぶんは、紙だけのところで重ねてつなぐ */
+.map::before,.map::after{content:"";position:absolute;left:0;right:0;aspect-ratio:941/1672;background:url("../img/bg-map.webp") center/100% 100% no-repeat}
+.map::before{top:0}
+.map::after{bottom:calc(-60px - env(safe-area-inset-bottom,0px));-webkit-mask-image:linear-gradient(#0000 53%,#000 63%);mask-image:linear-gradient(#0000 53%,#000 63%)}
+.map>*{z-index:1}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .map line{stroke:#6b5846;stroke-width:2;stroke-dasharray:4 5}
 .map line.nx{stroke:#33261c;stroke-width:3;stroke-dasharray:none}
@@ -102,6 +101,16 @@
 .ft{position:absolute;width:15px;height:18px;margin:-9px 0 0 -7.5px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 18'%3E%3Cpath d='M7.5 17V1.2M7.5 11.5L2 4.2M7.5 11.5L13 4.2' fill='none' stroke='%231d1613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .mn:focus-visible{outline:3px solid var(--wa);outline-offset:3px}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #fff,0 0 0 7.5px #33261c}}
+/* マップの下の帯。高さ60pxは js/map.js の LEGEND_H とそろえる */
+.mbar{position:sticky;bottom:0;z-index:3;box-sizing:content-box;min-height:59px;padding:0 14px env(safe-area-inset-bottom,0px);background:#f6ecd6f0;border-top:1px solid #6b584659;color:var(--ink);display:flex;align-items:center;gap:12px}
+.mbar>div{flex:1;padding:10px 0}
+.mbar b{font-size:16px}
+.mbar p{margin:2px 0 0;font-size:13px;line-height:1.45;color:#5a4a3c}
+.mbar .btn{flex:none}
+.legend{list-style:none;flex:1;display:flex;flex-wrap:wrap;justify-content:space-around;gap:2px 8px;margin:0;padding:4px 0;font-size:12px;font-weight:700}
+.legend li{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.legend img{width:24px;height:24px}
+@media(max-width:385px){.legend{font-size:11px;column-gap:4px}.legend li{gap:2px}.legend img{width:21px;height:21px}}
 .mapbar{position:sticky;bottom:-32px;z-index:3;margin:16px -16px -32px;padding:12px 16px 20px;background:var(--deep);border-top:1px solid var(--edge);display:flex;align-items:center;gap:12px;min-height:72px}
 .mapbar>p{margin:0;color:var(--dim);font-size:14px;flex:1;text-align:center}
 .mapbar div{flex:1}
@@ -185,9 +194,11 @@
 .spls .spl{font-size:17px;flex:none}
 .spls .note{margin:0 0 8px}
 
-/* 見るだけのマップ（右上のアイコンから開いたとき） */
-.box .legend{margin:8px 0 10px;padding:0}
-.box .legend li{margin:0;font-size:13px}
-.map.view{margin:0 0 14px}
+/* 見るだけのマップ（右上のアイコンから開いたとき）。帯の下を、マップの画面と同じように全面で見せる */
+#app.run .modal:has(.mapv){padding:calc(var(--nav) + env(safe-area-inset-top,0px)) 0 0}
+.box.mapv{width:100%;height:100%;padding:0;border:0;border-radius:0;background:#e6d0a6;text-align:left}
+.mapv .legend{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}
 .map.view .mn{cursor:default}
 .map.view .mn.reach{animation:none}
+/* 神社の「固定 1 / 2」 */
+.btns .pc{margin:0;align-self:center}

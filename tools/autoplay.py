@@ -37,10 +37,9 @@ STEP_JS = """
       return d.UI.menu || scr.innerHTML !== before || d.UI.learn !== learn ? 'nav-changed!' : 'nav';
     }
     if (q('[data-starter]')) { const ss=[...scr.querySelectorAll('[data-starter]')]; const s=(window.__starter&&q('[data-starter='+window.__starter+']'))||ss[Math.floor(Math.random()*ss.length)]; s.click(); q('[data-go=starter-ok]').click(); return 'starter'; }
-    if (q('[data-pin]')) { const ps=[...scr.querySelectorAll('[data-pin]')].filter(b=>!b.disabled); if(ps.length) ps[Math.floor(Math.random()*ps.length)].click(); document.querySelector('#scr [data-go=map]').click(); return 'pins'; }
+    if (q('[data-pin]')) { const ps=[...scr.querySelectorAll('[data-pin]')].filter(b=>!b.disabled); if(ps.length) ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=jinja-ok]').click(); return 'jinja'; }
     if (q('.map')) {
-      if (!window.__edited && Math.random() < 0.1) { window.__edited = true; q('[data-go=edit]').click(); return 'edit'; }
-      if (q('[data-go=enter]')) { window.__edited = false; q('[data-go=enter]').click(); return 'enter'; }
+      if (q('[data-go=enter]')) { q('[data-go=enter]').click(); return 'enter'; }
       const rs = [...scr.querySelectorAll('.mn.reach')];
       if (!rs.length) return 'map-no-reach!';
       rs[Math.floor(Math.random()*rs.length)].click(); return 'node';
