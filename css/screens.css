@@ -67,6 +67,19 @@
 .pinb{min-height:40px;padding:0 14px;font-size:13px;flex:none}
 .rel.on{border-color:var(--shu);background:#ffffff16;box-shadow:inset 0 0 0 1px var(--shu)}
 
+/* 神社の、札の固定かお守りの枠かを選ぶところ */
+.ways{margin-top:14px}
+.evbg .rel{background:#0a0d1ccc}
+.evbg .rel.on{background:#1d2850f0}
+.evbg .rel span span{color:#d3cfde}
+.evbg .rel b{color:var(--txt)}
+.wic{flex:none;width:72px;display:grid;place-items:center}
+.wic .cd{margin:0;pointer-events:none}
+.chi.slot{display:grid;place-items:center;border:2px dashed #ffd45e;border-radius:14px;color:#ffd45e}
+.chi.slot::before{content:"＋";font-size:26px;line-height:1}
+.slots{display:flex;justify-content:center;gap:12px;margin-top:12px}
+.slots .chi{width:62px;height:62px;flex:none}
+
 /* はじめのデッキ選び */
 .sdk{display:flex;flex-direction:column;gap:8px;background:#ffffff0a;border:1.5px solid var(--edge);border-radius:14px;padding:12px 12px 6px;margin-bottom:10px;cursor:pointer;text-align:left}
 .sdk.on{border-color:var(--shu);background:#ffffff16;box-shadow:inset 0 0 0 1px var(--shu)}

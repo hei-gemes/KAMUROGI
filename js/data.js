@@ -124,7 +124,7 @@ const FLOORS=3,MAP_ROWS=9,MAP_COLS=4,MAP_PATHS=4;
 const NODE={
  zako:{n:'ザコ戦',d:'ふつうの妖怪と戦う。勝つと札を1枚選べる'},
  event:{n:'「？」',m:'できごと',d:'何が起きるかわからない'},
- jinja:{n:'神社',d:`戦いで必ず使う札を、${PIN_MAX}枚まで決められる`},
+ jinja:{n:'神社',d:`戦いで必ず使う札を${PIN_MAX}枚まで決めるか、お守りの枠を増やすか、どちらかを選べる`},
  elite:{n:'エリート',d:'強い妖怪と戦う。勝つと札を1枚とお守りを1つ選べて、呪文も唱えられる'},
  boss:{n:'ボス',d:'この階のぬし。勝つと強い「変わり札」が1枚もらえて、1・2階ではお守りも選べる'}
 };
@@ -139,7 +139,7 @@ const EVENTS={rare:20,burn:20,shrine:20,prank:20,tea:20};
 // 勝ったあとに必ず呪文を唱えられる戦い（「？」の祠は、上の EVENTS の shrine の割合で出る）
 const CHANT_AFTER=['elite','boss'];
 // お守り。エリートか1・2階のボスに勝つと、まだ持っていないものから CHARM_PICKS 個が出て、1つ選べる。
-// 持てるのは CHARM_MAX 個まで（いっぱいなら入れ替え。同じものは持てない）
+// 持てるのは CHARM_MAX 個まで（いっぱいなら入れ替え。同じものは持てない）。神社で、1回の旅に1つだけ枠を増やせる（core.js の charmMax）
 // 効果の処理は、id を charmOn・charmOnce で見ている場所にある（battle.js と、run.js の startBattle・deckSize）
 const CHARM_PICKS=3,CHARM_MAX=2;
 const YOMI_MAX=5; // 黄泉の手形で出せる札のパワーの上限（変えたら下の説明文も直す）
