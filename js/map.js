@@ -72,10 +72,10 @@ const nodeIcon=k=>`<img src="img/map/${k}.webp" alt="" draggable="false">`;
 // 向きと間隔は、マップの幅が390pxのときの長さで決める（幅が少し違っても見た目はほぼ同じ）
 function crowSteps(x1,y1,x2,y2){
  const dx=(x2-x1)*3.9,dy=y2-y1,len=Math.hypot(dx,dy),a=14,b=len-21; // 両はしは、マスの絵のぶんあける
- const n=Math.max(2,Math.round((b-a)/11)+1),deg=Math.atan2(dx,-dy)*180/Math.PI;
+ const n=Math.max(2,Math.round((b-a)/9)+1),deg=Math.atan2(dx,-dy)*180/Math.PI;
  return Array.from({length:n},(_,i)=>{
   const t=(a+(b-a)*i/(n-1))/len;
-  return `<i class="ft" style="left:${(x1+(x2-x1)*t).toFixed(2)}%;top:${(y1+dy*t).toFixed(1)}px;transform:rotate(${deg.toFixed(1)}deg) translateX(${i%2?3.5:-3.5}px)"></i>`;
+  return `<i class="ft" style="left:${(x1+(x2-x1)*t).toFixed(2)}%;top:${(y1+dy*t).toFixed(1)}px;transform:rotate(${deg.toFixed(1)}deg) translateX(${i%2?2.5:-2.5}px)"></i>`;
  }).join('');
 }
 // マップを見せられる高さ（画面から、上の帯をのぞいた分）
@@ -187,7 +187,7 @@ const EV_INTRO={
  prank:{n:'座敷童子のいたずら',t:'古い屋敷の座敷。誰もいないはずなのに、手まりがひとつ、ころころと転がってきた。くすくすと笑う声がする。',go:'声のするほうへ'},
  tea:{n:'茶屋でひと休み',t:'日の暮れた峠に、提灯がひとつ灯っている。「お疲れでしょう。お茶をどうぞ」と、奥から声がした。',go:'腰をおろす'},
  shrine:{n:'古い祠',t:'森の奥に、苔むした祠がある。閉じた扉のすき間から、淡い光がもれている。',go:'祠に近づく'},
- jinja:{n:'神社',t:'杉木立の石畳を抜けると、灯籠の明かりに照らされた社があらわれた。しんと澄んだ気配のなか、懐の札がかすかに震える。',go:'お参りする'} // 神社のマス
+ jinja:{n:'神社',t:'杉並木の石畳を抜けると、灯籠の明かりに照らされた社があらわれた。しんと澄んだ気配のなか、懐の札がかすかに震える。',go:'お参りする'} // 神社のマス
 };
 // 絵を先に読み込んでおく（入ったときに、絵が遅れて出ないように）
 function preloadEvents(){ if(preloadEvents.done) return; preloadEvents.done=Object.keys(EV_INTRO).map(k=>{ const i=new Image(); i.src=`img/bg-ev-${k}.webp`; return i; }); }
