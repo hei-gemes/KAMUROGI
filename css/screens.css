@@ -32,6 +32,12 @@
 .rvw p{margin:0 0 10px;font-size:14px;color:var(--dim)}
 .rel{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#ffffff0a;border:1.5px solid var(--edge);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;color:var(--txt)}
 .rel .seal{width:48px;height:48px;font-size:26px;background:var(--wa);color:var(--ink)}
+/* お守りの絵。丸から少しはみ出すくらいの大きさで見せる */
+.rel .seal:has(.chi){width:62px;height:62px}
+.rel .chi{width:60px;height:60px}
+.chl{display:flex;align-items:center;gap:8px}
+.chl .chi{width:36px;height:36px;flex:none}
+.mine .chl span{background:none;padding:0}
 .rel b{display:block;font-size:16px}
 .rel span{font-size:13px;color:var(--dim)}
 .dl{list-style:none;margin:10px 0;padding:0;text-align:left}
