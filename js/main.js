@@ -31,6 +31,7 @@ function onTap(t){
   else if(go==='restart') askRestart();
   else if(go==='enter'){ if(mapSel!=null) enterNode(mapSel); }
   else if(go==='ev-take'){ if(evSel)gainCard(evSel,eventDone,RUN.ev.k==='shrine'); }
+  else if(go==='ev-open') openEvent();
   else if(go==='ev-flip') flipCard();
   else if(go==='ev-leave'&&$('#spell')&&!$('#spell').value.trim()) eventDone();
   else if(go==='ev-leave') confirmThen('このまま進む？','ここでは何も受け取りません',eventDone,'進む');
@@ -38,7 +39,7 @@ function onTap(t){
   else if(go==='chant') chant();
   else if(go==='prank-ok') prank();
   else if(go==='tea-ok') drinkTea();
-  else if(go==='ev-next') eventDone();
+  else if(go==='ev-next') prankDone();
   else if(go==='edit') showDeckEdit();
   else if(go==='map') showMap();
   else if(go==='take'){ if(rewardSel){ if(RUN.cleared) RUN.prize=rewardSel; gainCard(rewardSel,afterReward); } }

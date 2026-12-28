@@ -2,12 +2,12 @@
 'use strict';
 
 const scr=$('#scr');
-// win＝戦いに勝ったあとの画面（報酬・呪文・お守り）。背景をしめ縄の絵にする
-function showScreen(html,win){
+// bg＝背景の絵のクラス。'win'＝戦いに勝ったあと（報酬・呪文・お守り）のしめ縄の絵、'evbg ev-◯'＝「？」マスのできごとの絵
+function showScreen(html,bg=''){
  UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false; UI.look=null; UI.zoom=null; UI.learn=null;
  $('#sheet').classList.remove('on');
  $('#fxl').innerHTML=''; $('#fxl').dataset.t='';
- scr.innerHTML=html; scr.classList.add('on'); scr.classList.toggle('win',!!win); scr.scrollTop=0;
+ scr.innerHTML=html; scr.className='on '+bg; scr.scrollTop=0;
  renderModal();
 }
 function hideScreen(){ scr.classList.remove('on'); scr.innerHTML=''; }
@@ -101,7 +101,7 @@ function startBattle(saved){
 // エリートと1・2階のボスは、そのあと呪文を唱えて、お守りを1つ選べる
 const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
 const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
-const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',last:'最後のぬしが消えたあとに、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
+const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',last:'最後のぬしが消えたあとに、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',prank:'座敷童子は笑いながら消えた。手もとの札が、妖しい光をおびている！',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
 // opts＝先に決めておいた札（なければここで選ぶ）
 function showReward(opts){
  G=null;
@@ -119,17 +119,17 @@ function drawReward(){
  // 変わり札は1枚だけなので、選ばせずにそのまま見せる
  if(isRnd(rewardOpts[0])){
   rewardSel=rewardOpts[0];
-  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div>${reviewHTML()}</div>`,true);
+  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div>${reviewHTML()}</div>`,'win');
  }
- showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`,true);
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`,'win');
 }
 // 変わり札を1枚、大きく見せる（ごほうび・「？」マス・祠で共通）
 function rareHTML(id,lead){
- return `<div class="rare${isJack(id)?' jk':''}"><h2>${isJack(id)?'大当たり！':'変わり札'}</h2><p class="lead">${lead}</p>${zoomCardHTML(def(id))}<h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div>`;
+ return `<div class="rare${isJack(id)?' jk':''}"><div class="pn"><h2>${isJack(id)?'大当たり！':'変わり札'}</h2><p class="lead">${lead}</p></div>${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div></div>`;
 }
 // 裏向きの変わり札（「？」マス）。札かボタンを押すとめくれる
-function rareBackHTML(tale,go){
- return `<div class="rare"><h2>裏向きの札</h2><p class="lead tale">${tale}</p><div class="zw"><button class="cd big rnd back" data-go="${go}" aria-label="裏向きの札をめくる">？</button></div></div>`;
+function rareBackHTML(lead,go){
+ return `<div class="rare"><div class="pn"><h2>裏向きの札</h2><p class="lead">${lead}</p></div><div class="zw"><button class="cd big rnd back" data-go="${go}" aria-label="裏向きの札をめくる">？</button></div></div>`;
 }
 // 最後のボスのあとは、これで旅がおわり（結果の画面へ）
 function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.includes(RUN.kind)) startChant(); else afterChant(); }
@@ -141,7 +141,7 @@ const charmRow=(id,key,on)=>{ const r=CHARMS.find(x=>x.id===id); return `<button
 // お守りを選ぶ画面。もう CHARM_MAX 個持っていたら、手放すものも選んで入れ替える
 function drawCharm(){
  const full=RUN.charms.length>=CHARM_MAX,ok=charmSel&&(!full||charmDrop),y=scr.scrollTop;
- showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い妖怪を倒したしるしに、お守りを1つ選べます。持てるのは${CHARM_MAX}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${CHARM_MAX}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`,true);
+ showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い妖怪を倒したしるしに、お守りを1つ選べます。持てるのは${CHARM_MAX}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${CHARM_MAX}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`,'win');
  scr.scrollTop=y;
 }
 function takeCharm(){

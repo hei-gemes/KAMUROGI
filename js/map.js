@@ -105,6 +105,7 @@ function showMap(){
  const reach=reachable();
  if(!reach.includes(mapSel)) mapSel=null;
  saveRun('map');
+ preloadEvents();
  const boss=FOES[RUN.map.boss];
  const strip=RUN.deck.map((id,i)=>cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)).join('');
  const n=mapSel!=null?RUN.map.nodes[mapSel]:null;
@@ -152,36 +153,52 @@ function startEvent(){
  const k=RUN.lastEv=wpick(w);
  RUN.ev={k,tale:rnd(RND_TALES.length),open:false,opts:k==='rare'?[rollCard('event')]:null};
  // どの札が何に変わるかは、入ったときに決めておく（閉じて開いても、選び直しにならないように）
- if(k==='prank'){ const at=pickOf(tg); RUN.ev.at=at; RUN.ev.to=pickOf(Object.keys(C).filter(id=>id!==RUN.deck[at])); }
+ if(k==='prank'){ const at=pickOf(tg); RUN.ev.at=at; RUN.ev.to=Math.random()<PRANK_RARE?rollCard('boss'):pickOf(Object.keys(C).filter(id=>id!==RUN.deck[at])); }
  evSel=null; evMsg='';
  saveRun('event');
  drawEvent();
 }
+// 入ったときに見せる、背景の絵と短い文。ボタン（go）を押すと、選ぶ画面に進む
+const EV_INTRO={
+ rare:{n:'裏向きの札',go:'札に近づく'}, // 文は RND_TALES のどれか
+ burn:{n:'お焚き上げ',t:'山あいの寺で、火が静かに燃えている。役目を終えた札を天へ還す、お焚き上げの火だという。',go:'札を選ぶ'},
+ prank:{n:'座敷童子のいたずら',t:'古い屋敷の座敷。誰もいないはずなのに、手まりがひとつ、ころころと転がってきた。くすくすと笑う声がする。',go:'声のするほうへ'},
+ tea:{n:'茶屋でひと休み',t:'日の暮れた峠に、提灯がひとつ灯っている。「お疲れでしょう。お茶をどうぞ」と、奥から声がした。',go:'腰をおろす'},
+ shrine:{n:'古い祠',t:'森の奥に、苔むした祠がある。閉じた扉のすき間から、淡い光がもれている。',go:'祠に近づく'}
+};
+// 絵を先に読み込んでおく（入ったときに、絵が遅れて出ないように）
+function preloadEvents(){ if(preloadEvents.done) return; preloadEvents.done=Object.keys(EV_INTRO).map(k=>{ const i=new Image(); i.src=`img/bg-ev-${k}.webp`; return i; }); }
+function openEvent(){ if(!RUN.ev) return; RUN.ev.seen=true; saveRun('event'); drawEvent(); }
 function drawEvent(){
- const ev=RUN.ev;
+ const ev=RUN.ev,bg=ev.from?'win':`evbg ev-${ev.k}`;
+ if(!ev.from&&!ev.seen){
+  const x=EV_INTRO[ev.k];
+  return showScreen(`<div class="wrap ev evin"><div class="pn"><p class="evk">「？」のマス</p><h2>${x.n}</h2><p class="lead tale">${x.t||RND_TALES[ev.tale]}</p></div><div class="btns"><button class="btn" data-go="ev-open">${x.go}</button></div></div>`,bg);
+ }
  let body='';
  if(ev.k==='rare'){
   // まず裏向きで見せて、めくったら中身がわかる
   evSel=ev.open?ev.opts[0]:null;
-  body=!ev.open?`${rareBackHTML(RND_TALES[ev.tale],'ev-flip')}<div class="btns"><button class="btn" data-go="ev-flip">札をめくる</button><button class="btn ghost" data-go="ev-leave">触らずに進む</button></div>`
+  body=!ev.open?`${rareBackHTML('強い札か、弱い札か。めくるまでわからない。','ev-flip')}<div class="btns"><button class="btn" data-go="ev-flip">札をめくる</button><button class="btn ghost" data-go="ev-leave">触らずに進む</button></div>`
    :`${rareHTML(evSel,RARE_LEAD.event)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`;
  } else if(ev.k==='burn'){
   const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
-  body=`<h2>お焚き上げ</h2><p class="lead">火の燃える寺に着いた。デッキの札を1枚、お焚き上げして手放せる。デッキが絞れて、ほしい札を引きやすくなる。</p><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=evSel===String(i);return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-burn="${i}" aria-pressed="${on}">${on?'選択中':'選ぶ'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><button class="btn" data-go="burn-ok" ${evSel!=null?'':'disabled'}>この札を手放す</button><button class="btn ghost" data-go="ev-leave">手放さずに進む</button></div>`;
+  body=`<div class="pn"><h2>お焚き上げ</h2><p class="lead">デッキの札を1枚、お焚き上げして手放せる。デッキの枚数が減り、ほしい札を引きやすくなる。</p></div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=evSel===String(i);return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-burn="${i}" aria-pressed="${on}">${on?'選択中':'選ぶ'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><button class="btn" data-go="burn-ok" ${evSel!=null?'':'disabled'}>この札を手放す</button><button class="btn ghost" data-go="ev-leave">手放さずに進む</button></div>`;
  } else if(ev.k==='prank'){
   // ev.open＝いたずらされたあと（デッキの中身はもう変わっている）
-  const show=id=>`${zoomCardHTML(def(id))}<h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div>`;
-  body=!ev.open?`<div class="rare plain"><h2>座敷童子のいたずら</h2><p class="lead">座敷童子が「${C[RUN.deck[ev.at]].n}」を指さして笑っている。いたずらさせると、この札が別の普通の札に変わる。何になるかは、変わるまでわからない。</p>${show(RUN.deck[ev.at])}</div><div class="btns"><button class="btn" data-go="prank-ok">いたずらさせる</button><button class="btn ghost" data-go="ev-leave">断って進む</button></div>`
-   :`<div class="rare plain"><h2>札が変わった！</h2><p class="lead">座敷童子は笑いながら消えた。手もとには「${C[ev.to].n}」が残っている。</p>${show(ev.to)}</div><div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`;
+  const show=id=>`${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div>`;
+  body=!ev.open?`<div class="rare plain"><div class="pn"><h2>座敷童子のいたずら</h2><p class="lead">座敷童子が「${C[RUN.deck[ev.at]].n}」を指さして笑っている。いたずらさせると、この札が別の札に変わる。何になるかは、変わるまでわからない。</p></div>${show(RUN.deck[ev.at])}</div><div class="btns"><button class="btn" data-go="prank-ok">いたずらさせる</button><button class="btn ghost" data-go="ev-leave">断って進む</button></div>`
+   :isRnd(ev.to)?`${rareHTML(ev.to,RARE_LEAD.prank)}<div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`
+   :`<div class="rare plain"><div class="pn"><h2>札が変わった！</h2><p class="lead">座敷童子は笑いながら消えた。手もとには「${C[ev.to].n}」が残っている。</p></div>${show(ev.to)}</div><div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`;
  } else if(ev.k==='tea'){
-  body=`<h2>茶屋でひと休み</h2><p class="lead">峠の茶屋で、温かいお茶をごちそうになった。</p><p class="hint">次の戦いから、ライフが1多い状態で始まる。戦いに勝っても、ライフが減らないかぎり続く。1つでも減ったら、そこで終わり。</p><div class="btns"><button class="btn" data-go="tea-ok">お茶を飲んで進む</button></div>`;
+  body=`<div class="pn"><h2>茶屋でひと休み</h2><p class="lead">温かいお茶をごちそうになった。</p><p class="hint">次の戦いから、ライフが1多い状態で始まる。戦いに勝っても、ライフが減らないかぎり続く。1つでも減ったら、そこで終わり。</p></div><div class="btns"><button class="btn" data-go="tea-ok">お茶を飲んで進む</button></div>`;
  } else {
   // 呪文が通ると、opts に札が入る（spell.js の readSpell）
   evSel=ev.opts?ev.opts[0]:null;
   body=evSel?`${rareHTML(evSel,RARE_LEAD.shrine)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`
-   :`<h2>${ev.from?'呪文の祠':'古い祠'}</h2><p class="lead">${ev.from?`${ev.from==='boss'?'ぬし':'強敵'}が消えたあとに、光る祠があらわれた。`:'苔むした祠がある。'}ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p>${spellForm('chant',evMsg)}<div class="btns"><button class="btn ghost" data-go="ev-leave">唱えずに進む</button></div>`;
+   :`<div class="pn"><h2>${ev.from?'呪文の祠':'古い祠'}</h2><p class="lead">${ev.from?`${ev.from==='boss'?'ぬし':'強敵'}が消えたあとに、光る祠があらわれた。`:''}ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p>${spellForm('chant',evMsg)}</div><div class="btns"><button class="btn ghost" data-go="ev-leave">唱えずに進む</button></div>`;
  }
- showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`,!!ev.from);
+ showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`,bg);
 }
 function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); flipWith(drawEvent); if(isJack(RUN.ev.opts[0])) jackpot(550); } }
 function chant(){
@@ -197,9 +214,12 @@ function chant(){
 function prank(){
  const ev=RUN.ev;
  if(!ev||ev.k!=='prank'||ev.open) return;
- RUN.deck[ev.at]=ev.to; RUN.pins=RUN.pins.filter(x=>x!==ev.at); ev.open=true;
+ RUN.deck[ev.at]=ev.to; addFound(ev.to); RUN.pins=RUN.pins.filter(x=>x!==ev.at); ev.open=true;
  saveRun('event'); drawEvent();
+ if(isJack(ev.to)) jackpot();
 }
+// いたずらのあと。変わり札になっていたら、マップのうえに呪文を見せる
+function prankDone(){ const id=RUN.ev.to; eventDone(); showSpell(id); }
 function drinkTea(){ RUN.warm=true; eventDone(); }
 function burnCard(i){
  RUN.deck.splice(i,1);
