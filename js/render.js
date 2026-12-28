@@ -43,7 +43,7 @@ function barHTML(sk){
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${G.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
- const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${NAV_ICON.bag}</button>`;
+ const extra=sk==='e'?`<span class="st">手札${s.hand.length}</span>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
 function midHTML(){
@@ -133,12 +133,8 @@ function confirmHTML(){
 }
 /* ---------- 右上のアイコン（マップ・持ち物・メニュー） ---------- */
 // 旅のあいだは、どの画面でも上に出す（対戦中は、持ち物だけ山札の横に出す）。開いた画面を閉じると、もとの画面にそのまま戻る
-const NAV_ICON={
- map:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 3.5v14.5M15 6v14.5"/></svg>',
- // 巾着袋＝持ち物（デッキ・お守り・記録）
- bag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 8.6C5.6 10.6 3.4 13.6 3.4 16.6c0 3.2 2.4 4.9 8.6 4.9s8.6-1.7 8.6-4.9c0-3-2.2-6-5.2-8"/><path d="M8.6 8.6L6.6 4.2c1.3-1 2.5-1 3.6-.1 1.1-1 2.5-1 3.6 0 1.1-.9 2.3-.9 3.6.1l-2 4.4z"/><path d="M7.6 8.6h8.8M15.8 8.6c2.2.2 3.4 1.2 3.8 3.2M15.8 8.6c1.4.9 1.9 2.2 1.5 4"/></svg>',
- menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/></svg>'
-};
+// 絵は img/nav/：map＝地図 bag＝巾着袋（持ち物：デッキ・お守り・記録） menu＝歯車
+const navIcon=k=>`<img src="img/nav/${k}.webp" alt="" draggable="false">`;
 // 持ち物のタブ。記録は対戦の画面だけ
 const BAG=['deck','charm','log'];
 // 開いている画面が、どのアイコンのものか
@@ -152,7 +148,7 @@ function renderNav(){
  $('#app').classList.toggle('run',on);
  el.classList.toggle('off',!!UI.confirm); // 確認の途中は押せない
  const cur=UI.menu?navOf(UI.menu.tab):'';
- const b=(k,t,lab,num)=>`<button class="nv${cur===k?' on':''}" data-a="menu" data-t="${t}" data-nav="${k}" aria-label="${lab}" aria-expanded="${cur===k}"${UI.confirm?' disabled':''}>${NAV_ICON[k]}${num!=null?`<i>${num}</i>`:''}</button>`;
+ const b=(k,t,lab,num)=>`<button class="nv${cur===k?' on':''}" data-a="menu" data-t="${t}" data-nav="${k}" aria-label="${lab}" aria-expanded="${cur===k}"${UI.confirm?' disabled':''}>${navIcon(k)}${num!=null?`<i>${num}</i>`:''}</button>`;
  // 持っているお守り。タップすると効果が見られる
  const ch=on?myCharms():[];
  const chb=ch.length?`<button class="chn${cur==='charm'?' on':''}" data-a="menu" data-t="charm" data-nav="charm" aria-label="お守りを見る（${ch.map(x=>x.n).join('・')}）" aria-expanded="${cur==='charm'}"${UI.confirm?' disabled':''}>${ch.map(x=>charmIcon(x.id)).join('')}</button>`:'';
