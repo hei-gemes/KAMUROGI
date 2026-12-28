@@ -31,6 +31,7 @@ function onTap(t){
   else if(go==='restart') askRestart();
   else if(go==='enter'){ if(mapSel!=null) enterNode(mapSel); }
   else if(go==='ev-take'){ if(evSel)gainCard(evSel,eventDone,RUN.ev.k==='shrine'); }
+  else if(go==='ev-open') openEvent();
   else if(go==='ev-flip') flipCard();
   else if(go==='ev-leave'&&$('#spell')&&!$('#spell').value.trim()) eventDone();
   else if(go==='ev-leave') confirmThen('このまま進む？','ここでは何も受け取りません',eventDone,'進む');
