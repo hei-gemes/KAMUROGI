@@ -68,6 +68,8 @@ const MAP_TOP=96,MAP_BOTTOM=44;
 const LEGEND_H=60;
 // マスの絵（img/map/<種類>.webp、今いるマスはカラス crow）
 const nodeIcon=k=>`<img src="img/map/${k}.webp" alt="" draggable="false">`;
+// 線を止めるところ（マスのまんなかからの長さ、px）。絵に線がかからないようにする
+const nodeR=(n,st)=>n.t==='boss'?36:st==='cur'?25:st==='reach'?23:st==='done'?13:19;
 // 通った道につける、カラスの足跡。from から to（横は%、縦はpx）へ、左右の足を交互に置く
 // 向きと間隔は、マップの幅が390pxのときの長さで決める（幅が少し違っても見た目はほぼ同じ）
 function crowSteps(x1,y1,x2,y2){
@@ -88,15 +90,18 @@ function mapHTML(view){
  // 少しだけ左右にずらして、手書きの地図っぽくする
  const X=(n,i)=>n.t==='boss'?50:(n.c+0.5)*100/MAP_COLS+((i*37)%7-3)*1.1;
  const Y=n=>H-MAP_BOTTOM-rowH/2-n.r*rowH;
+ const stOf=i=>RUN.path.includes(i)?(i===RUN.pos?'cur':'done'):reach.includes(i)?'reach':'';
  const walked=(a,b)=>{const k=RUN.path.indexOf(a);return k>=0&&RUN.path[k+1]===b;};
  let steps='';
  const lines=ns.flatMap((n,i)=>n.nx.map(j=>{
   const p=[X(n,i),Y(n),X(ns[j],j),Y(ns[j])];
   if(walked(i,j)){ steps+=crowSteps(...p); return ''; }
-  return `<line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" class="${RUN.pos===i?'nx':''}" vector-effect="non-scaling-stroke"/>`;
+  // 両はしを、マスの絵のぶん短くする（長さは crowSteps と同じく幅390pxで考える）
+  const dx=p[2]-p[0],dy=p[3]-p[1],len=Math.hypot(dx*3.9,dy),a=nodeR(n,stOf(i))/len,b=1-nodeR(ns[j],stOf(j))/len,at=t=>[(p[0]+dx*t).toFixed(2),(p[1]+dy*t).toFixed(1)],[x1,y1]=at(a),[x2,y2]=at(b);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${RUN.pos===i?'nx':''}" vector-effect="non-scaling-stroke"/>`;
  })).join('');
  const btns=ns.map((n,i)=>{
-  const st=RUN.path.includes(i)?(i===RUN.pos?'cur':'done'):reach.includes(i)?'reach':'';
+  const st=stOf(i);
   const lab=`${n.t==='boss'?'ボス：'+FOES[RUN.map.boss].name:NODE[n.t].n}${st==='reach'?'（進める）':st==='cur'?'（今いるところ）':''}`;
   return `<button class="mn ${n.t} ${st}${!view&&mapSel===i?' on':''}" style="left:${X(n,i)}%;top:${Y(n)}px" ${st==='reach'&&!view?`data-node="${i}"`:'tabindex="-1"'} aria-label="${lab}">${nodeIcon(st==='cur'?'crow':n.t)}</button>`;
  }).join('');

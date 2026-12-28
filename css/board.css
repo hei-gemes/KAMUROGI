@@ -187,16 +187,22 @@
 /* 旅のあいだ、いつも上に出ている帯：今いるところと、マップ・デッキ（枚数）・メニューのアイコン */
 #nav{display:none}
 #app.run{--nav:44px}
-#app.run #nav{position:relative;z-index:60;flex:none;height:var(--nav);display:flex;align-items:center;gap:4px;padding:0 8px 0 14px;background:var(--deep);border-bottom:1px solid var(--edge)}
-.here{margin-right:auto;display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;color:var(--wa)}
-.crw{width:32px;height:32px;padding:3px;border-radius:50%;background:#efdfbd}
-.crw img{display:block;width:100%;height:100%}
-.nv{position:relative;width:48px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--wa);padding:0;cursor:pointer}
+#app.run #nav{position:relative;z-index:60;flex:none;height:var(--nav);display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:var(--deep);border-bottom:1px solid var(--edge)}
+.here{flex:none;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:19px;font-weight:700;color:var(--wa)}
+/* カラスは黒い絵なので、紺色の帯の上では白黒を逆にして見せる */
+.crw img{display:block;width:32px;height:32px;filter:invert(1) sepia(.3)}
+/* 持っているお守り（2つまで） */
+.chn{position:relative;flex:none;height:40px;display:flex;align-items:center;gap:4px;margin-left:4px;padding:0 4px;border:0;border-radius:12px;background:transparent;cursor:pointer}
+.chn .chi{display:block;width:32px;height:32px}
+.nv[data-nav=map]{margin-left:auto}
+.nv{position:relative;flex:none;width:48px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--wa);padding:0;cursor:pointer}
 .nv svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .nv i{position:absolute;right:1px;bottom:1px;min-width:19px;height:17px;padding:0 4px;border-radius:9px;background:var(--shu);color:#fff;font:700 11px/17px "Zen Maru Gothic",sans-serif;text-align:center}
-.nv.on{background:var(--wa);color:var(--ink)}
-.nv:focus-visible{outline:3px solid var(--wa);outline-offset:-1px}
-#nav.off .nv{opacity:.4;cursor:default}
+.nv.on{color:#ffd45e}
+/* 開いているアイコンは、下線でしめす */
+.nv.on::after,.chn.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-3px;height:3px;border-radius:2px;background:#ffd45e}
+.nv:focus-visible,.chn:focus-visible{outline:3px solid var(--wa);outline-offset:-1px}
+#nav.off .nv,#nav.off .chn{opacity:.4;cursor:default}
 #app.run #scr{top:calc(var(--nav) + env(safe-area-inset-top,0px));padding-top:20px}
 #app.run .modal{padding-top:calc(var(--nav) + env(safe-area-inset-top,0px) + 12px)}
 .tabs.vh{padding:14px 0 10px}
@@ -204,7 +210,9 @@
 .tabs.vh small{margin-left:10px;font:700 14px/1 "Zen Maru Gothic",sans-serif;color:var(--dim)}
 .mfoot .mdet{margin:0 0 12px;max-height:42vh;overflow:auto}
 /* 背の低い画面（iPhone SE など）では、帯が増えたぶん場の余白をつめる */
-@media (max-height:620px){#app.run{--nav:40px}.nv{height:36px}#app.run .bar{padding-top:4px;padding-bottom:4px}#app.run .fld{min-height:104px;padding-top:4px;padding-bottom:4px}}
+/* 幅のせまい画面では、お守りが2つでも帯におさまるようにつめる */
+@media (max-width:359px){#app.run #nav{gap:0;padding:0 4px 0 8px}.nv{width:42px}.chn{gap:2px;padding:0 2px}.chn .chi{width:28px;height:28px}}
+@media (max-height:620px){#app.run{--nav:40px}.nv,.chn{height:36px}#app.run .bar{padding-top:4px;padding-bottom:4px}#app.run .fld{min-height:104px;padding-top:4px;padding-bottom:4px}}
 @media (max-height:700px){#app.run .fld.two .cd{width:48px}}
 @media (max-height:620px){#app.run .fld.two{gap:4px 5px}#app.run .fld.two .cd{width:40px}#app.run .mid{min-height:60px;padding:4px 12px}}
 /* 札の一覧は1段に5枚 */

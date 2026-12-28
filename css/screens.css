@@ -43,10 +43,11 @@
 .rvw{margin-top:22px;padding-top:14px;border-top:1px solid var(--edge);text-align:center}
 .rvw p{margin:0 0 10px;font-size:14px;color:var(--dim)}
 .rel{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#ffffff0a;border:1.5px solid var(--edge);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;color:var(--txt)}
-.rel .seal{width:48px;height:48px;font-size:26px;background:var(--wa);color:var(--ink)}
-/* お守りの絵。丸から少しはみ出すくらいの大きさで見せる */
-.rel .seal:has(.chi){width:62px;height:62px}
-.rel .chi{width:60px;height:60px}
+/* お守りの絵 */
+.rel .chi,.chd .chi{width:62px;height:62px;flex:none}
+.chd{display:flex;align-items:center;gap:12px;padding:12px 0;text-align:left;border-bottom:1px solid #ffffff14}
+.chd b{font-size:16px}
+.chd p{margin:2px 0 0;font-size:14px}
 .chl{display:flex;align-items:center;gap:8px}
 .chl .chi{width:36px;height:36px;flex:none}
 .rel b{display:block;font-size:16px}
@@ -72,8 +73,8 @@
 .sdk{display:flex;flex-direction:column;gap:8px;background:#ffffff0a;border:1.5px solid var(--edge);border-radius:14px;padding:12px 12px 6px;margin-bottom:10px;cursor:pointer;text-align:left}
 .sdk.on{border-color:var(--shu);background:#ffffff16;box-shadow:inset 0 0 0 1px var(--shu)}
 .sdh{display:flex;align-items:center;gap:12px}
-.sdh .seal{width:48px;height:48px;font-size:26px;background:var(--wa);color:var(--ink);flex:none}
-.sdk.on .sdh .seal{background:var(--shu);color:#fff}
+.sdh .seal{width:44px;height:48px;font-size:36px;background:none;color:var(--wa)}
+.sdk.on .sdh .seal{color:var(--shu2)}
 .sdh b{display:block;font-size:16px}
 .sdh p{margin:0;font-size:13px;color:var(--dim)}
 .sdk .tip{margin:0;font-size:13px;line-height:1.45;background:#ffffff10;border-radius:10px;padding:6px 10px}
@@ -95,28 +96,30 @@
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .map line{stroke:#6b5846;stroke-width:2;stroke-dasharray:4 5}
 .map line.nx{stroke:#33261c;stroke-width:3;stroke-dasharray:none}
-/* マス：和紙の丸の上に絵をのせる（丸があるので、下を通る線は絵にかからない） */
-.mn{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border:0;border-radius:50%;padding:4px;background:#efdfbd;cursor:default}
+/* マス：絵だけをのせる（道の線は、絵の手前で止める。js/map.js の nodeR） */
+.mn{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border:0;padding:0;background:none;cursor:default}
 .mn img{display:block;width:100%;height:100%;pointer-events:none}
-.mn.boss{width:62px;height:62px;padding:5px}
+.mn.boss{width:56px;height:56px}
 /* まだ進めないマスは絵をうすく。通ったマスは小さく、もっとうすく（足跡が主役） */
-.map .mn{background:radial-gradient(closest-side,#eedcb8 72%,#eedcb800)}
-.map .mn img{opacity:.6}
+.map .mn img{opacity:.55}
 .map .mn.boss img{opacity:1}
-.map .mn.done{width:23px;height:23px;padding:3px}
+.map .mn.done{width:19px;height:19px}
 .map .mn.done img{opacity:.35;filter:grayscale(1)}
-/* 今いるマス：カラス。うしろにだけ、ほんのり明かり（動かさない＝スマホが熱くならない） */
-.map .mn.cur{z-index:1;width:44px;height:44px;padding:2px;background:radial-gradient(closest-side,#fff6dc,#ffd98acc 60%,#ffc86600)}
+/* 今いるマス：カラス */
+.map .mn.cur{z-index:1;width:42px;height:42px}
 .map .mn.cur img{opacity:1;filter:none}
-.map .mn.reach{background:#fbf3df;cursor:pointer;box-shadow:0 0 0 3px #fff,0 0 0 4.5px #33261c;animation:pulse 1.6s ease-in-out 2}
+/* 進めるマス：濃く、ひとまわり大きく。最初に2回だけふくらむ。選ぶと朱色にふちどる */
+.map .mn.reach{width:38px;height:38px;cursor:pointer;animation:pulse 1.6s ease-in-out 2}
+.map .mn.reach.boss{width:62px;height:62px}
 .map .mn.reach img{opacity:1}
-.map .mn.reach.on{box-shadow:0 0 0 4px var(--shu);animation:none;transform:translate(-50%,-50%) scale(1.15)}
+.map .mn.reach.on{animation:none;transform:translate(-50%,-50%) scale(1.2)}
+.map .mn.reach.on img{filter:drop-shadow(0 0 1px var(--shu)) drop-shadow(0 0 1px var(--shu)) drop-shadow(0 0 3px var(--shu))}
 /* 見た目は小さくても、指で押せる広さは60pxのまま */
-.map .mn.reach::after{content:"";position:absolute;inset:-14px;border-radius:50%}
+.map .mn.reach::after{content:"";position:absolute;inset:-11px}
 /* 通った道：カラスの足跡 */
 .ft{position:absolute;width:7px;height:8.4px;margin:-4.2px 0 0 -3.5px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 18'%3E%3Cpath d='M7.5 17V1.2M7.5 11.5L2 4.2M7.5 11.5L13 4.2' fill='none' stroke='%231d1613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .mn:focus-visible{outline:3px solid var(--wa);outline-offset:3px}
-@keyframes pulse{50%{box-shadow:0 0 0 6px #fff,0 0 0 7.5px #33261c}}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.25)}}
 /* マップの下の帯。高さ60pxは js/map.js の LEGEND_H とそろえる */
 .mbar{position:sticky;bottom:0;z-index:3;box-sizing:content-box;min-height:59px;padding:0 14px env(safe-area-inset-bottom,0px);background:#f6ecd6f0;border-top:1px solid #6b584659;color:var(--ink);display:flex;align-items:center;gap:12px}
 .mbar>div{flex:1;padding:10px 0}
