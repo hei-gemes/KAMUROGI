@@ -154,11 +154,11 @@ STEP_JS = """
 
 # セーブの確認用：今の進み具合（RUN）と、保存されている中身
 RUN_JS = """
-() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, pins:R.pins}) : null; }
+() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, carry:R.carry, pins:R.pins}) : null; }
 """
 SAVED_JS = """
 () => { const s = localStorage.getItem('kamurogi-run'); if (!s) return null; const d = JSON.parse(s); const R = d.run;
-  return JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, pins:R.pins}); }
+  return JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, carry:R.carry, pins:R.pins}); }
 """
 
 SNAP_JS = """

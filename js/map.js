@@ -179,7 +179,7 @@ function drawJinja(){
 function drawJinjaWay(){
  const row=(k,ic,n,d)=>`<button class="rel${jinjaSel===k?' on':''}" data-way="${k}" aria-pressed="${jinjaSel===k}">${ic}<span><b>${n}</b><span>${d}</span></span></button>`;
  const top=RUN.pins.length?RUN.deck[RUN.pins[0]]:RUN.deck.slice().sort((a,b)=>C[b].p-C[a].p)[0];
- showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">願いごとを、どちらか1つ選べる。</p></div><div class="ways">${row('pin',`<span class="wic">${cardHTML(def(top),'pin',true)}</span>`,'札を固定する',`戦いで必ず使う札を、${PIN_MAX}枚まで決める。${RUN.pins.length?`今は${RUN.pins.length}枚を固定中で、選び直せる。`:''}`)}${row('slot',`<span class="wic">${slotEmpty}</span>`,'お守りの枠を増やす',`持てるお守りが、${CHARM_MAX}つから${CHARM_MAX+1}つになる。1回の旅で1度だけ。${RUN.pins.length?'固定中の札は、そのまま残る。':'札の固定は、次の神社までできない。'}`)}</div><div class="btns"><button class="btn" data-go="way-ok" ${jinjaSel?'':'disabled'}>${jinjaSel==='slot'?'枠を増やす':jinjaSel==='pin'?'札を選ぶ':'どちらかを選ぶ'}</button></div></div>`,'evbg ev-jinja');
+ showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">願いごとを、どちらか1つ選べる。</p></div><div class="ways">${row('pin',`<span class="wic">${cardHTML(def(top),'pin',true)}</span>`,'札を固定する',`戦いで必ず使う札を、${pinMax()}枚まで決める。${RUN.pins.length?`今は${RUN.pins.length}枚を固定中で、選び直せる。`:''}`)}${row('slot',`<span class="wic">${slotEmpty}</span>`,'お守りの枠を増やす',`持てるお守りが、${CHARM_MAX}つから${CHARM_MAX+1}つになる。1回の旅で1度だけ。${RUN.pins.length?'固定中の札は、そのまま残る。':'札の固定は、次の神社までできない。'}`)}</div><div class="btns"><button class="btn" data-go="way-ok" ${jinjaSel?'':'disabled'}>${jinjaSel==='slot'?'枠を増やす':jinjaSel==='pin'?'札を選ぶ':'どちらかを選ぶ'}</button></div></div>`,'evbg ev-jinja');
 }
 function pickWay(k){ jinjaSel=k; const y=scr.scrollTop; drawJinja(); scr.scrollTop=y; }
 function takeWay(){
@@ -197,14 +197,14 @@ function backWay(){
  saveRun('event'); drawEvent();
 }
 function drawPins(){
- const pins=RUN.pins,full=pins.length>=PIN_MAX,size=deckSize();
+ const pins=RUN.pins,full=pins.length>=pinMax(),size=deckSize(),charm=RUN.ev.from==='charm'; // charm＝縁結びの糸をもらったとき
  const rows=RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>C[x.id].p-C[y.id].p||x.i-y.i);
- showScreen(`<div class="wrap ev"><div class="pn"><h2>神社</h2><p class="lead">お参りすると、札を${PIN_MAX}枚まで固定できる。固定した札は、戦いで使う${size}枚に必ず入る。次の神社で選び直せる。</p>${RUN.deck.length<=size?`<p class="hint">今はデッキが${RUN.deck.length}枚なので、毎回すべての札を使う。札が増えると、固定が効いてくる。</p>`:''}</div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><b class="pc">固定 ${pins.length} / ${PIN_MAX}</b><button class="btn" data-go="jinja-ok">神社を出る</button>${RUN.ev.old?'<button class="btn ghost" data-go="way-back">選び直す</button>':''}</div></div>`,'evbg ev-jinja');
+ showScreen(`<div class="wrap ev"><div class="pn"><h2>${charm?'縁結びの糸':'神社'}</h2><p class="lead">${charm?'糸で札との縁を結び':'お参りすると'}、札を${pinMax()}枚まで固定できる。固定した札は、戦いで使う${size}枚に必ず入る。次の神社で選び直せる。</p>${RUN.deck.length<=size?`<p class="hint">今はデッキが${RUN.deck.length}枚なので、毎回すべての札を使う。札が増えると、固定が効いてくる。</p>`:''}</div><ul class="dl">${rows.map(({id,i})=>{const d=C[id],on=pins.includes(i);return `<li>${cardHTML(def(id),on?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb${on?'':' ghost'}" data-pin="${i}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'固定中':'固定する'}</button></li>`;}).join('')}</ul><div class="btns mapbar"><b class="pc">固定 ${pins.length} / ${pinMax()}</b><button class="btn" data-go="jinja-ok">${charm?'先へ進む':'神社を出る'}</button>${RUN.ev.old?'<button class="btn ghost" data-go="way-back">選び直す</button>':''}</div></div>`,charm?'win':'evbg ev-jinja');
 }
 function togglePin(i){
  const p=RUN.pins,k=p.indexOf(i);
  if(!RUN.ev||RUN.ev.k!=='jinja'||!RUN.slot&&RUN.ev.way!=='pin') return;
- if(k>=0) p.splice(k,1); else if(p.length<PIN_MAX) p.push(i);
+ if(k>=0) p.splice(k,1); else if(p.length<pinMax()) p.push(i);
  saveRun('event');
  const y=scr.scrollTop; drawJinja(); scr.scrollTop=y;
 }
