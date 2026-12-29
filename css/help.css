@@ -6,7 +6,7 @@
 .box.tx .hh h3{margin:0;font-size:18px}
 .hh span{font-size:13px;color:var(--dim)}
 .box.tx .help p,.box.tx .help ul{margin:0 0 6px}
-.dm{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#0d1330;margin:0 0 10px;pointer-events:none}
+.dm{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#0a0807;margin:0 0 10px;pointer-events:none}
 .dmi{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px}
 .dm.col .dmi{flex-direction:column;align-items:stretch}
 .box .dm .cd,.box .kp .cd{margin:0}
@@ -21,7 +21,7 @@
 .cd.dead>*,.cd.no>*{opacity:.4}
 .cd.dead::after{content:"";position:absolute;inset:12% 0;background:linear-gradient(45deg,#0000 46%,#ff5a3d 46% 54%,#0000 54%),linear-gradient(-45deg,#0000 46%,#ff5a3d 46% 54%,#0000 54%)}
 /* 番号 */
-.no-b{flex:none;width:20px;height:20px;border-radius:50%;background:#ffd45e;color:#2a1d08;font:700 13px/20px "Zen Maru Gothic",sans-serif;text-align:center;box-shadow:0 0 0 2px #0d1330}
+.no-b{flex:none;width:20px;height:20px;border-radius:50%;background:#ffd45e;color:#2a1d08;font:700 13px/20px "Zen Maru Gothic",sans-serif;text-align:center;box-shadow:0 0 0 2px #0a0807}
 .dmi>.no-b,.bigc>.no-b{position:absolute;z-index:22}
 .hn{list-style:none;margin:0;padding:0}
 .box.tx .hn li{display:flex;gap:9px;align-items:flex-start;margin:0 0 3px;font-size:13px;line-height:1.5}
@@ -37,7 +37,7 @@
 .hp>b{white-space:nowrap}
 .hp .cd.sel{transform:none}
 .hl2{display:flex;align-items:center;gap:8px;height:48px}
-.slot{width:36px;height:48px;border:2px dashed #8a8fb3;border-radius:4px}
+.slot{width:36px;height:48px;border:2px dashed var(--kin);border-radius:4px}
 .or{flex:none;font-style:normal;font-weight:700;font-size:13px;line-height:1.4;text-align:center;color:#ffd45e}
 .stp{font:700 13px/20px "Zen Maru Gothic",sans-serif;width:20px;height:20px;border-radius:50%;background:#ffd45e;color:#2a1d08}
 .poss{height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
@@ -72,7 +72,7 @@
 .dm .mid::before,.dm .mid::after{display:none}
 .dm.stg .hand{--w:74px;--hh:131px;--span:calc(var(--n)*70.3px);background:linear-gradient(#0000,#000a)}
 .dm.stg .hand .cd{width:var(--w)}
-.hnav{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:var(--deep);border-bottom:1px solid var(--edge)}
+.hnav{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:var(--deep);border-bottom:1px solid #38457c}
 .dm .fld.two{width:100%}
 .dm .fld.two .cd{width:54px}
 /* 札の見かた */
