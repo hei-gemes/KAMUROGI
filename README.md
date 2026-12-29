@@ -128,7 +128,7 @@
 | `js/render.js` | 画面の描画 |
 | `js/help.js` | ⚙ の「あそびかた」「アイコン」の文と図。図は対戦画面と同じ部品で組み立てるので、札や画面の見た目を変えると図も変わる（ルールや画面の配置を変えたら、文と番号の位置も直す） |
 | `js/stage.js` | 戦いの場の背景画像（ザコ・？は藍、エリートは赤、各階のボスは紫）と、札を出した・奪った・倒した・勝った瞬間の光の粒、演出オフの切り替え |
-| `img/` | 戦いの場の背景画像（`bg-normal` 通常、`bg-elite` エリート、`bg-boss` ボス）、マップの背景画像 `bg-map`、戦いに勝ったあとの画面（報酬・呪文・お守り）の背景画像 `bg-reward`、「？」マスのできごとの背景画像 `bg-ev-<できごと>`（`rare` `burn` `prank` `tea` `shrine`）と神社の `bg-ev-jinja`、マップのマスの絵 `img/map/`（`zako` `event` `jinja` `elite` `boss` と、今いるマスの `crow`）、上の帯と対戦画面のアイコン `img/nav/`（`map` 地図、`bag` 巾着袋、`menu` 歯車）、ライフと憑依の印 `img/bar/`（`life-p` 自分の勾玉、`life-e` 相手の勾玉、`possess` 人魂）、全キャラ共通の札の枠 `card_frame.svg` |
+| `img/` | 戦いの場の背景画像（`bg-normal` 通常、`bg-elite` エリート、`bg-boss` ボス）、マップの背景画像 `bg-map`、戦いに勝ったあとの画面（報酬・呪文・お守り）の背景画像 `bg-reward`、「？」マスのできごとの背景画像 `bg-ev-<できごと>`（`rare` `burn` `prank` `tea` `shrine`）と神社の `bg-ev-jinja`、マップのマスの絵 `img/map/`（`zako` `event` `jinja` `elite` `boss` と、今いるマスの `crow`）、上の帯と対戦画面のアイコン `img/nav/`（`map` 地図、`bag` 巾着袋、`menu` 歯車、`pile` 相手の捨て札）、ライフと憑依の印 `img/bar/`（`life-p` 自分の勾玉、`life-e` 相手の勾玉、`possess` 人魂）、全キャラ共通の札の枠 `card_frame.svg` |
 | `img/cards/` | キャラクターのイラスト（`<札のid>.webp`、横5：縦7、推奨1000×1400px、文字や枠は描かない）。置いたら `js/data.js` の `ART` に id を足す |
 | `js/battle.js` | 対戦の進行（札を出す、憑依、攻撃とブロック、効果） |
 | `js/fx.js` | 「ここぞ」の演出（ドンと置く、憑依で飛んでくる、燃えて散る、ボス登場、変わり札をめくる、大当たり、ライフが割れる、攻撃の体当たり）。見た目は `css/fx.css` |

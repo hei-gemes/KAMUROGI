@@ -38,15 +38,13 @@ function cls(c){
 }
 
 /* ---------- 対戦画面 ---------- */
-// 相手の捨て札のボタン（重なった札の絵）
-const PILE_ICON='<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="7" width="15" height="21" rx="2" transform="rotate(-14 13 17)" fill="#8d86a8"/><rect x="11" y="6" width="15" height="21" rx="2" transform="rotate(7 18 16)" fill="#efe3c8"/><path d="M15 11l7 .9M14.6 14.6l7 .9M14.2 18.2l4.6.6"/></svg>';
 // g＝対戦の状態（⚙ の説明の図では、見本の状態を渡す）
 function barHTML(sk,g=G){
  const s=g[sk],slots=Math.max(s.max,s.life);
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${g.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
- const extra=sk==='e'?`<span class="st cnt"><span>手札${s.hand.length}</span><span>山札${s.deck.length}</span></span><button class="nv pile" data-a="menu" data-t="foe" aria-label="相手の捨て札を見る（${s.disc.length}枚）">${PILE_ICON}<i>${s.disc.length}</i></button>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
+ const extra=sk==='e'?`<span class="st cnt"><span>手札${s.hand.length}</span><span>山札${s.deck.length}</span></span><button class="nv pile" data-a="menu" data-t="foe" aria-label="相手の捨て札を見る（${s.disc.length}枚）">${navIcon('pile')}<i>${s.disc.length}</i></button>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
 function midHTML(){
@@ -136,7 +134,7 @@ function confirmHTML(){
 }
 /* ---------- 右上のアイコン（マップ・持ち物・メニュー） ---------- */
 // 旅のあいだは、どの画面でも上に出す（対戦中は、持ち物だけ山札の横に出す）。開いた画面を閉じると、もとの画面にそのまま戻る
-// 絵は img/nav/：map＝地図 bag＝巾着袋（持ち物：デッキ・お守り・記録） menu＝歯車
+// 絵は img/nav/：map＝地図 bag＝巾着袋（持ち物：デッキ・お守り・記録） menu＝歯車 pile＝重なった札（相手の捨て札）
 const navIcon=k=>`<img src="img/nav/${k}.webp" alt="" draggable="false">`;
 // 持ち物のタブ。記録は対戦の画面だけ
 const BAG=['deck','charm','log'];
