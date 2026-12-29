@@ -142,13 +142,15 @@ function zakoFoe(n){
  return freshFoe(ENC.zako[Math.min(RUN.floor+1,ENC.zako.length-1)]);
 }
 // list から敵を選ぶ。この旅でまだ戦っていない敵（RUN.met にない敵）が先。全員と戦ったら、直前の敵だけさけて、もう一周する
-function freshFoe(list){
- let l=list.filter(id=>!RUN.met.includes(id));
- if(!l.length){ const last=RUN.met.filter(id=>list.includes(id)).pop(); RUN.met=RUN.met.filter(id=>!list.includes(id)); l=list.filter(id=>id!==last); }
+// key＝選んだものを覚えておく場所（met=敵 jobs=ザコの肩書き）
+function freshOf(key,list){
+ let l=list.filter(id=>!RUN[key].includes(id));
+ if(!l.length){ const last=RUN[key].filter(id=>list.includes(id)).pop(); RUN[key]=RUN[key].filter(id=>!list.includes(id)); l=list.filter(id=>id!==last); }
  const id=pickOf(l.length?l:list);
- RUN.met.push(id);
+ RUN[key].push(id);
  return id;
 }
+const freshFoe=list=>freshOf('met',list);
 function enterNode(i){
  if(!reachable().includes(i)) return;
  const n=RUN.map.nodes[i];
@@ -157,6 +159,7 @@ function enterNode(i){
  if(n.t==='event') return startEvent();
  if(n.t==='jinja') return startJinja();
  RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?freshFoe(ENC.elite[RUN.floor]):zakoFoe(n);
+ RUN.job=n.t==='zako'?freshOf('jobs',Object.keys(JOBS)):null;
  startBattle();
 }
 

@@ -216,7 +216,7 @@ function deckTab(){
 // 相手の捨て札。手札と山札は枚数だけで、中身は見せない
 function foeTab(){
  const e=G.e,n=e.disc.length;
- return `<h2>相手の捨て札（${n}）</h2><p class="note">${n?'新しい順。札をタップすると、説明が出ます。':'破壊された札や捨てた札が、ここにたまります。'}<br>残りは、手札${e.hand.length}枚・山札${e.deck.length}枚です。</p>${cardRow(e.disc.slice().reverse())}`;
+ return `${e.tale?`<h2>${e.name}</h2><p class="note">${e.tale}</p>`:''}<h2>相手の捨て札（${n}）</h2><p class="note">${n?'新しい順。札をタップすると、説明が出ます。':'破壊された札や捨てた札が、ここにたまります。'}<br>残りは、手札${e.hand.length}枚・山札${e.deck.length}枚です。</p>${cardRow(e.disc.slice().reverse())}`;
 }
 // お守りと、茶屋のぬくもり
 function charmTab(){

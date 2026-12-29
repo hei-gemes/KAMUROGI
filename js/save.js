@@ -50,7 +50,7 @@ function loadRun(){
  const pos=okInt(r.pos,L)?r.pos:null;
  const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charms)&&r.charms.includes(x)).slice(0,CHARM_MAX+(r.slot===true?1:0)),slot:r.slot===true,
   pins:okPins(r.pins,r.deck),
-  foe:FOES[r.foe]?r.foe:null,met:Array.isArray(r.met)?r.met.filter(id=>FOES[id]):[],kind:NODE[r.kind]?r.kind:null,ev:null,warm:!!r.warm,lastEv:EV_KINDS.includes(r.lastEv)?r.lastEv:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
+  foe:FOES[r.foe]?r.foe:null,met:Array.isArray(r.met)?r.met.filter(id=>FOES[id]):[],job:JOBS[r.job]?r.job:null,jobs:Array.isArray(r.jobs)?r.jobs.filter(id=>JOBS[id]):[],kind:NODE[r.kind]?r.kind:null,ev:null,warm:!!r.warm,lastEv:EV_KINDS.includes(r.lastEv)?r.lastEv:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
  const out={phase:d.phase,run,opts:null,battle:null,last:null};
  if(d.phase==='reward'){ out.opts=okIds(d.opts)?d.opts.slice(0,3):null; out.last=okLast(d.last)?d.last:null; }
  if(d.phase==='battle'){

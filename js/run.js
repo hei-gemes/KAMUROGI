@@ -28,7 +28,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,pins:[],foe:null,met:[],kind:null,ev:null,lastEv:null,warm:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,pins:[],foe:null,met:[],job:null,jobs:[],kind:null,ev:null,lastEv:null,warm:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -60,10 +60,15 @@ function battleDeck(){
  return shuffle([...pins,...rest].slice(0,deckSize()).map(i=>RUN.deck[i]));
 }
 
+// 今の敵の名前と、短い物語の文。ザコは「面の肩書き」（肩書きのない古いセーブは、旅人にする）
+function foeWho(){
+ const f=FOES[RUN.foe],j=JOBS[RUN.job]||JOBS.tabibito;
+ return f.mask?{name:`${f.mask}の${j.n}`,tale:j.t}:{name:f.name,tale:f.desc+'。'};
+}
 // saved＝セーブから再開するときの、戦いの始まりの状態（山札の順番と先攻）
 // 戦いの途中はセーブできないので、閉じたらその戦いを同じ配り方で最初からやり直す
 function startBattle(saved){
- const st=FOES[RUN.foe];
+ const st=FOES[RUN.foe],who=foeWho();
  uid=0; UI.menu=null;
  const b=saved||{turn:charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
  const pl=3+(RUN.warm?1:0),pb=2;
@@ -74,15 +79,15 @@ function startBattle(saved){
  // warm＝茶屋のぬくもりでライフが1多い。ライフが減ったら消える（core.js の hurt）
  G={rest,turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
   p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,warm:RUN.warm,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
-  e:{key:'e',name:st.name,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
+  e:{key:'e',name:who.name,tale:who.tale,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
  refill(G.p); refill(G.e);
  hideScreen();
  UI.mode='wait';
- say(`${saved?'（続きから）':''}${RUN.floor+1}階・${NODE[RUN.kind].n}：${st.name}との勝負！先攻は${nm(G.turn)}`);
+ say(`${saved?'（続きから）':''}${RUN.floor+1}階・${NODE[RUN.kind].n}：${who.name}との勝負！先攻は${nm(G.turn)}`);
  render();
- // ボス戦は、名前が大きく出おわってから始める。
- const ms=RUN.kind==='boss'?bossIntro(st.name,`${RUN.floor+1}階のぬし`):0;
- wait(Math.max(1300,ms)).then(battleLoop);
+ // ボス戦は名前が大きく出おわってから、ほかの戦いは名前と短い物語の文を見せてから始める
+ if(RUN.kind==='boss') wait(Math.max(1300,bossIntro(who.name,`${RUN.floor+1}階のぬし`))).then(battleLoop);
+ else meetFoe(who,`${RUN.floor+1}階・${NODE[RUN.kind].n}`).then(battleLoop);
 }
 
 /* ---------- 報酬とお守り ---------- */
@@ -144,7 +149,7 @@ function endCharm(){ RUN.charmOpts=null; showMap(); }
 function showEnd(win,list){
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）
  // 先に、絵と「百鬼踏破」「敗北」だけを見せる。全クリアは、ここで閉じても呪文をなくさないように、セーブは一覧を出すときに消す（敗北は、決着したときにもう消してある）
- const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`,bg=win?'pic clr':'pic los';
+ const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${foeWho().name}に敗れた…`,bg=win?'pic clr':'pic los';
  if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div><div class="btns"><button class="btn" data-go="end-list">${win?'旅の成果を見る':'旅をふりかえる'}</button></div></div>`,bg+' first');
  clearRun();
  showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
