@@ -42,7 +42,7 @@ function kwFx(word,u,to){
 function curse(to){
  const t=to&&spotOf(to);
  if(!t) return;
- const H=t.h*1.5,W=H*.29,hits=[230,410,590],end=900;
+ const H=t.h*1.5,W=H*0.34,hits=[230,410,590],end=900;
  // 釘の先は札のまん中。沈んだぶんだけ、下を切り取る
  const aura=bit('hex',t.x,t.y-H*.3,t.w*1.9,H*1.35),e=bit('nail',t.x,t.y-H/2,W,H,`<img src="img/fx/${FXIMG.nail}" alt="">`),im=e.firstElementChild;
  const at=(k,o=1)=>({transform:`translateY(${H*k}px)`,clipPath:`inset(-10% -60% ${Math.max(0,k*100)}% -60%)`,opacity:o});
@@ -86,7 +86,7 @@ function smoke(el,s){
 function asura(el){
  const g=grab(el),z=g.h*1.35;
  puffs('red',g,8,g.w*1.1,-g.h*.35);
- const e=bit('oni',g.x,g.y-g.h*.12,z*.857,z,`<img src="img/fx/${FXIMG.oni}" alt="">`);
+ const e=bit('oni',g.x,g.y-g.h*.12,z*0.76,z,`<img src="img/fx/${FXIMG.oni}" alt="">`);
  play(e,[{transform:go(0,z*.18,.35),opacity:0},{transform:go(0,-4,1.12),opacity:.78,offset:.26,easing:'ease-in-out'},{transform:go(0,0,1),opacity:.62,offset:.66,easing:'ease-in'},{transform:go(0,-10,1.75),opacity:0}],{duration:900,easing:'ease-out'},gone(e));
  play(el,[{transform:'none'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{}],{duration:300,delay:170});
  shake(4,220);

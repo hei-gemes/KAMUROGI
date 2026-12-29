@@ -140,8 +140,10 @@
 .burst path{fill:#08050d}
 .burst path.k{fill:var(--k);transform:translate(4px,7px)}
 .burst b{position:relative;display:flex;height:64px;align-items:center;font-weight:400;font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;line-height:1;color:#fff8ea;text-shadow:0 0 3px var(--k),0 0 16px var(--k),0 3px 0 #000;transform:rotate(-3deg);white-space:nowrap}
+.burst b.pic{height:80px;margin-top:-12px}
 .burst b i{font-style:normal;animation:inkin .24s ease-out both}
-.burst b img{height:92px;max-width:300px;object-fit:contain;animation:inkin .24s ease-out both}
+.burst b img{height:106px;animation:inkwipe .3s ease-out both}
+@keyframes inkwipe{0%{transform:scale(1.25);clip-path:inset(0 100% 0 0)}100%{transform:none;clip-path:inset(0 0 0 0)}}
 .burst span{position:relative;font-size:14px;font-weight:700;line-height:1.4;padding:2px 12px;max-width:100%;text-align:center;border-radius:10px;background:#08050dd9;color:#fff}
 @keyframes inkrun{from{transform:scaleX(.05);opacity:0}}
 @keyframes inkin{0%{transform:scale(1.9) rotate(6deg);opacity:0}70%{transform:scale(.94);opacity:1}100%{transform:none}}

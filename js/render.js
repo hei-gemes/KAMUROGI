@@ -45,7 +45,7 @@ function burstHTML(b){
  const pic=FXIMG.kw[b.word],cs=[...b.word],col=BURST_COL[b.word]||(b.kind==='bug'?'#9a5cf0':b.kind==='fx'?'#c9973a':'#e3432a');
  const size=Math.min(b.kind==='fx'?46:62,300/cs.length);
  const word=pic?`<img src="img/fx/${pic}" alt="${b.word}">`:cs.map((c,i)=>`<i style="animation-delay:${i*Math.min(70,260/cs.length)}ms">${c}</i>`).join('');
- return `<div class="burst ${b.kind}" style="--k:${col};animation-duration:${b.ms}ms"><svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path class="k" d="${INK}"/><path d="${INK}"/></svg><b style="font-size:${size}px">${word}</b>${b.sub?`<span>${b.sub}</span>`:''}</div>`;
+ return `<div class="burst ${b.kind}" style="--k:${col};animation-duration:${b.ms}ms"><svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path class="k" d="${INK}"/><path d="${INK}"/></svg><b${pic?' class="pic"':''} style="font-size:${size}px">${word}</b>${b.sub?`<span>${b.sub}</span>`:''}</div>`;
 }
 
 /* ---------- 対戦画面 ---------- */
