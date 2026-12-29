@@ -159,7 +159,7 @@ function jackpot(delay=0){
  setTimeout(()=>{ if(cd.isConnected&&fxOn()) flameOn(cd,.9); },hit);
 }
 
-/* ---------- 6. ライフが減る：灯がふくらんで割れ、「-1」が浮かぶ。画面のふちが光る ---------- */
+/* ---------- 6. ライフが減る：勾玉がふくらんで割れ、「-1」が浮かぶ。画面のふちが光る ---------- */
 // 画面のふちの光。自分が減ったときは赤（残り1なら2回）、相手が減ったときは藤色で弱く
 function edge(sk,last){
  const e=document.createElement('i');
@@ -169,7 +169,7 @@ function edge(sk,last){
  play(e,last?[{opacity:0},{opacity:1,offset:.1},{opacity:.25,offset:.45},{opacity:.9,offset:.58},{opacity:0}]:[{opacity:0},{opacity:k,offset:.15},{opacity:0}],{duration:last?1200:750,easing:'ease-out'},()=>e.remove());
 }
 // hit＝{sk, from, to}（js/core.js の hurt が記録し、render が描き直した直後に呼ぶ）
-// 欄は描き直しで作り直されるので、割れる灯は #fxo に重ねる。欄のゆれ（css の shake）に合わせて一緒にゆらす
+// 欄は描き直しで作り直されるので、割れる勾玉は #fxo に重ねる。欄のゆれ（css の shake）に合わせて一緒にゆらす
 function lifeBreak(hit){
  if(!fxOn()||!hit||hit.to>=hit.from) return;
  const dots=document.querySelectorAll(`#${hit.sk}bar .dots i`),a=$('#app').getBoundingClientRect();
@@ -180,10 +180,10 @@ function lifeBreak(hit){
  let cx=0,cy=0,cnt=0;
  for(let i=hit.from-1;i>=hit.to;i--){
   const d=dots[i]; if(!d) continue;
-  const r=d.getBoundingClientRect(),w=r.width,s=w*2.2,x=r.left-a.left+w/2,y=r.top-a.top+r.height/2,delay=(hit.from-1-i)*80;
+  const r=d.getBoundingClientRect(),w=r.width,s=r.height*1.25,x=r.left-a.left+w/2,y=r.top-a.top+r.height/2,delay=(hit.from-1-i)*80;
   cx+=x; cy+=y; cnt++;
   const part=c=>{ const e=document.createElement('i'); e.className='shard '+c; e.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px`; box.append(e); return e; };
-  // 灯のあかりが、ぱっと広がって消える
+  // あかりが、ぱっと広がって消える
   play(part('lamp'),[{transform:'scale(.4)',opacity:0},{transform:'scale(1.5)',opacity:1,offset:.25},{transform:'scale(2.6)',opacity:0}],{duration:480,delay,fill:'both',easing:'ease-out'});
   // 左右の破片が、ふくらんでから割れて落ちる
   const fall=(dx,rot)=>[{transform:'scale(.45)',opacity:1},{transform:'scale(1.15)',opacity:1,offset:.18},{transform:`translate(${dx}px,${s*.15}px) rotate(${rot/3}deg)`,opacity:1,offset:.4},{transform:`translate(${dx*2.5}px,${s*1.6}px) rotate(${rot}deg)`,opacity:0}];
