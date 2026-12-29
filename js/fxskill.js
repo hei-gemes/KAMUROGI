@@ -99,7 +99,7 @@ function shoot(from,sk){
  spark('hit',t,ms/1000);
  return wait(ms);
 }
-// ライフが増えた：新しい灯がともって、「+1」が浮かぶ（描き直したあとに呼ぶ）
+// ライフが増えた：新しい勾玉がともって、「+1」が浮かぶ（描き直したあとに呼ぶ）
 function lifeGain(sk,from){
  if(!fxOn()||!G||G[sk].life<=from) return;
  const ds=[...document.querySelectorAll(`#${sk}bar .dots i`)].slice(from,G[sk].life).map(mid),n=ds.length;
