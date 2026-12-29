@@ -305,7 +305,7 @@ async function guard(list){
 async function kill(list,by){
  const dead=[],again=[]; let doll=null,back=null;
  list=await guard(list);
- // 回生：1度だけ、討死してもその場で復活する。討死の効果や、仲間の討死で効く力も出る（召喚の効果は出ない）。喰らった分のパワーなどは残る
+ // 回生：1度だけ、討死してもその場で復活する。討死の効果はこのとき出て、次に討死したときは出ない（core.js の spent）。召喚の効果は出ない。喰らった分のパワーなどは残る
  // 回生をくれる札（アマテラス）が同時に破壊されても復活できるように、まとめて先に判定する
  const safe=new Set(list.filter(c=>has(c,'回生')&&!c.ex));
  for(const c of list){

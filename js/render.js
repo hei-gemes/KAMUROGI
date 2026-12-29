@@ -6,7 +6,7 @@
 // 'big' の札だけ名前や効果の文字まで出す。それ以外（手札・場・一覧）は小さい表示
 // st＝札に直接つける style（手札の扇の位置）
 function cardHTML(c,x,noTap,st){
- const b=C[c.id],inF=ctrlOf(c),v=inF?pw(c):b.p,d=inF?{...b,k:kwOf(c),fx:c.nul?undefined:b.fx}:b;
+ const b=C[c.id],inF=ctrlOf(c),v=inF?pw(c):b.p,d=inF?{...b,k:kwOf(c),fx:c.nul||spent(c,b.fx)?undefined:b.fx}:spent(c,b.fx)?{...b,fx:undefined}:b;
  const fresh=c.t&&Date.now()-c.t<300?' fresh':'';
  return `<div class="cd ${x||''}${d.rnd?' rnd':''}${isJack(c.id)?' jack':''}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">復活済</u>':''}</div>`;
 }
@@ -83,7 +83,7 @@ function infoHTML(c,plain){
  const seal=held?`<p class="fx">今は「${C[held.id].n}」のキーワードを奪っている</p>`:'';
  const lost=d.k.length&&sealer(c)?`<p class="fx">今は、${C[sealer(c).id].n}にキーワード（${d.k.join('・')}）を奪われている</p>`:'';
  const kst=!c.nul&&!sealer(c)&&d.k.length&&kwStop(c),sst=!c.nul&&d.fx&&d.fx.t[0]==='S'&&!fxOf(c)&&standStop(c);
- const stop=c.nul?'<p class="fx">今は、キーワードと効果を無効にされている</p>':(kst?`<p class="fx">今は、${C[kst.id].n}の力でキーワード（${d.k.join('・')}）を使えない</p>`:'')+(sst?`<p class="fx">今は、${C[sst.id].n}の力で「常時」の効果を使えない</p>`:'');
+ const stop=spent(c,d.fx)&&!c.nul?'<p class="fx">復活したときに使ったので、討死の効果はもう出ない</p>':c.nul?'<p class="fx">今は、キーワードと効果を無効にされている</p>':(kst?`<p class="fx">今は、${C[kst.id].n}の力でキーワード（${d.k.join('・')}）を使えない</p>`:'')+(sst?`<p class="fx">今は、${C[sst.id].n}の力で「常時」の効果を使えない</p>`:'');
  return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・回生は使用ずみ':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${lost}${seal}${stop}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl||lost?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
 }
 // ブロック・奇襲の指名で、選んだ札と攻撃役が戦ったときの結果の予想

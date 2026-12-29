@@ -16,10 +16,12 @@ const opp=k=>k==='p'?'e':'p';
 const GRANT={S_SUN:['回生'],S_MOON:['幻影'],S_LEAD:['奇襲','祟り']};
 // 相手の場にいる、「常時」の効果を止めている札（一つ目小僧）。この札どうしは打ち消し合わない
 function standStop(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>!o.nul&&C[o.id].fx&&C[o.id].fx.t==='S_NOSTAND'):undefined; }
+// 回生で復活した札（ex）の、討死の効果。復活のときに使ったので、もう出ない
+const spent=(c,f)=>!!c.ex&&!!f&&f.t[0]==='D';
 // 札が今使える効果。無効にされた札（nul＝茨木童子の討死）と、止められている「常時」は undefined
 function fxOf(c){
  const f=C[c.id].fx;
- if(!f||c.nul) return undefined;
+ if(!f||c.nul||spent(c,f)) return undefined;
  return f.t[0]==='S'&&f.t!=='S_NOSTAND'&&standStop(c)?undefined:f;
 }
 // c にキーワードを使わせない相手の札（大嶽丸）
@@ -61,7 +63,7 @@ function charmOnce(sk,id){ if(sk!=='p'||!charmOn(id)||G.used&&G.used[id]) return
 // mode=入力待ちの種類 sel=選んだ札 info=詳細表示中の札 confirm=確認ダイアログ menu=右上のアイコンで開く画面（マップ・デッキ・メニュー） peek=憑依の判断中に盤面を見る
 // look=戦い以外の画面で、札のくわしい説明を出している札の種類 learn=手に入れたばかりの呪文を見せている札
 const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false,look:null,zoom:null,learn:null};
-// o=もともとの持ち主（'p' か 'e'） ex=回生を使った（もう復活できない） nul=キーワードと効果を無効にされた（場を離れるまで続く）
+// o=もともとの持ち主（'p' か 'e'） ex=回生を使った（もう復活できず、討死の効果も出ない） nul=キーワードと効果を無効にされた（場を離れるまで続く）
 const mk=(id,o)=>({u:++uid,id,o,ex:false,t:0});
 
 // 設定（このブラウザにだけ保存）

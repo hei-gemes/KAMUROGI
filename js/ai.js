@@ -68,7 +68,7 @@ function val(c,sk){
  let v=d.p+(c.add||0);
  if(c.nul) return v;
  for(const k of d.k) v+=({修羅:2,奇襲:1.5,祟り:d.p<=4?3:2,幻影:2,回生:c.ex?0:1.5})[k];
- if(d.fx) v+=fxVal(d.fx,sk)-(d.fx.sac&&sk?0.5*d.fx.sac:0);
+ if(d.fx&&!spent(c,d.fx)) v+=fxVal(d.fx,sk)-(d.fx.sac&&sk?0.5*d.fx.sac:0);
  return v;
 }
 function aiSteal(c){

@@ -91,13 +91,13 @@ async function cases(){
  assert.ok(T.atkStop(a)); assert.equal(frenzy,0,'止められた札が2回目の攻撃をした');
 }
 
-// 回生：1度だけ討死して復活し、討死の効果は2回（復活のときと、本当に倒れたとき）、召喚の効果は出ない
+// 回生：1度だけ討死して復活し、討死の効果は復活のときだけ（次の討死では出ない）、召喚の効果は出ない
 async function rebirth(){
  T.setRUN(null); T.ask=async()=>assert.fail('入力はいらないはず');
  const g0=()=>{ const g=game(); T.set(g); return g; };
  { const g=g0(),c=card('e',2,['回生'],{t:'D_DMG',n:1}),d=card('e',1,[],{t:'S_AVENGE',n:2});
   await T.kill([c]); assert.ok(g.e.field[0]===c&&c.ex&&!c.out); assert.deepEqual([g.p.life,T.pw(d),g.e.disc.length],[2,3,0]);
-  await T.kill([c]); assert.ok(!g.e.field.includes(c)); assert.deepEqual([g.p.life,T.pw(d),g.e.disc.length],[1,5,1]); }
+  await T.kill([c]); assert.ok(!g.e.field.includes(c)); assert.deepEqual([g.p.life,T.pw(d),g.e.disc.length],[2,5,1]); }
  { const g=g0(); await T.kill([card('e',2,['回生'],{t:'P_DMG',n:1})]); assert.equal(g.p.life,3,'召喚の効果が出た'); }
  // アマテラスがいっしょに倒れても、回生をもらっていた札は復活する
  { const g=g0(),sun=card('e',8,[],{t:'S_SUN',n:1}),c=card('e',3,[]); await T.kill([sun,c]); assert.ok(g.e.field.length===1&&g.e.field[0]===c); }
