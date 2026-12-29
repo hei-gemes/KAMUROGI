@@ -323,19 +323,20 @@ async function kill(list,by){
  }
  for(const [sk] of dead) for(const o of G[sk].field){ const f=!o.out&&fxOf(o); if(f&&f.t==='S_AVENGE') o.add=(o.add||0)+f.n; }
  if(doll) await charmFx('ningyo',doll.u);
- if(dead.length){ say(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された'); render(); dead.forEach(([,,at])=>crumble(at)); await beat(900); }
+ if(dead.length){ say(dead.map(([,c])=>`「${C[c.id].n}」`).join('')+'が破壊された'); render(); dead.forEach(([,c,at])=>{ crumble(at); if(c.out) soulOut(c.u,at); }); await beat(900); }
  else render();
  for(const c of again){ delete c.out; say(`「${C[c.id].n}」は回生で復活した`); await burst('回生',`「${C[c.id].n}」は1度だけ復活する`,c.u); }
  if(back) { await charmFx('hangon'); say(`「反魂香」：「${C[back.id].n}」が手札に戻った`); render(); }
  const by0=G.by;
+ // 討死の効果の合図。回生で復活した札は、場に残ったまま効果を出すので、その札を光らせる。返すのは、効果が飛び出す場所
+ const last=async(c,f,at)=>{ const on=again.includes(c)&&ctrlOf(c); say(`「${C[c.id].n}」の討死効果！${on?'（場に残ったまま）':''}`); if(on) echo(c.u); await burst(C[c.id].n,fxText(f),on?c.u:null,'fx'); return on&&spotOf(c.u)||at; };
  for(const [sk,c,at,f] of dead){
   if(G.over) return;
   G.by=sk;
   if(f&&f.t==='D_KILL'&&G[opp(sk)].field.length){
-   say(`「${C[c.id].n}」の討死効果！`);
-   await burst(C[c.id].n,fxText(f),null,'fx');
+   const src=await last(c,f,at);
    const t=await pick(sk,G[opp(sk)].field.slice(),'討死効果：破壊する相手の札を選ぼう','この札を破壊する');
-   await strike(at,[t.u]);
+   await strike(src,[t.u]);
    await kill([t]);
   }
   if(f&&(f.t==='D_STEAL'||f.t==='D_NULL')){
@@ -343,7 +344,7 @@ async function kill(list,by){
    for(let i=0;i<max;i++){
     const cs=o.field.filter(x=>steal?pw(x)<=f.n:!x.nul&&(C[x.id].k.length||C[x.id].fx));
     if(!cs.length||steal&&G[sk].field.length>=FIELD_MAX) break;
-    if(!i){ say(`「${C[c.id].n}」の討死効果！`); await burst(C[c.id].n,fxText(f),null,'fx'); }
+    if(!i) await last(c,f);
     const t=await pick(sk,cs,`討死効果：${steal?'奪う':'無効にする'}相手の札を選ぼう（${i+1}枚目）`,steal?'この札を奪う':'この札を無効にする',i>0);
     if(!t) break;
     if(steal) await takeCard(sk,t,C[c.id].n);
@@ -354,20 +355,17 @@ async function kill(list,by){
    // 倒した札も場を離れていたら（相打ちなど）、何も起きない
    const t=typeof by==='function'?by(c):by;
    if(t&&ctrlOf(t)===opp(sk)&&G[sk].field.length<FIELD_MAX){
-    say(`「${C[c.id].n}」の討死効果！`);
-    await burst(C[c.id].n,fxText(f),null,'fx');
+    await last(c,f);
     await takeCard(sk,t,C[c.id].n);
    }
   }
   if(f&&f.t==='D_DMG'){
-   say(`「${C[c.id].n}」の討死効果！${nm(opp(sk))}のライフ-${f.n}`);
-   await burst(C[c.id].n,fxText(f),null,'fx');
-   await shoot(at,opp(sk)); hurt(opp(sk),f.n);
+   const src=await last(c,f,at); say(`「${C[c.id].n}」：${nm(opp(sk))}のライフ-${f.n}`);
+   await shoot(src,opp(sk)); hurt(opp(sk),f.n);
    render(); await beat(700);
   }
   if(f&&f.t==='D_DIS'){
-   say(`「${C[c.id].n}」の討死効果！`);
-   await burst(C[c.id].n,fxText(f),null,'fx');
+   await last(c,f);
    discard(C[c.id].n,opp(sk),f.n);
    render(); await beat(700);
   }

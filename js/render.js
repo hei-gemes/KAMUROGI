@@ -309,6 +309,8 @@ function render(){
   if(fx.dataset.t!==bt){
    fx.dataset.t=bt;
    const b=G.burst;
+   // 判子は2つの場のあいだ（しめ縄の上）に出して、札の動きをかくさない
+   if(b){ const m=$('#mid'); fx.style.height=2*m.offsetTop+m.offsetHeight+'px'; }
    fx.innerHTML=b?`<div class="burst ${b.kind}" style="animation-duration:${b.ms}ms"><b>${b.word}</b>${b.sub?`<span>${b.sub}</span>`:''}</div>`:'';
   }
  }

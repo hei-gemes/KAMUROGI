@@ -63,9 +63,19 @@
 .ring-fx{border:4px solid}
 .ring-fx.gold{border-color:#ffe08a}
 .ring-fx.jade{border-color:#a5f0b8}
-.claw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.claw{position:absolute}
-.claw path{fill:#ff3a24;stroke:#fff2e0;stroke-width:1.6}
+.cd.mirage{box-shadow:0 0 0 2px #bfe6ff}
+.cd.mirage::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#6fb4e680}
+.cd.asura{box-shadow:0 0 0 3px #ff5a3c}
+.cd.shade::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#150a26f2,#3a1f66e6)}
+.cd.shade{box-shadow:0 0 0 2px #b993ff,0 0 14px 4px #0c0716}
+.cut{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #e3432a}
+.curse{position:absolute;display:grid;place-items:center;font:400 60px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;color:#2a0640;-webkit-text-stroke:5px #d38bff;paint-order:stroke fill}
+/* 回生：魂、下からのぼる光、ぬけ出る分身 */
+.soul{position:absolute;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(ellipse 50% 34% at 50% 66%,#fff 0 30%,#d6ffe0 55%,#8fe6ab00 100%),radial-gradient(ellipse 34% 56% at 50% 50%,#a5f0b8cc 0,#6fd88a00 100%)}
+.dawn{position:absolute;background:radial-gradient(ellipse 50% 50%,#fff 0 20%,#d6ffe0cc 45%,#6fd88a00 100%)}
+.cd.spirit .exs{display:none}
+.cd.spirit{box-shadow:0 0 0 2px #d6ffe0}
+.cd.spirit::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#a5f0b880}
 .orb.fire{background:radial-gradient(circle,#fff 0 16%,#ffd26a 34%,#ff6a2acc 52%,#ff6a2a00 70%)}
 .orb.wisp{background:radial-gradient(circle,#fff 0 16%,#d9c2ff 34%,#8a4fe0cc 52%,#8a4fe000 70%)}
 .lamp-on{background:radial-gradient(circle,#fff 0 14%,#d9ffb8 32%,#6fd88a80 52%,#6fd88a00 70%)}

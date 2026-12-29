@@ -30,14 +30,24 @@ function kwFx(word,u,to){
  const el=fxOn()&&u&&fieldEl(u);
  if(!el) return;
  const s=spotOf(u);
- if(word==='祟り') bubbles(s,to&&spotOf(to));
- else if(word==='回生') riseUp(u);
- else if(word==='幻影'||word==='化ける') smoke(el,s);
- else if(word==='修羅') rage(el);
- else if(word==='奇襲') claw(to);
+ if(word==='祟り') curse(s,to);
+ else if(word==='回生') reborn(u);
+ else if(word==='幻影') mirage(el,s);
+ else if(word==='化ける') smoke(el,s);
+ else if(word==='修羅') asura(el);
+ else if(word==='奇襲') ambush(el,to);
  else if(word==='身代わり') ring(s,'gold');
 }
-// 祟り：紫の泡がぶくぶくわいて、相手の札へ流れ、まとわりついてはじける
+// 祟り：紫の泡が相手の札へ流れてはじけ、「祟」の字が浮かんで取りつく
+function curse(s,to){
+ const t=to&&spotOf(to);
+ bubbles(s,t);
+ if(!t) return;
+ const e=bit('curse',t.x,t.y,t.h,t.h,'祟');
+ e.style.fontSize=t.w*.95+'px';
+ play(e,[{transform:'scale(2.1) rotate(10deg)',opacity:0},{transform:'scale(.92) rotate(-5deg)',opacity:1,offset:.3},{transform:'scale(1) rotate(-5deg)',opacity:1,offset:.72},{transform:'scale(1.25) rotate(-5deg)',opacity:0}],{duration:640,delay:430,fill:'both',easing:'ease-in'},gone(e));
+ jolt(fieldEl(to),600);
+}
 function bubbles(s,t){
  for(let i=0;i<16;i++){
   const z=12+Math.random()*(i%4?14:26),x=s.x+(Math.random()-.5)*s.w*1.1,y=s.y+(Math.random()-.2)*s.h*.8,side=i%2?1:-1;
@@ -52,7 +62,21 @@ function bubbles(s,t){
 function ring(s,cls){
  play(bit('ring-fx '+cls,s.x,s.y,s.h,s.h),[{transform:'scale(.5)',opacity:1},{transform:'scale(1.7)',opacity:0}],{duration:460,easing:'ease-out'},function(){ this.effect.target.remove(); });
 }
-// 幻影：煙につつまれて、姿がうすくなる
+// 幻影：姿がうすれて、青白い分身が左右にゆらゆら広がり、どれが本物かわからなくなる
+function mirage(el,s){
+ const g=grab(el);
+ play(el,[{opacity:1},{opacity:.12,offset:.25},{opacity:.12,offset:.7},{opacity:1}],{duration:880});
+ for(const [d,o] of [[-1.15,.45],[1.15,.45],[-.55,.7],[.55,.7]]){
+  const e=ghost({...g,el:el.cloneNode(true)},'mirage'),x=d*g.w,at=(k,y,r)=>go(x*k,y,1,r)+` skewX(${r*2}deg)`;
+  play(e,[{transform:at(0,0,0),opacity:0},{transform:at(.7,-5,d*3),opacity:o,offset:.3,easing:'ease-in-out'},{transform:at(1,4,-d*3),opacity:o,offset:.6,easing:'ease-in-out'},{transform:at(.15,0,0),opacity:0}],{duration:880,easing:'ease-out'},gone(e));
+ }
+ // 足もとに、うすいもや
+ for(const d of [-1,0,1]){
+  const z=s.w*1.2,e=bit('fog ash',s.x+d*s.w*.7,s.y+s.h*.45,z,z*.5);
+  play(e,[{transform:go(-d*14,0,.5),opacity:0},{transform:go(0,0,1),opacity:.6,offset:.4},{transform:go(d*16,-4,1.3),opacity:0}],{duration:880},gone(e));
+ }
+}
+// 化ける：煙につつまれて、姿が変わる
 function smoke(el,s){
  play(el,[{opacity:1},{opacity:.08,offset:.3},{opacity:.08,offset:.65},{opacity:1}],{duration:900});
  for(let i=0;i<9;i++){
@@ -60,23 +84,68 @@ function smoke(el,s){
   play(bit('fog ash',s.x,s.y+s.h*.1,z,z),[{transform:go(0,0,.3),opacity:0},{transform:go(x*.5,y*.5,1),opacity:.9,offset:.25},{transform:go(x,y,1.5,40),opacity:0}],{duration:760+i*18,easing:'ease-out'},function(){ this.effect.target.remove(); });
  }
 }
-// 修羅：赤い残像が左右にぶれる
-function rage(el){
+// 修羅：阿修羅のように、赤い分身が左右に3枚ずつ扇に開いて、ぐっと札に重なる
+function asura(el){
  const g=grab(el);
- for(const [d,o,t] of [[-1,.8,0],[1,.8,60],[-1.8,.5,120],[1.8,.5,180]]){
-  const e=ghost({...g,el:el.cloneNode(true)},'rage');
-  play(e,[{transform:go(0,0,1.05),opacity:0},{transform:go(d*g.w*.35,0,1.08,d*3),opacity:o,offset:.35},{transform:go(d*g.w*.55,0,1.1,d*5),opacity:0}],{duration:560,delay:t,fill:'both',easing:'ease-out'},gone(e));
+ for(const d of [-3,3,-2,2,-1,1]){
+  const e=ghost({...g,el:el.cloneNode(true)},'rage'),t=k=>`rotate(${d*17*k}deg) scale(${1+.06*k})`;
+  e.style.transformOrigin='50% 105%';
+  play(e,[{transform:t(0),opacity:0},{transform:t(1.12),opacity:.85,offset:.34},{transform:t(1),opacity:.85,offset:.66,easing:'ease-in'},{transform:t(0),opacity:0}],{duration:760,delay:(3-Math.abs(d))*30,fill:'both',easing:'ease-out'},gone(e));
  }
+ // いちばん手前は、もとの札
+ const top=ghost({...g,el:el.cloneNode(true)},'asura');
+ play(top,[{transform:go(0,0,1)},{transform:go(0,-6,1.14),offset:.34},{transform:go(0,-6,1.14),offset:.7},{transform:go(0,0,1)}],{duration:820,easing:'ease-out'},gone(top));
+ flameOn(top,.4,[255,70,40]);
+ shake(3,720);
 }
-// 奇襲：指名した札に、爪あとが3本走る
-function claw(to){
- const el=to&&fieldEl(to);
+// 奇襲：札が影にとけ、黒い影が指名した札を駆けぬけて、すれちがいざまに一閃
+function ambush(el,to){
+ const t=to&&spotOf(to),s=grab(el),te=t&&fieldEl(to);
+ if(!te) return;
+ const dx=t.x-s.x,dy=t.y-s.y,d=Math.hypot(dx,dy)||1,ox=dx/d*t.h*.55,oy=dy/d*t.h*.55,lean=Math.max(-14,Math.min(14,dx/10));
+ play(el,[{opacity:1},{opacity:.15,offset:.2},{opacity:.15,offset:.75},{opacity:1}],{duration:860});
+ for(let i=2;i>=0;i--){
+  const e=ghost({...s,el:el.cloneNode(true)},'shade'),o=1-i*.32;
+  play(e,[{transform:go(0,0,1),opacity:0},{transform:go(-dx*.05,-dy*.05,.96),opacity:o,offset:.4,easing:'cubic-bezier(.7,0,1,.6)'},{transform:go(dx,dy,.92,lean),opacity:o,offset:.82},{transform:go(dx+ox,dy+oy,.85,lean),opacity:0}],{duration:460,delay:i*28,fill:'both'},gone(e));
+ }
+ const c=bit('cut',t.x,t.y,t.h*2.1,5),r=`rotate(${Math.atan2(dy,dx)*57.3+(dx<0?-28:28)}deg) `;
+ play(c,[{transform:r+'scaleX(0)',opacity:1},{transform:r+'scaleX(1)',opacity:1,offset:.3,easing:'ease-out'},{transform:r+'scale(1.1,.2)',opacity:0}],{duration:360,delay:390,fill:'both'},gone(c));
+ jolt(te,430);
+ spark('hit',t,.42);
+ shake(3,430);
+}
+
+/* ---------- キーワード：回生 ---------- */
+// 1) 燃えつきた札（g）から魂がぬけ出て、場のもとの場所へもどり、よみがえるまで浮かんで待つ
+const souls={};
+function soulOut(u,g){
+ const h=g&&fxOn()&&spotOf(u);
+ if(!h) return;
+ const x=g.x-h.x,y=g.y-h.y,e=souls[u]=bit('soul',h.x,h.y,g.w*.62,g.w*.93);
+ play(e,[{transform:go(x,y+g.h*.3,.2),opacity:0},{transform:go(x+4,y-6,1.15,5),opacity:1,offset:.4,easing:'ease-in-out'},{transform:go(x*.4-10,y*.4,1,-6),opacity:1,offset:.72},{transform:go(0,-6,1),opacity:1}],{duration:760,delay:120,fill:'both'});
+}
+// 2) 魂が札の場所へもどり、散った灰が集まって、燃えたのと逆に下から札が現れる。最後に「復活済」の印が押される
+function reborn(u){
+ const soul=souls[u]; delete souls[u];
+ const el=fxOn()&&fieldEl(u);
+ if(!el){ if(soul) soul.remove(); return; }
+ const s=spotOf(u),h=s.h,ms=400,at=230,ex=el.querySelector('.exs');
+ if(soul) play(soul,[{transform:go(0,-6,1),opacity:1},{transform:go(0,-h*.3,1.2),opacity:1,offset:.4,easing:'ease-in'},{transform:go(0,h*.3,.3),opacity:0}],{duration:at+60,fill:'forwards'},gone(soul));
+ spark('ash',s);
+ play(el,[{clipPath:'inset(100% -20% -20% -20%)'},{clipPath:'inset(-20% -20% -20% -20%)'}],{duration:ms,delay:at,fill:'backwards',easing:'ease-out'});
+ const b=bit('dawn',s.x,s.y,s.w*1.5,26);
+ play(b,[{transform:`translateY(${h/2}px)`,opacity:0},{transform:`translateY(${h*.35}px)`,opacity:1,offset:.15},{transform:`translateY(${-h*.4}px)`,opacity:1,offset:.85},{transform:`translateY(${-h*.6}px)`,opacity:0}],{duration:ms,delay:at,fill:'both',easing:'ease-out'},gone(b));
+ setTimeout(()=>{ if(fxOn()) ring(s,'jade'); },at+ms-60);
+ spark('heal',s,(at+ms-60)/1000);
+ if(ex) play(ex,[{transform:'translateX(-50%) rotate(-12deg) scale(3)',opacity:0},{transform:'translateX(-50%) rotate(-12deg) scale(.9)',opacity:1,offset:.8},{}],{duration:200,delay:at+ms-20,fill:'backwards',easing:'ease-in'});
+}
+// 3) 討死の効果：よみがえった札は場に立ったまま、青白い分身がぬけ出て力を放つ
+function echo(u){
+ const el=fxOn()&&fieldEl(u);
  if(!el) return;
- const s=spotOf(to),z=s.h*1.25,p='M8 4Q58 40 88 98Q50 52 8 4Z';
- const e=bit('claw',s.x,s.y,z,z,[-28,-6,16].map(x=>`<svg viewBox="0 0 100 100"><path d="${p}" transform="translate(${x} ${-x*.35})"/></svg>`).join(''));
- [...e.children].forEach((c,i)=>play(c,[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:110,delay:120+i*70,fill:'both',easing:'ease-in'}));
- play(e,[{opacity:1},{opacity:1,offset:.65},{opacity:0}],{duration:900},gone(e));
- play(el,[{transform:'none'},{transform:'translateX(-5px) rotate(-3deg)',offset:.3},{transform:'translateX(4px) rotate(2deg)',offset:.6},{transform:'none'}],{duration:260,delay:130});
+ const g=grab(el),e=ghost(g,'spirit');
+ e.classList.remove('ex');
+ play(e,[{transform:go(0,0,1),opacity:0},{transform:go(0,-g.h*.18,1.12),opacity:.85,offset:.3},{transform:go(0,-g.h*.5,1.3),opacity:0}],{duration:860,easing:'ease-out'},gone(e));
 }
 
 /* ---------- 効果：ライフ ---------- */

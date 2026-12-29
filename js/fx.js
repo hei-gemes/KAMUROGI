@@ -210,6 +210,7 @@ function lifeBreak(hit){
 // 飛ぶのは札の写し。本物は、戻るまで .away で隠しておく（cls が付け直すので、途中で描き直されても出てこない）
 // 返す Promise は止まり終わった瞬間に解けるので、呼んだ側はそこで破壊やライフ減少を起こす（演出オフのときは待たずにすぐ解ける）
 const PULL_MS=150,DASH_MS=120,STOP_MS=100,BACK_MS=240;
+const isOut=u=>!!G&&[...G.p.field,...G.e.field].some(c=>c.u===u&&c.out);
 let dash=null; // 体当たりの途中の札 {u, e＝写し}
 function hitStop(u,to,o={}){
  const el=fxOn()&&fieldEl(u);
@@ -246,7 +247,8 @@ function hitStop(u,to,o={}){
    // 残った相手の札は、はじかれてから戻る
    if(b) play(b,[{transform:'none'},{transform:`translate(${dx/d*13}px,${dy/d*13}px) rotate(${tilt||4}deg)`,offset:.25},{transform:'none'}],{duration:300,easing:'ease-out'});
    const end=()=>{ if(dash===me) dash=null; const c=fieldEl(u); if(c) c.classList.remove('away'); e.remove(); };
-   if(!now) return end();
+   // 倒れて回生を待っている札は、自分の場へは戻らず、ぶつかった場所で燃える（場の札は、復活するまで隠したまま）
+   if(!now||isOut(u)){ dash=null; return e.remove(); }
    const h=grab(now);
    play(e,[{transform:hit},{transform:`translate(${h.x-g.x}px,${h.y-g.y}px) scale(1)`}],{duration:BACK_MS,easing:'cubic-bezier(.3,0,.3,1)'},end);
   },0);
