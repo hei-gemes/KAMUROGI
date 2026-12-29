@@ -33,13 +33,14 @@
 .jk-bolt .w.s{stroke-width:1.8}
 .jk-aura{position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#e3c8ff 0 12%,#a04dff80 40%,#5b2f8600 70%)}
 
-/* ライフが減る：割れる玉と「-1」 */
+/* ライフが減る：割れる勾玉と「-1」 */
 .lifefx{position:absolute;inset:0}
-.shard{position:absolute;border-radius:50%;background:var(--shu)}
-.lifefx.e .shard{background:var(--fuji)}
+.shard{position:absolute;border-radius:50%}
+.shard.l,.shard.r{border-radius:0;background:url(../img/bar/life-p.webp) center/contain no-repeat}
+.lifefx.e .shard.l,.lifefx.e .shard.r{background-image:url(../img/bar/life-e.webp);filter:brightness(1.45)}
 .shard.l{clip-path:polygon(0 0,55% 0,40% 35%,62% 58%,44% 100%,0 100%)}
 .shard.r{clip-path:polygon(55% 0,100% 0,100% 100%,44% 100%,62% 58%,40% 35%)}
-.lifefx .shard.ring{background:none;box-shadow:0 0 0 2px #fff}
+.shard.ring{box-shadow:0 0 0 2px #fff}
 .dmg{position:absolute;font:700 28px/1 "Zen Maru Gothic",sans-serif;color:#fff;text-shadow:0 0 8px var(--shu),0 2px 0 #000;white-space:nowrap}
 .lifefx.e .dmg{text-shadow:0 0 8px var(--fuji),0 2px 0 #000}
 .shard.lamp{background:radial-gradient(circle,#fff6d8 0 14%,#ffb14d 34%,#ff6a2a55 55%,#ff6a2a00 70%)}
