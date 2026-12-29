@@ -121,7 +121,7 @@ function showMap(){
  renderNav(); // 上の帯の高さが決まってから、マップの高さを計算する
  const boss=FOES[RUN.map.boss],n=mapSel!=null?RUN.map.nodes[mapSel]:null;
  // 下の帯：ふだんはマークの説明だけ。マスを選ぶと、そのマスの説明と「進む」ボタンに変わる
- const bar=n?`<div><b>${n.t==='boss'?`ボス：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。'+NODE.boss.d.replace(/^.*?。/,''):NODE[n.t].d}</p></div><button class="btn" data-go="enter">進む</button>`:legendHTML();
+ const bar=n?`<div><b>${n.t==='boss'?`ボス：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。':NODE[n.t].d}</p></div><button class="btn" data-go="enter">進む</button>`:legendHTML();
  showScreen(`<div class="mapw">${mapHTML()}<div class="mbar">${bar}</div></div>`,'mp');
  // 進めるマスが見えるところまでスクロール
  scrollToHere(scr);
