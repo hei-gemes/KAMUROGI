@@ -464,24 +464,24 @@ async function fight(a,b,red){
  await hitStop(a.u,fieldEl(b.u),{p:pa,red});
  await kill(list,c=>c===a?b:a);
 }
-// 決着のしかた（勝ったとき）。ライフがなくなったのか、相手が何もできなくなったのか
-const winWhy=g=>g.e.life<=0?`${g.e.name}のライフが0になった`:`${g.e.name}は、出せる札も攻撃できる札もなくなった`;
-// 決着したときの場と記録を写しておく（報酬の画面から見返せるように）
+// 決着のしかた。負けた側のライフがなくなったのか、何もできなくなったのか
+const endWhy=g=>{ const s=g.loser==='p'?g.p:g.e; return s.life<=0?`${s.name}のライフが0になった`:`${s.name}は、出せる札も攻撃できる札もなくなった`; };
+// 決着したときの場と記録を写しておく（報酬の画面と敗北の画面から見返せるように）
 function keepLast(){ lastG=JSON.parse(JSON.stringify({...G,pend:null,atk:null,hit:null,burst:null,flash:null})); }
 async function finishBattle(){
  const win=G.loser==='e';
  UI.mode='none'; UI.data=null;
  G.res=win?'win':'lose';
  G.by=null;
- say(win?`決着：${winWhy(G)}`:'決着',true);
+ say(`決着：${endWhy(G)}`,true);
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
  render();
  if(win){ const m=$('#mid'); spark('win',{x:m.offsetWidth/2,y:m.offsetTop+m.offsetHeight/2,w:200,h:60}); }
  // 結果はすぐセーブする（勝敗の演出中に閉じても、戦いをやり直せないように）
  // ボスに勝ったら次の階へ（最後の階なら踏破。変わり札をもらってから、結果の画面へ）。エリートか1・2階のボスに勝ったら、お守りを選べる
  let opts=null;
+ keepLast();
  if(win){
-  keepLast();
   RUN.warm=!!G.p.warm; // 茶屋のぬくもりは、ライフが減っていなければ次の戦いにも続く
   if(RUN.kind==='boss'){
    if(RUN.floor>=FLOORS-1) RUN.cleared=true;
