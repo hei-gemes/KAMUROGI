@@ -93,9 +93,13 @@ function infoHTML(c,plain){
  // スサノオに封じられて、もとのキーワードがなくなっているとき。奪っている側には、どの札から奪っているかを出す
  const seal=held?`<p class="fx">今は「${C[held.id].n}」のキーワードを奪っている</p>`:'';
  const lost=d.k.length&&sealer(c)?`<p class="fx">今は、${C[sealer(c).id].n}にキーワード（${d.k.join('・')}）を奪われている</p>`:'';
+ // クシナダが守っている札
+ const pro=c.bless&&!c.nul&&findU(c.bless),blessed=pro&&blesser(pro)===c?`<p class="fx">今は「${C[pro.id].n}」に、幻影を与えている</p>`:'';
+ // アマテラスなどに、使えなくされているキーワード
+ const bans=c.nul||sealer(c)||kwStop(c)?'':d.k.map(k=>[k,banStop(c,k)]).filter(([,o])=>o).map(([k,o])=>`<p class="fx">今は、${C[o.id].n}の力で${k}を使えない</p>`).join('');
  const kst=!c.nul&&!sealer(c)&&d.k.length&&kwStop(c),sst=!c.nul&&d.fx&&d.fx.t[0]==='S'&&!fxOf(c)&&standStop(c);
  const stop=spent(c,d.fx)&&!c.nul?'<p class="fx">復活したときに使ったので、討死の効果はもう出ない</p>':c.nul?'<p class="fx">今は、キーワードと効果を無効にされている</p>':(kst?`<p class="fx">今は、${C[kst.id].n}の力でキーワード（${d.k.join('・')}）を使えない</p>`:'')+(sst?`<p class="fx">今は、${C[sst.id].n}の力で「常時」の効果を使えない</p>`:'');
- return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・回生は使用ずみ':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${lost}${seal}${stop}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl||lost?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
+ return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・回生は使用ずみ':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${lost}${bans}${seal}${blessed}${stop}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl||lost||bans?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
 }
 // ブロック・奇襲の指名で、選んだ札と攻撃役が戦ったときの結果の予想
 function previewHTML(c){
