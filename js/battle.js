@@ -329,7 +329,7 @@ async function kill(list,by){
  if(back) { await charmFx('hangon'); say(`「反魂香」：「${C[back.id].n}」が手札に戻った`); render(); }
  const by0=G.by;
  // 討死の効果の合図。回生で復活した札は、場に残ったまま効果を出すので、その札を光らせる。返すのは、効果が飛び出す場所
- const last=async(c,f,at)=>{ const on=again.includes(c)&&ctrlOf(c); say(`「${C[c.id].n}」の討死効果！${on?'（場に残ったまま）':''}`); if(on) echo(c.u); await burst(C[c.id].n,fxText(f),on?c.u:null,'fx'); return on&&spotOf(c.u)||at; };
+ const last=async(c,f,at)=>{ const on=again.includes(c)&&ctrlOf(c); say(`「${C[c.id].n}」${on?'が場に残って':'の'}討死効果！`); if(on) echo(c.u); await burst(C[c.id].n,fxText(f),on?c.u:null,'fx'); return on&&spotOf(c.u)||at; };
  for(const [sk,c,at,f] of dead){
   if(G.over) return;
   G.by=sk;
