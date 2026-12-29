@@ -93,7 +93,7 @@ STEP_JS = """
     const click = s => { const el = qa(s); if (!el) return false; el.click(); return true; };
     if (qa('#modal.on [data-a=cf-ok]')) { click('#modal [data-a=cf-ok]'); return 'cf'; }
     if (UI.menu) { if (Math.random()<0.5) { const ts=[...document.querySelectorAll('#modal [data-tab]')]; if (ts.length) ts[Math.floor(Math.random()*ts.length)].click(); const mi=document.querySelector('#modal [data-mi]'); if (mi) mi.click(); } if (Math.random()<0.5) click('#modal [data-a=x]'); else qa('#modal').click(); return 'menu'; }
-    if (Math.random() < 0.05 && m !== 'none') { const nv = [...document.querySelectorAll('#nav button, #pbar .bag')]; if (nv.length !== (d.RUN.charms.length ? 4 : 3)) return 'nav-missing!'; nv[Math.floor(Math.random()*nv.length)].click(); return 'open-menu'; }
+    if (Math.random() < 0.05 && m !== 'none') { const nv = [...document.querySelectorAll('#nav button, #pbar .bag, #ebar .pile')]; if (nv.length !== (d.RUN.charms.length ? 5 : 4)) return 'nav-missing!'; nv[Math.floor(Math.random()*nv.length)].click(); return 'open-menu'; }
     const sheetBtn = qa('#sheet.on [data-a=play], #sheet.on [data-a=atk], #sheet.on [data-a=pick]');
     if (sheetBtn && !sheetBtn.disabled) { sheetBtn.click(); return 'sheet'; }
     if (m === 'act') {

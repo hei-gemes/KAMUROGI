@@ -20,7 +20,7 @@ function mid(el){
 }
 const lifeSpot=sk=>mid($(`#${sk}bar .dots`));
 // 手札の場所。相手の手札は見えないので、上の帯の「手札」の数のところ
-const handSpot=sk=>mid(sk==='p'?$('#hand'):$('#ebar .st:last-child'));
+const handSpot=sk=>mid(sk==='p'?$('#hand'):$('#ebar .cnt'));
 const handEl=u=>document.querySelector(`#hand [data-u="${u}"]`);
 const go=(x,y,s,r)=>`translate(${x}px,${y}px) scale(${s}) rotate(${r||0}deg)`;
 
