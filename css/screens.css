@@ -22,9 +22,8 @@
 /* 題名は上、ボタンは下に寄せて、まん中の絵を見せる */
 .hd{margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:12px}
 .top .hd{padding-top:19vh}
-.clr .hd{padding-top:5vh}
+.clr .hd,.los .hd{padding-top:5vh}
 .first .hd{padding-top:14vh}
-.los .hd{padding-top:14vh}
 .ttl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .ttl h1{margin:0;font:400 58px/1.05 "Yuji Syuku",serif;letter-spacing:.04em}
 .ttl .sub{margin:0;color:var(--dim)}

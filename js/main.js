@@ -53,7 +53,7 @@ function onTap(t){
   else if(go==='starter-ok') startRun();
   else if(go==='charm-ok') takeCharm();
   else if(go==='charm-no') endCharm();
-  else if(go==='end-list') showEnd(true,true);
+  else if(go==='end-list') showEnd(!!RUN.cleared,true);
   else if(go==='title') showTitle();
   else if(go==='suspend') suspendRun();
   else if(go==='quit') quitRun();
