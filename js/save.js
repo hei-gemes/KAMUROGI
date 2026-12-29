@@ -80,7 +80,7 @@ function loadRun(){
 // タイトルに出す「前回の続き」の説明
 function saveLabel(s){
  const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?'神社':r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
- const at=r.pos==null?'入口':r.map.nodes[r.pos].t==='boss'?'ぬし':`${r.map.nodes[r.pos].r+1}マス目`;
+ const at=r.pos==null?'入口':r.map.nodes[r.pos].t==='boss'?'ヌシ':`${r.map.nodes[r.pos].r+1}マス目`;
  return `${r.floor+1}階・${at}・${where}（デッキ${r.deck.length}枚）`;
 }
 

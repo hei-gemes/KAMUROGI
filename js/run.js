@@ -86,7 +86,7 @@ function startBattle(saved){
  say(`${saved?'（続きから）':''}${who.name}との勝負！先攻は${nm(G.turn)}`);
  render();
  // ボス戦は、名前が大きく出おわってから始める
- const ms=RUN.kind==='boss'?bossIntro(who.name,`${RUN.floor+1}階のぬし`):0;
+ const ms=RUN.kind==='boss'?bossIntro(who.name,`${RUN.floor+1}階のヌシ`):0;
  wait(Math.max(1300,ms)).then(battleLoop);
 }
 
@@ -95,7 +95,7 @@ function startBattle(saved){
 // エリートと1・2階のボスは、そのあと呪文を唱えて、お守りを1つ選べる
 const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
 const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
-const RARE_LEAD={boss:'ぬしが、強い力を宿した札を落とした！',last:'最後のぬしの面が割れ、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',prank:'座敷童子は笑いながら消えた。手もとの札が、妖しい光をおびている！',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
+const RARE_LEAD={boss:'ヌシが、強い力を宿した札を落とした！',last:'最後のヌシの面が割れ、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',prank:'座敷童子は笑いながら消えた。手もとの札が、妖しい光をおびている！',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
 // opts＝先に決めておいた札（なければここで選ぶ）
 function showReward(opts){
  G=null;

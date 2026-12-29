@@ -102,7 +102,7 @@ function mapHTML(view){
  })).join('');
  const btns=ns.map((n,i)=>{
   const st=stOf(i);
-  const lab=`${n.t==='boss'?'ぬし：'+FOES[RUN.map.boss].name:NODE[n.t].n}${st==='reach'?'（進める）':st==='cur'?'（今いるところ）':''}`;
+  const lab=`${n.t==='boss'?'ヌシ：'+FOES[RUN.map.boss].name:NODE[n.t].n}${st==='reach'?'（進める）':st==='cur'?'（今いるところ）':''}`;
   return `<button class="mn ${n.t} ${st}${!view&&mapSel===i?' on':''}" style="left:${X(n,i)}%;top:${Y(n)}px" ${st==='reach'&&!view?`data-node="${i}"`:'tabindex="-1"'} aria-label="${lab}">${nodeIcon(st==='cur'?'crow':n.t)}</button>`;
  }).join('');
  return `<div class="map${view?' view':''}" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${steps}${btns}</div>`;
@@ -121,7 +121,7 @@ function showMap(){
  renderNav(); // 上の帯の高さが決まってから、マップの高さを計算する
  const boss=FOES[RUN.map.boss],n=mapSel!=null?RUN.map.nodes[mapSel]:null;
  // 下の帯：ふだんはマークの説明だけ。マスを選ぶと、そのマスの説明と「進む」ボタンに変わる
- const bar=n?`<div><b>${n.t==='boss'?`ぬし：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。':NODE[n.t].d}</p></div><button class="btn" data-go="enter">進む</button>`:legendHTML();
+ const bar=n?`<div><b>${n.t==='boss'?`ヌシ：${boss.name}`:NODE[n.t].n}</b><p>${n.t==='boss'?boss.desc+'。':NODE[n.t].d}</p></div><button class="btn" data-go="enter">進む</button>`:legendHTML();
  showScreen(`<div class="mapw">${mapHTML()}<div class="mbar">${bar}</div></div>`,'mp');
  // 進めるマスが見えるところまでスクロール
  scrollToHere(scr);
@@ -263,7 +263,7 @@ function drawEvent(){
   // 呪文が通ると、opts に札が入る（spell.js の readSpell）
   evSel=ev.opts?ev.opts[0]:null;
   body=evSel?`${rareHTML(evSel,RARE_LEAD.shrine)}<div class="btns"><button class="btn" data-go="ev-take">この札をもらう</button><button class="btn ghost" data-go="ev-leave">もらわずに進む</button></div>`
-   :`<div class="pn"><h2>${ev.from?'呪文の祠':'古い祠'}</h2><p class="lead">${ev.from?`${ev.from==='boss'?'ぬし':'強敵'}の面が割れると、光る祠があらわれた。`:''}ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p>${spellForm('chant',evMsg)}</div><div class="btns"><button class="btn ghost" data-go="ev-leave">唱えずに進む</button></div>`;
+   :`<div class="pn"><h2>${ev.from?'呪文の祠':'古い祠'}</h2><p class="lead">${ev.from?`${ev.from==='boss'?'ヌシ':'強敵'}の面が割れると、光る祠があらわれた。`:''}ひらがな${SPELL_LEN}文字の呪文を唱えると、その呪文に封じられた変わり札が手に入る。</p>${spellForm('chant',evMsg)}</div><div class="btns"><button class="btn ghost" data-go="ev-leave">唱えずに進む</button></div>`;
  }
  showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`,bg);
 }
