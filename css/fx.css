@@ -79,8 +79,3 @@
 .kwball{position:absolute;display:grid;place-items:center;border-radius:50%;background:#f3e6cb;border:3px solid #922d29;color:#382d26;font:700 19px/1 "Noto Serif JP","Hiragino Mincho ProN",serif}
 .pillar{position:absolute;background:linear-gradient(90deg,#a5f0b800,#d6ffe0cc 30%,#fff 50%,#d6ffe0cc 70%,#a5f0b800);-webkit-mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000);mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000)}
 .ofuda{position:absolute;display:grid;place-items:center;background:#f3ebd9;border:2px solid var(--shu);color:var(--shu);font:400 24px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;box-shadow:0 3px 8px #000a}
-/* ザコ・エリートとの出会い（名前と短い物語の文）。上の帯は隠さない */
-.meet{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 24px;text-align:center;background:radial-gradient(ellipse at center,#0b1230fa 45%,#0b1230cc);cursor:pointer}
-.meet h2{margin:0;font:400 38px/1.2 "Yuji Syuku","Hiragino Mincho ProN",serif;color:var(--wa)}
-.meet p{margin:0;text-wrap:balance;font-size:16px;line-height:1.9;color:#e6e3f3}
-.meet .sb{font-size:13px;color:var(--dim)}

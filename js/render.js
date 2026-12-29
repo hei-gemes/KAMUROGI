@@ -43,7 +43,7 @@ function barHTML(sk,g=G){
  const s=g[sk],slots=Math.max(s.max,s.life);
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
- const left=sk==='e'?`<span class="who"><span class="seal">${g.eg}</span>${s.name}</span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
+ const left=sk==='e'?`<span class="who"><span class="seal">${g.eg}</span><b class="aura">${s.name}</b></span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
  const extra=sk==='e'?`<span class="st cnt"><span>手札${s.hand.length}</span><span>山札${s.deck.length}</span></span><button class="nv pile" data-a="menu" data-t="foe" aria-label="相手の捨て札を見る（${s.disc.length}枚）">${navIcon('pile')}<i>${s.disc.length}</i></button>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
@@ -142,7 +142,7 @@ const BAG=['deck','charm','log'];
 const navOf=t=>['map','charm','foe'].includes(t)?t:BAG.includes(t)?'bag':'menu';
 function hereLabel(){
  const n=RUN.pos==null?null:RUN.map.nodes[RUN.pos];
- return `${RUN.floor+1}階・${!n?'入口':n.t==='boss'?'ボス':`${n.r+1}マス目`}`;
+ return `${RUN.floor+1}階・${!n?'入口':n.t==='boss'?'ぬし':`${n.r+1}マス目`}`;
 }
 function renderNav(){
  const el=$('#nav'),on=!!RUN&&!RUN.done;
@@ -216,12 +216,12 @@ function deckTab(){
 // 相手の捨て札。手札と山札は枚数だけで、中身は見せない
 function foeTab(){
  const e=G.e,n=e.disc.length;
- return `${e.tale?`<h2>${e.name}</h2><p class="note">${e.tale}</p>`:''}<h2>相手の捨て札（${n}）</h2><p class="note">${n?'新しい順。札をタップすると、説明が出ます。':'破壊された札や捨てた札が、ここにたまります。'}<br>残りは、手札${e.hand.length}枚・山札${e.deck.length}枚です。</p>${cardRow(e.disc.slice().reverse())}`;
+ return `${e.tale?`<h2 class="aura">${e.name}</h2><p class="note">${e.tale}</p>`:''}<h2>相手の捨て札（${n}）</h2><p class="note">${n?'新しい順。札をタップすると、説明が出ます。':'破壊された札や捨てた札が、ここにたまります。'}<br>残りは、手札${e.hand.length}枚・山札${e.deck.length}枚です。</p>${cardRow(e.disc.slice().reverse())}`;
 }
 // お守りと、茶屋のぬくもり
 function charmTab(){
  const l=myCharms();
- return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。エリートか、1・2階のボスに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}`;
+ return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のぬしに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}`;
 }
 function logTab(){
  // 手番ごとのかたまりに分ける。古いセーブの記録は、ただの文字の並び

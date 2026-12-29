@@ -13,7 +13,7 @@ function play(el,frames,opt,done){
  if(done) a.onfinish=a.oncancel=done;
  return a;
 }
-function clearFx(){ closeMeet(); fxo.innerHTML=''; dash=null; stopSparks(); }
+function clearFx(){ fxo.innerHTML=''; dash=null; stopSparks(); }
 
 /* ---------- 札の写し ---------- */
 // 画面の札は描き直すたびに作り直されるので、動かすのは写しのほう。消える前に grab で場所と見た目を取っておく
@@ -74,26 +74,6 @@ function crumble(g){
  const e=ghost(g,'burning'),ms=620;
  play(e,[{clipPath:'inset(0 0 0 0)',opacity:1},{clipPath:'inset(0 0 100% 0)',opacity:.7}],{duration:ms,easing:'ease-in'},()=>e.remove());
  spark('kill',g); paper(g,ms/1000);
-}
-
-/* ---------- ザコ・エリートとの出会い：名前と短い物語の文 ---------- */
-// 読みおわったら、タップで先へ進める。物語の文なので、演出オフでも出す（動きはつけない）
-const MEET_MS=3200;
-let meetEl=null;
-function closeMeet(){ if(meetEl) meetEl.remove(); meetEl=null; }
-function meetFoe(who,sub){
- closeMeet();
- const b=document.createElement('div'),id=BID;
- b.className='meet';
- b.innerHTML=`<p class="sb">${sub}</p><h2>${who.name}</h2><p>${who.tale.replace(/。(?=.)/g,'。<br>')}</p>`;
- $('#app').append(b); meetEl=b;
- play(b,[{opacity:0},{opacity:1}],{duration:300});
- return new Promise(r=>{
-  let done=false;
-  const end=()=>{ if(done||id!==BID) return; done=true; b.remove(); if(meetEl===b) meetEl=null; r(); };
-  b.addEventListener('click',e=>{ e.stopPropagation(); end(); });
-  wait(MEET_MS).then(end);
- });
 }
 
 /* ---------- 4. ボス登場：名前が筆文字で大きく出る ---------- */
