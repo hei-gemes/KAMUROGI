@@ -35,8 +35,10 @@ const SPARKS={
  play:{n:16,life:0.6,sp:150},
  bug:{n:26,life:0.8,sp:210,rgb:[190,150,255]},
  hit:{n:22,life:0.5,sp:320,rgb:[255,206,110]},
- venom:{n:16,life:0.5,sp:130,rgb:[190,90,255]},
+ hex:{n:12,life:0.5,sp:230,rgb:[255,60,150]},
+ dark:{n:26,life:0.6,sp:340,rgb:[160,100,255]},
  heal:{n:18,life:0.8,sp:90,rgb:[150,240,170]},
+ ash:{n:34,life:0.34,sp:1,rgb:[190,255,205],in:1}, // in＝外から札へ集まる
  kill:{n:30,life:0.8,sp:260,rgb:[255,110,70]},
  boss:{n:40,life:0.9,sp:300,rgb:[190,120,255]},
  jack:{n:54,life:1.2,sp:380,rgb:[190,120,255]},
@@ -72,6 +74,12 @@ function spark(kind,at,delay){
  for(let i=0;i<s.n;i++){
   // 札のふちから外へ
   const ang=Math.random()*6.283,sp=s.sp*(0.4+Math.random()*0.6),cx=Math.cos(ang),cy=Math.sin(ang);
+  if(s.in){
+   // life 秒で札の中に着くように、はなれた所から出す
+   const far=60+Math.random()*70,tx=at.x+(Math.random()-0.5)*at.w*0.7,ty=at.y+(Math.random()-0.2)*at.h*0.7,v=far/s.life;
+   sparks.push({img,x:tx+cx*far,y:ty+cy*far,vx:-cx*v,vy:-cy*v,r:5+Math.random()*6,age:-(delay||0),life:s.life,flat:1});
+   continue;
+  }
   sparks.push({img,x:at.x+cx*at.w*0.45,y:at.y+cy*at.h*0.45,vx:cx*sp,vy:cy*sp,r:4+Math.random()*6,age:-(delay||0),life:s.life*(0.5+Math.random()*0.5)});
  }
  runSparks();
@@ -123,8 +131,9 @@ function sparkFrame(t){
  if(!sparks.length&&!flame) return stopSparks();
  for(const p of sparks){
   if(p.age<0) continue; // まだ出番ではない
-  p.vx*=slow; p.vy=p.vy*slow+(p.g||0)*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
-  const k=1-p.age/p.life,r=p.r*(0.5+k*0.5);
+  if(!p.flat){ p.vx*=slow; p.vy=p.vy*slow+(p.g||0)*dt; }
+  p.x+=p.vx*dt; p.y+=p.vy*dt;
+  const k=p.flat?0.4+0.6*p.age/p.life:1-p.age/p.life,r=p.r*(0.5+k*0.5);
   sparkCx.globalAlpha=k;
   if(p.col){
    // 紙：回りながら、ときどき薄く見える
@@ -141,7 +150,7 @@ function sparkFrame(t){
  sparkRaf=requestAnimationFrame(sparkFrame);
 }
 
-// 設定の「演出オフ」：光の粒と、札やボタンの動きをすべて止める（判子の文字と説明は、動かさずに出す）
+// 設定の「演出オフ」：光の粒と、札やボタンの動きをすべて止める（筆文字と説明は、動かさずに出す）
 function applyFx(){
  document.documentElement.classList.toggle('still',!SETTINGS.fx);
  if(!SETTINGS.fx){ stopSparks(); $('#fxo').innerHTML=''; if(typeof dash!=='undefined') dash=null; }

@@ -252,3 +252,8 @@ function fxText(f){
   S_MOON:'自分の場のほかの札は幻影を持つ'
  })[f.t];
 }
+
+// 演出に使う絵（img/fx/）。差し替えるときは、画像を置いて、ここの名前を変える（背景は透明にする）
+// nail＝祟りの五寸釘（縦長、頭が上） oni＝修羅の鬼の面（正面向き） kw＝キーワードの筆文字（1語1枚、横長）。kw にない言葉は、文字のフォントで出す
+// 筆文字のまわりの色のにじみは、動かすたびに計算しないよう、絵に焼きこんである
+const FXIMG={nail:'nail.webp',oni:'oni.webp',kw:{'祟り':'kw-tatari.webp','回生':'kw-kaisei.webp','幻影':'kw-genei.webp','修羅':'kw-shura.webp','奇襲':'kw-kishu.webp'}};
