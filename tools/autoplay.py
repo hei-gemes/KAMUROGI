@@ -49,7 +49,7 @@ STEP_JS = """
     }
     if (q('[data-go=ev-open]')) { q('[data-go=ev-open]').click(); return 'ev-open'; }
     if (q('[data-go=ev-flip]')) { q(Math.random() < 0.1 ? '[data-go=ev-leave]' : '[data-go=ev-flip]').click(); return 'ev-flip'; }
-    // ui モード：ときどき報酬の画面から勝ったときの場と記録を開き、もとの画面に戻るかを確かめる
+    // ui モード：ときどき報酬・敗北の画面から、決着したときの場と記録を開き、もとの画面に戻るかを確かめる
     if (window.__ui && q('[data-go=review]') && Math.random() < 0.3) {
       const before = scr.innerHTML, click = s => { const el = document.querySelector(s); if (el) el.click(); return !!el; };
       q('[data-go=review]').click();

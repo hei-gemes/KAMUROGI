@@ -100,10 +100,11 @@ function showReward(opts){
  if(isJack(rewardOpts[0])) jackpot();
 }
 // 勝ったときの場を見るボタン（報酬の画面の下）。古いセーブから再開したときは写しがないので出さない
-const reviewHTML=()=>lastG?`<div class="rvw"><p>決着：${winWhy(lastG)}</p><button class="btn ghost" data-go="review">勝ったときの場と記録を見る</button></div>`:'';
+const reviewHTML=()=>lastG?`<div class="rvw"><p>決着：${endWhy(lastG)}</p><button class="btn ghost" data-go="review">勝ったときの場と記録を見る</button></div>`:'';
 // 決着したときの場を、対戦の画面で見返す（見るだけ。札をタップすると説明が出る）
 function openReview(){ if(!lastG) return; G=lastG; hideScreen(); UI.mode='review'; UI.data=null; render(); }
-function closeReview(){ G=null; drawReward(); }
+// もとの画面へもどる（勝ったときは報酬、負けたときは旅のふりかえり）
+function closeReview(){ if(G.res==='win'){ G=null; drawReward(); } else showEnd(false,true); }
 function drawReward(){
  // 変わり札は1枚だけなので、選ばせずにそのまま見せる
  if(isRnd(rewardOpts[0])){
@@ -142,8 +143,9 @@ function endCharm(){ RUN.charmOpts=null; showMap(); }
 
 function showEnd(win,list){
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）
- // 全クリアは、先に絵と「百鬼踏破」だけを見せる。ここで閉じても呪文をなくさないように、セーブは一覧を出すときに消す
- if(win&&!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">百鬼踏破</p><p class="sub">${FLOORS}つの階をすべて踏破した！</p></div><div class="btns"><button class="btn" data-go="end-list">旅の成果を見る</button></div></div>`,'pic clr first');
+ // 先に、絵と「百鬼踏破」「敗北」だけを見せる。全クリアは、ここで閉じても呪文をなくさないように、セーブは一覧を出すときに消す（敗北は、決着したときにもう消してある）
+ const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`,bg=win?'pic clr':'pic los';
+ if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div><div class="btns"><button class="btn" data-go="end-list">${win?'旅の成果を見る':'旅をふりかえる'}</button></div></div>`,bg+' first');
  clearRun();
- showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${win?'百鬼踏破':'敗北'}</p><p class="sub">${win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${FOES[RUN.foe].name}に敗れた…`}</p><p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,win?'pic clr':'pic los');
+ showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
 }
