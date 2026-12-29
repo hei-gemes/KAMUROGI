@@ -28,7 +28,7 @@ async function pickSac(sk,prompt){
  return h.reduce((b,c,i)=>val(c,sk)<val(h[b],sk)?i:b,0);
 }
 
-// 発動演出：判子風の文字（word）と説明（sub）を出し、札（u）を光らせる
+// 発動演出：墨と筆文字（word）と説明（sub）を出し、札（u）を光らせる
 // kind: kw=キーワード fx=札の効果 bug=憑依
 // from＝憑依で奪う前の札の写し（grabPend）。奪った札が飛んでくる
 // to＝キーワードの相手になる札（奇襲で指名した札、祟りで倒す札）

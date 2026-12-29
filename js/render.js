@@ -37,6 +37,17 @@ function cls(c){
  return a.join(' ');
 }
 
+/* ---------- 発動の文字 ---------- */
+// 墨のひと筆の上に、筆文字が1字ずつサッと現れて、煙のように消える（動きと色は css/board.css の .burst）
+const INK='M51 25Q200 8 351 15L337 19Q200 15 55 29ZM51 29Q200 15 348 19L334 22Q200 21 55 32ZM36 32Q200 15 352 22L338 26Q200 22 40 36ZM22 35Q200 26 350 25L336 28Q200 31 26 38ZM23 38Q200 21 354 28L340 33Q200 28 27 43ZM29 41Q200 30 338 31L324 35Q200 35 33 45ZM35 44Q200 28 332 34L318 38Q200 34 39 48ZM41 46Q200 38 355 36L341 39Q200 42 45 49ZM34 51Q200 36 345 41L331 44Q200 41 38 54ZM17 54Q200 43 355 44L341 47Q200 47 21 57ZM37 57Q200 41 358 47L344 50Q200 46 41 60ZM25 59Q200 50 371 49L357 51Q200 54 29 61ZM28 63Q200 45 380 53L366 56Q200 49 32 66ZM15 65Q200 56 381 55L367 59Q200 61 19 69ZM14 69Q200 58 377 59L363 62Q200 63 18 72ZM16 73Q200 55 366 63L352 66Q200 60 20 76ZM21 75Q200 60 376 65L362 69Q200 65 25 79ZM25 78Q200 63 365 68L351 71Q200 68 29 81ZM17 80Q200 66 372 70L358 74Q200 71 21 84ZM29 85Q200 67 346 75L332 79Q200 74 33 89ZM21 86Q200 75 355 76L341 80Q200 81 25 90ZM44 90Q200 74 370 80L356 84Q200 81 48 94ZM21 94Q200 86 316 84L302 88Q200 92 25 98ZM26 96Q200 79 310 86L296 90Q200 85 30 100ZM36 99Q200 83 334 89L320 92Q200 87 40 102ZM36 102Q200 92 353 92L339 96Q200 97 40 106ZM359.1 94.2a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM4.2 17.7a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0ZM40.7 76.8a3.0 3.0 0 1 0 5.9 0a3.0 3.0 0 1 0 -5.9 0ZM31.9 60.2a1.6 1.6 0 1 0 3.3 0a1.6 1.6 0 1 0 -3.3 0ZM23.1 6.7a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0ZM377.5 30.2a1.6 1.6 0 1 0 3.1 0a1.6 1.6 0 1 0 -3.1 0ZM391.7 93.1a2.7 2.7 0 1 0 5.5 0a2.7 2.7 0 1 0 -5.5 0ZM348.4 90.6a1.6 1.6 0 1 0 3.1 0a1.6 1.6 0 1 0 -3.1 0ZM340.6 46.9a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0ZM340.6 72.2a3.0 3.0 0 1 0 6.0 0a3.0 3.0 0 1 0 -6.0 0ZM389.4 94.7a2.4 2.4 0 1 0 4.7 0a2.4 2.4 0 1 0 -4.7 0ZM356.1 94.9a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM339.3 85.2a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0ZM336.2 112.6a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0ZM346.3 32.4a1.4 1.4 0 1 0 2.9 0a1.4 1.4 0 1 0 -2.9 0ZM360.4 33.0a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0 -5.8 0Z';
+const BURST_COL={祟り:'#e0308c',回生:'#3fbf78',幻影:'#4aa3e0',修羅:'#f0361f',奇襲:'#8a55e8'};
+function burstHTML(b){
+ const pic=FXIMG.kw[b.word],cs=[...b.word],col=BURST_COL[b.word]||(b.kind==='bug'?'#9a5cf0':b.kind==='fx'?'#c9973a':'#e3432a');
+ const size=Math.min(b.kind==='fx'?46:62,300/cs.length);
+ const word=pic?`<img src="img/fx/${pic}" alt="${b.word}">`:cs.map((c,i)=>`<i style="animation-delay:${i*Math.min(70,260/cs.length)}ms">${c}</i>`).join('');
+ return `<div class="burst ${b.kind}" style="--k:${col};animation-duration:${b.ms}ms"><svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path class="k" d="${INK}"/><path d="${INK}"/></svg><b style="font-size:${size}px">${word}</b>${b.sub?`<span>${b.sub}</span>`:''}</div>`;
+}
+
 /* ---------- 対戦画面 ---------- */
 // g＝対戦の状態（⚙ の説明の図では、見本の状態を渡す）
 function barHTML(sk,g=G){
@@ -309,9 +320,9 @@ function render(){
   if(fx.dataset.t!==bt){
    fx.dataset.t=bt;
    const b=G.burst;
-   // 判子は2つの場のあいだ（しめ縄の上）に出して、札の動きをかくさない
+   // 発動の文字は2つの場のあいだ（しめ縄の上）に出して、札の動きをかくさない
    if(b){ const m=$('#mid'); fx.style.height=2*m.offsetTop+m.offsetHeight+'px'; }
-   fx.innerHTML=b?`<div class="burst ${b.kind}" style="animation-duration:${b.ms}ms"><b>${b.word}</b>${b.sub?`<span>${b.sub}</span>`:''}</div>`:'';
+   fx.innerHTML=b?burstHTML(b):'';
   }
  }
  syncStage();

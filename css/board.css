@@ -133,14 +133,19 @@
 .lgk{display:inline-block;margin:6px 14px 0 0;padding-left:8px;border-left:3px solid var(--shu2);color:#ffd3c7}
 .lgk.e{border-color:var(--fuji);color:#dccdf7}
 
-/* 発動演出（判子風の文字）と、光る札 */
+/* 発動演出（墨と筆文字）と、光る札 */
 #fxl{position:absolute;inset:0;z-index:25;pointer-events:none;display:grid;place-items:center;padding:16px}
-.burst{display:flex;flex-direction:column;align-items:center;gap:10px;animation:stamp .95s ease-out both}
-.burst b{font:400 46px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;color:var(--wa);background:var(--shu);padding:12px 20px 14px;border-radius:10px;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--shu),0 14px 34px #000c;transform:rotate(-4deg);white-space:nowrap}
-.burst.fx b{background:#2a2a63;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--fuji),0 14px 34px #000c}
-.burst.bug b{background:#5b2f86;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--fuji),0 0 40px 10px #a88ddb88}
-.burst span{font-size:14px;font-weight:700;line-height:1.4;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:4px 12px;max-width:100%;text-align:center}
-@keyframes stamp{0%{transform:scale(1.7);opacity:0}16%{transform:scale(.95);opacity:1}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.burst{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;animation:inkout .95s ease-in both}
+.burst svg{position:absolute;left:50%;top:-24px;width:330px;height:112px;margin-left:-165px;overflow:visible;transform-origin:8% 50%;animation:inkrun .2s ease-out both}
+.burst path{fill:#08050d}
+.burst path.k{fill:var(--k);transform:translate(4px,7px)}
+.burst b{position:relative;display:flex;height:64px;align-items:center;font-weight:400;font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;line-height:1;color:#fff8ea;text-shadow:0 0 3px var(--k),0 0 16px var(--k),0 3px 0 #000;transform:rotate(-3deg);white-space:nowrap}
+.burst b i{font-style:normal;animation:inkin .24s ease-out both}
+.burst b img{height:92px;max-width:300px;object-fit:contain;animation:inkin .24s ease-out both}
+.burst span{position:relative;font-size:14px;font-weight:700;line-height:1.4;padding:2px 12px;max-width:100%;text-align:center;border-radius:10px;background:#08050dd9;color:#fff}
+@keyframes inkrun{from{transform:scaleX(.05);opacity:0}}
+@keyframes inkin{0%{transform:scale(1.9) rotate(6deg);opacity:0}70%{transform:scale(.94);opacity:1}100%{transform:none}}
+@keyframes inkout{0%,78%{transform:none;opacity:1}100%{transform:translateY(-14px) scale(1.16);opacity:0}}
 .cd.flash{animation:flash .95s ease-out}
 @keyframes flash{0%,55%{box-shadow:0 0 0 3px var(--wa),0 0 28px 8px var(--shu2)}}
 .cd.stolen::before{content:"奪";position:absolute;right:-6px;bottom:-6px;z-index:1;width:20px;height:20px;border-radius:50%;background:var(--fuji);color:#fff;font:700 11px/20px "Zen Maru Gothic",sans-serif;text-align:center}

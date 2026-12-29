@@ -12,6 +12,7 @@ const imgList=()=>{
   ...['life-p','life-e','possess'].map(k=>`img/bar/${k}.webp`),
   ...['crow',...Object.keys(NODE)].map(k=>`img/map/${k}.webp`),
   bg('normal'),
+  ...[FXIMG.nail,FXIMG.oni,...Object.values(FXIMG.kw)].map(f=>`img/fx/${f}`),
   ...CHARMS.map(x=>`img/charm/${x.id}.webp`),
   ...ART.map(id=>`img/cards/${id}.webp`),
   bg('reward'),

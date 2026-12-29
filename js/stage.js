@@ -35,7 +35,8 @@ const SPARKS={
  play:{n:16,life:0.6,sp:150},
  bug:{n:26,life:0.8,sp:210,rgb:[190,150,255]},
  hit:{n:22,life:0.5,sp:320,rgb:[255,206,110]},
- venom:{n:16,life:0.5,sp:130,rgb:[190,90,255]},
+ hex:{n:12,life:0.5,sp:230,rgb:[255,60,150]},
+ dark:{n:26,life:0.6,sp:340,rgb:[160,100,255]},
  heal:{n:18,life:0.8,sp:90,rgb:[150,240,170]},
  ash:{n:34,life:0.34,sp:1,rgb:[190,255,205],in:1}, // in＝外から札へ集まる
  kill:{n:30,life:0.8,sp:260,rgb:[255,110,70]},
@@ -149,7 +150,7 @@ function sparkFrame(t){
  sparkRaf=requestAnimationFrame(sparkFrame);
 }
 
-// 設定の「演出オフ」：光の粒と、札やボタンの動きをすべて止める（判子の文字と説明は、動かさずに出す）
+// 設定の「演出オフ」：光の粒と、札やボタンの動きをすべて止める（筆文字と説明は、動かさずに出す）
 function applyFx(){
  document.documentElement.classList.toggle('still',!SETTINGS.fx);
  if(!SETTINGS.fx){ stopSparks(); $('#fxo').innerHTML=''; if(typeof dash!=='undefined') dash=null; }

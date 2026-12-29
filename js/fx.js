@@ -222,9 +222,9 @@ function hitStop(u,to,o={}){
  const at=(m,s,r)=>`translate(${dx*m}px,${dy*m}px) scale(${s}) rotate(${r}deg)`;
  const pull=-Math.min(20/d,.2),hit=at(k,1.12,tilt),fr=[{transform:at(0,1.07,0),easing:'ease-out'},{transform:at(pull,1.16,-tilt/2),offset:PULL_MS/(PULL_MS+DASH_MS),easing:'cubic-bezier(.6,0,1,.7)'},{transform:hit}];
  const shot={duration:PULL_MS+DASH_MS,fill:'forwards'};
- if(o.red) for(let i=3;i;i--){
+ if(o.red) for(let i=5;i;i--){
   const t=ghost({...g,el:el.cloneNode(true)},'rage');
-  play(t,fr.map((f,n)=>({...f,opacity:n?.75-i*.15:0})),{...shot,delay:i*26,fill:'both'});
+  play(t,fr.map((f,n)=>({...f,opacity:n?.9-i*.14:0})),{...shot,delay:i*24,fill:'both'});
   setTimeout(()=>play(t,[{opacity:.4},{opacity:0}],{duration:160,fill:'forwards'},()=>t.remove()),PULL_MS+DASH_MS+STOP_MS);
  }
  const e=ghost(g,'dashing'),me={u,e};
