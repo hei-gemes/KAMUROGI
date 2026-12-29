@@ -90,7 +90,7 @@ function startBattle(saved){
 // エリートと1・2階のボスは、そのあと呪文を唱えて、お守りを1つ選べる
 const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
 const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
-const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',last:'最後のぬしが消えたあとに、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',prank:'座敷童子は笑いながら消えた。手もとの札が、妖しい光をおびている！',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
+const RARE_LEAD={boss:'ボスが、強い力を宿した札を落とした！',last:'最後のぬしの面が割れ、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',prank:'座敷童子は笑いながら消えた。手もとの札が、妖しい光をおびている！',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
 // opts＝先に決めておいた札（なければここで選ぶ）
 function showReward(opts){
  G=null;
@@ -131,7 +131,7 @@ const charmRow=(id,key,on)=>{ const r=CHARMS.find(x=>x.id===id); return `<button
 // お守りを選ぶ画面。もう charmMax() 個持っていたら、手放すものも選んで入れ替える
 function drawCharm(){
  const full=RUN.charms.length>=charmMax(),ok=charmSel&&(!full||charmDrop),y=scr.scrollTop;
- showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い妖怪を倒したしるしに、お守りを1つ選べます。持てるのは${charmMax()}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${charmMax()}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`,'win');
+ showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い札使いに勝ったしるしに、お守りを1つ選べます。持てるのは${charmMax()}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${charmMax()}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`,'win');
  scr.scrollTop=y;
 }
 function takeCharm(){
