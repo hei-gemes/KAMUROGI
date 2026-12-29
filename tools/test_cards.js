@@ -5,7 +5,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const dir=process.argv[2]||path.join(__dirname,'..','js');
 const src=fs.readFileSync(path.join(dir,'data.js'),'utf8').replace("'use strict';",'');
-const {C,FOES,ENC,STARTERS,fxText}=vm.runInNewContext(src+';({C,FOES,ENC,STARTERS,fxText})');
+const {C,FOES,ENC,JOBS,STARTERS,fxText}=vm.runInNewContext(src+';({C,FOES,ENC,JOBS,STARTERS,fxText})');
 
 // 効果 a が b と同じか、それより良いか。種類がちがう効果どうしは、比べられない（＝持ち味がちがう）とみなす
 // 代償（手札を捨てる・自分の札を喰らう）は、効果がない札より良いとは言い切れない
@@ -29,5 +29,10 @@ for(const [id,f] of Object.entries(FOES)) if(f.deck.length!==10) bad.push(`${f.n
 const enc=[ENC.first,ENC.zako,ENC.elite,ENC.boss].flat(2);
 for(const id of enc) if(!FOES[id]) bad.push(`ENC に、ない敵がある：${id}`);
 for(const id of Object.keys(FOES)) if(!enc.includes(id)) bad.push(`どこにも出てこない敵がある：${id}`);
+// ザコは面（mask）、エリートとボスは固有の名前（name）と物語の文（desc）を持つ。肩書きは、固有の名前とかぶらない
+const zako=[ENC.first,ENC.zako].flat(2),jobs=Object.values(JOBS).map(j=>j.n);
+for(const [id,f] of Object.entries(FOES)) if(zako.includes(id)?!f.mask||f.name:!f.name||!f.desc||f.mask) bad.push(`${id} の名前の形がちがう`);
+for(const f of Object.values(FOES)) if(f.name&&jobs.includes(f.name.split('面の')[1])) bad.push(`肩書きがザコとかぶっている：${f.name}`);
+for(const j of Object.values(JOBS)) if(!j.n||!j.t) bad.push('肩書きの文がない');
 if(bad.length){ console.log(bad.join('\n')); console.log(`NG ${bad.length}件`); process.exit(1); }
 console.log(`OK 通常札${ids.length}枚、上位互換の組なし`);
