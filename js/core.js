@@ -12,14 +12,16 @@ const wait=ms=>{ const b=BID; return new Promise(r=>{
  setTimeout(go,window.__fast?0:ms);
 }); };
 const opp=k=>k==='p'?'e':'p';
-// 場のほかの札からもらえるキーワード（S_SUN＝強靭、S_MOON＝隠密、S_LEAD＝狩猟と猛毒。S_LEAD はパワー n 以下の札だけ）
-const GRANT={S_SUN:['強靭'],S_MOON:['隠密'],S_LEAD:['狩猟','猛毒']};
+// 場のほかの札からもらえるキーワード（S_SUN＝回生、S_MOON＝幻影、S_LEAD＝奇襲と祟り。S_LEAD はパワー n 以下の札だけ）
+const GRANT={S_SUN:['回生'],S_MOON:['幻影'],S_LEAD:['奇襲','祟り']};
 // 相手の場にいる、「常時」の効果を止めている札（一つ目小僧）。この札どうしは打ち消し合わない
 function standStop(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>!o.nul&&C[o.id].fx&&C[o.id].fx.t==='S_NOSTAND'):undefined; }
-// 札が今使える効果。無効にされた札（nul＝茨木童子の戦死）と、止められている「常時」は undefined
+// 回生で復活した札（ex）の、討死の効果。復活のときに使ったので、もう出ない
+const spent=(c,f)=>!!c.ex&&!!f&&f.t[0]==='D';
+// 札が今使える効果。無効にされた札（nul＝茨木童子の討死）と、止められている「常時」は undefined
 function fxOf(c){
  const f=C[c.id].fx;
- if(!f||c.nul) return undefined;
+ if(!f||c.nul||spent(c,f)) return undefined;
  return f.t[0]==='S'&&f.t!=='S_NOSTAND'&&standStop(c)?undefined:f;
 }
 // c にキーワードを使わせない相手の札（大嶽丸）
@@ -37,7 +39,7 @@ function kwOf(c){
  const held=c.seal&&G[opp(sk)].field.find(o=>o.u===c.seal&&!o.nul);
  const add=held?C[held.id].k.filter(x=>!k.includes(x)):[];
  const own=fxOf(c);
- if(own&&own.t==='S_LAST'&&G[sk].life===1&&!k.includes('狂乱')&&!add.includes('狂乱')) add.push('狂乱');
+ if(own&&own.t==='S_LAST'&&G[sk].life===1&&!k.includes('修羅')&&!add.includes('修羅')) add.push('修羅');
  for(const o of G[sk].field){
   const f=o!==c&&fxOf(o),g=f&&GRANT[f.t];
   if(!g||f.t==='S_LEAD'&&pw(c)>f.n) continue;
@@ -61,7 +63,7 @@ function charmOnce(sk,id){ if(sk!=='p'||!charmOn(id)||G.used&&G.used[id]) return
 // mode=入力待ちの種類 sel=選んだ札 info=詳細表示中の札 confirm=確認ダイアログ menu=右上のアイコンで開く画面（マップ・デッキ・メニュー） peek=憑依の判断中に盤面を見る
 // look=戦い以外の画面で、札のくわしい説明を出している札の種類 learn=手に入れたばかりの呪文を見せている札
 const UI={mode:'none',data:null,res:null,sel:null,info:null,confirm:null,menu:null,peek:false,look:null,zoom:null,learn:null};
-// o=もともとの持ち主（'p' か 'e'） ex=消耗 nul=キーワードと効果を無効にされた（場を離れるまで続く）
+// o=もともとの持ち主（'p' か 'e'） ex=回生を使った（もう復活できず、討死の効果も出ない） nul=キーワードと効果を無効にされた（場を離れるまで続く）
 const mk=(id,o)=>({u:++uid,id,o,ex:false,t:0});
 
 // 設定（このブラウザにだけ保存）
@@ -92,19 +94,19 @@ function pw(c){
  }
  return Math.max(1,v);
 }
-// 戦いで負けるのはどちらか（猛毒もふくむ。強靭はふくまない）。S_REV の札が場にあると、パワーの低い方が勝つ
+// 戦いで負けるのはどちらか（祟りもふくむ。回生はふくまない）。S_REV の札が場にあると、パワーの低い方が勝つ
 const revCard=()=>[...G.p.field,...G.e.field].find(o=>{ const f=fxOf(o); return f&&f.t==='S_REV'; });
 function clash(a,b){
  const d=(pw(a)-pw(b))*(revCard()?-1:1);
- return {aD:d<=0||has(b,'猛毒'),bD:d>=0||has(a,'猛毒'),d};
+ return {aD:d<=0||has(b,'祟り'),bD:d>=0||has(a,'祟り'),d};
 }
 // 化ける（A_COPY）：手番のあいだだけ、札の中身を相手の札と同じにする。real＝もとの札の id
 function mask(c,id){ if(!c.real) c.real=c.id; c.id=id; }
 function unmask(c){ if(c.real){ c.id=c.real; delete c.real; } }
 // 場の札 c の身代わりになれる札（out＝いっしょに破壊される札は、なれない）
 function guardOf(c,out){ const sk=ctrlOf(c); return sk&&G[sk].field.find(x=>{ const f=x!==c&&!out.includes(x)&&fxOf(x); return f&&f.t==='S_GUARD'; }); }
-// 指名されていないとき、攻撃役 a をブロックできる札（隠密は、隠密を持つ札だけ）
-const blockersOf=a=>G[opp(ctrlOf(a))].field.filter(x=>!has(a,'隠密')||has(x,'隠密'));
+// 指名されていないとき、攻撃役 a をブロックできる札（幻影は、幻影を持つ札だけ）
+const blockersOf=a=>G[opp(ctrlOf(a))].field.filter(x=>!has(a,'幻影')||has(x,'幻影'));
 const nm=k=>k==='p'?'あなた':G.e.name;
 // 記録（G.log）の1行：t＝文 by＝だれの行動か（記録の色） h＝ここから新しい区切り（手番のはじまり・決着）
 function say(t,h){ G.msg=t; G.log.push({t,by:G.by,h:!!h}); if(G.log.length>300) G.log.shift(); }

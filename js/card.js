@@ -14,7 +14,7 @@ const CARD_FONT={
  body:'"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif'
 };
 // 効果の発動条件（下の欄の1段目に出す）
-const TRGN={P:'プレイ',A:'攻撃',D:'戦死',S:'常時'};
+const TRGN={P:'召喚',A:'攻撃',D:'討死',S:'常時'};
 
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
 let measureCtx=null;
@@ -142,11 +142,13 @@ function fxIconSVG(f,r){
  const x=CARD_W-14-r*2,y=MINI.icon.y-r;
  return `<g class="fi"><rect x="${x}" y="${y}" width="${r*2}" height="${r*2}" rx="12"/><text x="${x+r}" y="${MINI.icon.y}" font-size="${(r*54/46).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(TRG[f.t[0]])}</text></g>`;
 }
+// 描き直し（relayoutCards）でも同じ姿になるように、今のキーワードと、効果が使えるかを書いておく
+const nowAttr=d=>` data-k="${d.k.join(' ')}"${d.fx?'':' data-nofx="1"'}`;
 function miniSVG(id,d,value,up){
  const S=2.4,p=powerLayout(value,S),sl=MINI.seal;
  const r=iconR(d.k.length+(d.fx?1:0));
  const icons=d.k.map((k,i)=>kwIconSVG(k,14+r+i*(r*2+10),r)).join('')+(d.fx?fxIconSVG(d.fx,r):'');
- return `<svg class="card-text mini" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true" data-id="${id}" data-v="${esc(value)}"${up?' data-up="1"':''} data-mini="1" data-k="${d.k.join(' ')}">`
+ return `<svg class="card-text mini" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true" data-id="${id}" data-v="${esc(value)}"${up?' data-up="1"':''} data-mini="1"${nowAttr(d)}>`
   +`<rect class="ofr" x="2" y="2" width="356" height="500" rx="9"/>`
   +`<rect class="sl" x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.w}" rx="10"/><rect class="sl-in" x="${sl.x+10}" y="${sl.y+10}" width="${sl.w-20}" height="${sl.w-20}" rx="5"/>`
   +`<text class="pwr${up?' up':''}" x="${p.x}" y="${p.y}" font-size="${p.size}" text-anchor="middle">${esc(value)}</text>`
@@ -162,7 +164,7 @@ function cardTextSVG(id,d,value,up){
   fx=`<text class="cond" x="23" y="449.8" font-size="13.5">${esc(fp.cond)}</text>`
    +L.lines.map((s,i)=>`<text class="fxb" x="23" y="${L.ys[i]}" font-size="${L.size}">${esc(s)}</text>`).join('');
  }
- return `<svg class="card-text" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true" data-id="${id}" data-v="${esc(value)}"${up?' data-up="1"':''}>`
+ return `<svg class="card-text" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true" data-id="${id}" data-v="${esc(value)}"${up?' data-up="1"':''}${nowAttr(d)}>`
   +`<text class="pwr${up?' up':''}" x="${p.x}" y="${p.y}" font-size="${p.size}" text-anchor="middle">${esc(value)}</text>`
   +`<g class="vt">${vertText(d.n,d.r?321.8:OFUDA.cx,22,'nmv')}${vertText(d.r,337.4,9,'ruby')}</g>`
   +kw+fx+`</svg>`;
@@ -171,6 +173,6 @@ function cardTextSVG(id,d,value,up){
 function relayoutCards(){
  document.querySelectorAll('svg.card-text[data-id]').forEach(el=>{
   const id=el.dataset.id;
-  if(regCard(id)) el.outerHTML=(el.dataset.mini?miniSVG:cardTextSVG)(id,el.dataset.k!=null?{...C[id],k:el.dataset.k.split(' ').filter(Boolean)}:C[id],el.dataset.v,!!el.dataset.up);
+  if(regCard(id)) el.outerHTML=(el.dataset.mini?miniSVG:cardTextSVG)(id,{...C[id],k:el.dataset.k.split(' ').filter(Boolean),fx:el.dataset.nofx?undefined:C[id].fx},el.dataset.v,!!el.dataset.up);
  });
 }

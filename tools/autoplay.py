@@ -118,9 +118,9 @@ STEP_JS = """
   const canPlay = m === 'act' && (G.p.field.length < 5 || G.p.field.length < 10 && G.p.field.every(a => d.atkStop(a)));
   if (SMART && m === 'act') {
     const free = G.p.field.filter(a => !G.e.field.some(b => !a.sneaky));
-    const unblock = G.p.field.filter(a => !d.atkStop(a) && (window.__dbg.has(a,'隠密') ? !G.e.field.some(b=>window.__dbg.has(b,'隠密')) : G.e.field.length===0));
+    const unblock = G.p.field.filter(a => !d.atkStop(a) && (window.__dbg.has(a,'幻影') ? !G.e.field.some(b=>window.__dbg.has(b,'幻影')) : G.e.field.length===0));
     if (unblock.length) { d.answer({t:'atk', u:unblock[0].u}); return 'act'; }
-    const strong = G.p.field.filter(a => !d.atkStop(a) && G.e.field.every(b => P(a) > P(b) && !window.__dbg.has(b,'猛毒')));
+    const strong = G.p.field.filter(a => !d.atkStop(a) && G.e.field.every(b => P(a) > P(b) && !window.__dbg.has(b,'祟り')));
     if (strong.length && G.e.field.length) { d.answer({t:'atk', u:strong[0].u}); return 'act'; }
     if (canPlay && G.p.hand.length) { const h = G.p.hand.slice().sort((x,y)=>window.__dbg.C[x.id].p - window.__dbg.C[y.id].p); d.answer({t:'play', u:(G.e.bugs>0 ? h[0] : h[h.length-1]).u}); return 'act'; }
     const f = G.p.field.filter(a => !d.atkStop(a)).sort((x,y)=>P(y)-P(x)); d.answer({t:'atk', u:f[0].u}); return 'act';
@@ -129,9 +129,9 @@ STEP_JS = """
   if (SMART && m === 'block') {
     const a = G.p.field.length ? null : null; const att = G.e.field.find(c => c.u === G.atk);
     const els = G.p.field.filter(c => cs.includes(c.u));
-    const win = els.filter(b => att && P(b) > P(att) && !window.__dbg.has(att,'猛毒'));
+    const win = els.filter(b => att && P(b) > P(att) && !window.__dbg.has(att,'祟り'));
     if (win.length) { d.answer(win[0].u); return 'block'; }
-    const tie = els.filter(b => att && P(b) === P(att) && !window.__dbg.has(att,'猛毒'));
+    const tie = els.filter(b => att && P(b) === P(att) && !window.__dbg.has(att,'祟り'));
     if (G.p.life <= 2 && tie.length) { d.answer(tie[0].u); return 'block'; }
     if (G.p.life <= 1 && els.length) { d.answer(els.sort((x,y)=>P(x)-P(y))[0].u); return 'block'; }
     d.answer(null); return 'block';

@@ -27,8 +27,8 @@ const sets=[...Array(32).keys()].map(b=>K.filter((_,i)=>b>>i&1));
 // 1回の戦いで、どちらが倒れるか（あそびかたの文章から書いたもの。battle.js の clash は使わない）
 function duel(a,b,rev){
  const win=(x,y)=>rev?x.p<y.p:x.p>y.p;
- const hit=(x,y)=>x.p===y.p||win(x,y)||x.k.includes('猛毒');
- const die=c=>c.k.includes('強靭')&&!c.ex?(c.ex=true,false):true;
+ const hit=(x,y)=>x.p===y.p||win(x,y)||x.k.includes('祟り');
+ const die=c=>c.k.includes('回生')&&!c.ex?(c.ex=true,false):true;
  const ha=hit(b,a),hb=hit(a,b);
  return [ha&&die(a),hb&&die(b)];
 }
@@ -47,9 +47,9 @@ async function keywords(){
   // 期待する結果
   const A={p:pa,k:ka,ex:exA},B={p:pb,k:kb,ex:exB};
   let life=5,ad=false,bd=false;
-  const can=!ka.includes('隠密')||kb.includes('隠密');
-  for(let i=0;i<(ka.includes('狂乱')?2:1)&&!ad;i++){
-   const fight=!bd&&(ka.includes('狩猟')&&hunt||can&&block);
+  const can=!ka.includes('幻影')||kb.includes('幻影');
+  for(let i=0;i<(ka.includes('修羅')?2:1)&&!ad;i++){
+   const fight=!bd&&(ka.includes('奇襲')&&hunt||can&&block);
    if(!fight) life--;
    else [ad,bd]=duel(A,B,rev);
   }
@@ -58,7 +58,7 @@ async function keywords(){
   assert.equal(!g.p.field.includes(a),ad,'攻撃役 '+msg);
   assert.equal(!g.e.field.includes(b),bd,'守る札 '+msg);
   const h=seen.find(([m])=>m==='hunt');
-  assert.equal(!!h,ka.includes('狩猟'),'狩猟の指名 '+msg);
+  assert.equal(!!h,ka.includes('奇襲'),'奇襲の指名 '+msg);
   if(h) assert.equal(h[1].free,!can,'直接攻撃のボタン '+msg);
   n++;
  }
@@ -67,28 +67,45 @@ async function keywords(){
 
 /* ---------- 個別の場面 ---------- */
 async function cases(){
- // 相手（AI）は、隠密＋狩猟で削りきれるなら直接攻撃を選ぶ。狂乱もあれば、ライフ2でも
- for(const [k,life,direct] of [[['狩猟','隠密'],1,true],[['狩猟','隠密'],3,false],[['狩猟','隠密','狂乱'],2,true],[['狩猟'],1,false]]){
+ // 相手（AI）は、幻影＋奇襲で削りきれるなら直接攻撃を選ぶ。修羅もあれば、ライフ2でも
+ for(const [k,life,direct] of [[['奇襲','幻影'],1,true],[['奇襲','幻影'],3,false],[['奇襲','幻影','修羅'],2,true],[['奇襲'],1,false]]){
   T.set({...game(life,3),turn:'e'});
   const a=card('e',6,k); card('p',3,[]);
-  assert.equal(T.aiHunt(a,1)===null,direct,`AIの狩猟 ${k} ライフ${life}`);
+  assert.equal(T.aiHunt(a,1)===null,direct,`AIの奇襲 ${k} ライフ${life}`);
  }
- // 隠密や狩猟をほかの札からもらったときも同じ
- for(const [k,fx] of [[['狩猟'],{t:'S_MOON'}],[['隠密'],{t:'S_LEAD',n:4}]]){
+ // 幻影や奇襲をほかの札からもらったときも同じ
+ for(const [k,fx] of [[['奇襲'],{t:'S_MOON'}],[['幻影'],{t:'S_LEAD',n:4}]]){
   T.set(game());
   const a=card('p',2,k); card('p',1,[],fx); card('e',6,[]);
   let free=null; T.ask=async(m,d)=>{ if(m==='hunt') free=d.free; return null; };
   await T.attack('p',a);
   assert.equal(free,true); assert.equal(T.G().e.life,2);
  }
- // 狂乱の2回目の前に、仲間が倒れてパワーが下がり、塗壁に止められたら、もう攻撃できない
+ // 修羅の2回目の前に、仲間が倒れてパワーが下がり、塗壁に止められたら、もう攻撃できない
  T.set(game());
- const a=card('p',3,['狂乱','狩猟','猛毒']),ally=card('p',1,[],{t:'S_ALLY',n:2}),r=card('e',2,[],{t:'D_KILL'}); card('e',6,[],{t:'S_NOATK_LE',n:3});
+ const a=card('p',3,['修羅','奇襲','祟り']),ally=card('p',1,[],{t:'S_ALLY',n:2}),r=card('e',2,[],{t:'D_KILL'}); card('e',6,[],{t:'S_NOATK_LE',n:3});
  vm.runInContext('pickWas=pick;pick=async(sk,cs,...x)=>sk==="e"?cs.find(c=>c.u===U):pickWas(sk,cs,...x)',Object.assign(ctx,{U:ally.u,pickWas:null}));
  let frenzy=0; T.ask=async m=>{ if(m==='frenzy') frenzy++; return m==='hunt'?r.u:true; };
  await T.attack('p',a);
  vm.runInContext('pick=pickWas',ctx);
  assert.ok(T.atkStop(a)); assert.equal(frenzy,0,'止められた札が2回目の攻撃をした');
+}
+
+// 回生：1度だけ討死して復活し、討死の効果は復活のときだけ（次の討死では出ない）、召喚の効果は出ない
+async function rebirth(){
+ T.setRUN(null); T.ask=async()=>assert.fail('入力はいらないはず');
+ const g0=()=>{ const g=game(); T.set(g); return g; };
+ { const g=g0(),c=card('e',2,['回生'],{t:'D_DMG',n:1}),d=card('e',1,[],{t:'S_AVENGE',n:2});
+  await T.kill([c]); assert.ok(g.e.field[0]===c&&c.ex&&!c.out); assert.deepEqual([g.p.life,T.pw(d),g.e.disc.length],[2,3,0]);
+  await T.kill([c]); assert.ok(!g.e.field.includes(c)); assert.deepEqual([g.p.life,T.pw(d),g.e.disc.length],[2,5,1]); }
+ { const g=g0(); await T.kill([card('e',2,['回生'],{t:'P_DMG',n:1})]); assert.equal(g.p.life,3,'召喚の効果が出た'); }
+ // アマテラスがいっしょに倒れても、回生をもらっていた札は復活する
+ { const g=g0(),sun=card('e',8,[],{t:'S_SUN',n:1}),c=card('e',3,[]); await T.kill([sun,c]); assert.ok(g.e.field.length===1&&g.e.field[0]===c); }
+ // 牛鬼の力＋回生：復活したうえで、倒した札を奪う
+ { const g=g0(),a=card('p',9,[]); card('e',3,['回生'],{t:'D_TAKE'}); T.ask=async()=>null;
+  vm.runInContext('blockWas=aiBlock;aiBlock=(a,el)=>el[0]',Object.assign(ctx,{blockWas:null}));
+  await T.attack('p',a); vm.runInContext('aiBlock=blockWas',ctx);
+  assert.deepEqual([g.p.field.length,g.e.field.length],[0,2]); assert.equal(g.p.life,3); assert.equal(g.e.life,3); }
 }
 
 // お守り：それぞれ戦いで1回だけ、あなたの側にだけ効く
@@ -110,8 +127,8 @@ async function charms(){
   assert.deepEqual([g.p.field.length,g.p.hand.length,g.p.disc.length],[field,hd,disc],ids+' 破壊');
   assert.equal(g.e.disc.length,3,'相手には効かない');
  }
- // 強靭で耐えられるときは、人形を使わない
- { const g=game(); set(['ningyo'],g); const a=card('p',3,['強靭']); await T.kill([a]); assert.ok(a.ex&&!g.used); }
+ // 回生で復活できるときは、人形を使わない
+ { const g=game(); set(['ningyo'],g); const a=card('p',3,['回生']); await T.kill([a]); assert.ok(a.ex&&!g.used); }
  // 黄泉の手形：相手の最初の捨て札だけ、自分の場に来る
  { const g=game(); set(['yomi'],g); await T.charmAfter(); assert.ok(!g.used); g.e.disc.push('kappa','gaki'); await T.charmAfter(); await T.charmAfter();
   assert.deepEqual(g.p.field.map(c=>c.id+c.o).join(),'kappae'); assert.equal(g.e.disc.join(),'gaki'); }
@@ -142,6 +159,7 @@ function check(where){
   if(!(s.life>=0&&s.life<=5)||s.bugs<0) bad('ライフか憑依がおかしい');
   for(const c of s.field){
    if(c.real&&c.u!==g.atk) bad('攻撃していない札が化けたまま');
+   if(c.out) bad('復活したのに消えたまま');
    if(!(T.pw(c)>=1)) bad('パワーがおかしい');
    const f=T.fxOf(c); if(f) effects.add(f.t);
   }
@@ -167,11 +185,11 @@ async function battles(n){
     assert.ok(o.length,'手番に何もできない'); return pick(o);
    }
    if(m==='hunt'){
-    const free=g.e.field.every(c=>T.has(a,'隠密')&&!T.has(c,'隠密')); assert.equal(d.free,free);
+    const free=g.e.field.every(c=>T.has(a,'幻影')&&!T.has(c,'幻影')); assert.equal(d.free,free);
     return Math.random()<0.4?null:pick(d.cs);
    }
-   if(m==='block'){ for(const u of d.cs) assert.ok(!T.has(a,'隠密')||T.has(g.p.field.find(c=>c.u===u),'隠密')); return Math.random()<0.4?null:pick(d.cs); }
-   if(m==='frenzy'){ assert.ok(T.has(a,'狂乱')&&!T.atkStop(a)); return Math.random()<0.8; }
+   if(m==='block'){ for(const u of d.cs) assert.ok(!T.has(a,'幻影')||T.has(g.p.field.find(c=>c.u===u),'幻影')); return Math.random()<0.4?null:pick(d.cs); }
+   if(m==='frenzy'){ assert.ok(T.has(a,'修羅')&&!T.atkStop(a)); return Math.random()<0.8; }
    if(m==='target') return d.skip&&Math.random()<0.3?null:pick(d.cs);
    if(m==='disc') return rnd(d.ids.length);
    if(m==='steal') return Math.random()<0.5;
@@ -185,6 +203,7 @@ async function battles(n){
 }
 (async()=>{
  await cases();
+ await rebirth();
  await charms();
  const k=await keywords();
  vm.runInContext(read('ai').match(/function aiBlock[\s\S]*?\n}/)[0].replace('function aiBlock','aiBlock=function'),ctx);
