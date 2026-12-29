@@ -21,10 +21,10 @@
 .mid{position:relative;flex:none;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 12px;text-align:center}
 .mid::before{content:"";position:absolute;left:0;right:0;top:50%;height:9px;margin-top:-5px;background:repeating-linear-gradient(115deg,#dccb9f 0 7px,#a98f5d 7px 10px);border-radius:5px;box-shadow:0 3px 0 #0006}
 .mid::after{content:"";position:absolute;left:0;right:0;top:calc(50% + 3px);height:34px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='34'%3E%3Cpath d='M3 0h8v9H7v8h7v8H8v9H1v-9h5v-8H3z' fill='%23f3ebd9' opacity='.9'/%3E%3C/svg%3E") 9% 0/16px 34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='34'%3E%3Cpath d='M3 0h8v9H7v8h7v8H8v9H1v-9h5v-8H3z' fill='%23f3ebd9' opacity='.9'/%3E%3C/svg%3E") 91% 0/16px 34px no-repeat}
-.msg{position:relative;z-index:1;background:var(--deep);border:1px solid var(--edge);border-radius:16px;padding:3px 14px;font-size:14px;max-width:92%}
-.prm{position:relative;z-index:1;font-size:14px;font-weight:700;color:var(--shu2);background:#0f1630e6;border-radius:12px;padding:1px 10px}
+.msg{position:relative;z-index:1;background:var(--bg);border:1px solid var(--edge);border-radius:16px;padding:3px 14px;font-size:14px;max-width:92%}
+.prm{position:relative;z-index:1;font-size:14px;font-weight:700;color:var(--shu2);background:#15110ee6;border-radius:12px;padding:1px 10px}
 .pend{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
-.pend .lbl{font-size:13px;font-weight:700;background:var(--deep);border:1px solid var(--edge);padding:2px 10px;border-radius:10px;white-space:nowrap}
+.pend .lbl{font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--edge);padding:2px 10px;border-radius:10px;white-space:nowrap}
 .ban{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);font:400 60px/1 "Yuji Syuku",serif;color:var(--wa);text-shadow:0 0 30px var(--shu),0 3px 0 #000;white-space:nowrap;animation:pop .5s ease-out}
 /* 手札は扇型：少しずつ重ねて、はしの札ほど傾けて下げる（--a --b --r --d は js/render.js の fanStyle が札ごとに決める。--n は枚数-1） */
 .hand{--w:74px;--span:calc(var(--n,1)*min(var(--w)*.95,(min(100vw,480px) - 28px - var(--w))/var(--n,1)));--g:max(var(--span)/var(--n,1),var(--w)*1.06);flex:none;display:flex;align-items:center;justify-content:center;height:var(--hh);background:linear-gradient(#0f163000,#0f1630)}
@@ -62,7 +62,7 @@
 .zw{position:relative;flex:none;display:inline-block;align-self:flex-start}
 .box .zw{display:block;width:max-content;margin:14px auto 10px}
 .box .zw .cd{margin:0}
-.zm{position:absolute;right:-10px;bottom:-10px;z-index:2;width:40px;height:40px;border-radius:50%;border:2px solid var(--wa);background:var(--deep);color:var(--wa);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 3px 8px #000a}
+.zm{position:absolute;right:-10px;bottom:-10px;z-index:2;width:40px;height:40px;border-radius:50%;border:2px solid var(--wa);background:var(--bg);color:var(--wa);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 3px 8px #000a}
 .zm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .zm:focus-visible{outline:3px solid var(--wa);outline-offset:2px}
 #zoom{position:absolute;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:#05071acc;cursor:zoom-out}
@@ -92,7 +92,7 @@
 .sheet .cd.big{width:min(150px,40vw)}
 .box .cd.big{width:min(230px,62vw,calc(46vh*5/7))}
 .pend .cd.big{width:128px}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#0d1330f7;border-top:2px solid var(--shu);border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;align-items:flex-start;transform:translateY(105%);transition:transform .2s;visibility:hidden}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;--dim:#cfc5b4;background:#15110efa;border-top:2px solid var(--shu);border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;align-items:flex-start;transform:translateY(105%);transition:transform .2s;visibility:hidden}
 .sheet.on{transform:none;visibility:visible}
 .sheet .cd{cursor:default}
 .sheet.up{bottom:calc(var(--hh) + env(safe-area-inset-bottom,0px));padding-bottom:28px;border-radius:16px;border-bottom:1px solid var(--edge);max-height:calc(100% - var(--hh) - var(--nav,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px);overflow-y:auto}
@@ -104,9 +104,13 @@
 .kl b{display:inline-block;background:var(--wa);color:var(--ink);border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px}
 .fx{margin:0 0 12px;font-size:14px}
 .sx .btns{justify-content:flex-start}
-.modal{position:absolute;inset:0;z-index:50;background:#070a1cc4;display:none;place-items:center;padding:16px}
+.modal{position:absolute;inset:0;z-index:50;background:#08060573;display:none;place-items:center;padding:16px}
 .modal.on{display:grid}
-.box{width:min(100%,390px);max-height:100%;overflow:auto;background:var(--bg);border:1px solid var(--edge);border-radius:16px;padding:18px 16px;text-align:center}
+/* 小窓：墨色の箱に、細い金のふち。文字の多い小窓と、戦いやマップの上に出る小窓は、うしろの文字と混ざらないようにほとんど透かさない（ぼかしは重いので使わない） */
+.box{--dim:#cfc5b4;width:min(100%,390px);max-height:100%;overflow:auto;background:#15110ef7;border:1px solid var(--kin);border-radius:16px;padding:18px 16px;text-align:center}
+/* 絵のある画面で、札を見せる小窓（呪文・札の説明）は、うしろの中身を隠して、絵だけを透かす */
+#app:has(#scr.on:is(.pic,.win,.evbg)) .box:not(.menu,.cf){background:#15110e99}
+#app:has(.modal.on>.box:not(.menu,.cf)) #scr:is(.pic,.win,.evbg)>*{visibility:hidden}
 .box h2{margin:0 0 6px;font:400 26px/1.2 "Yuji Syuku",serif}
 .box .cd{margin:14px auto 10px;cursor:default}
 .box .fx{margin:0 0 6px}
@@ -123,7 +127,7 @@
 .box.tx .lgs.p h3{background:#e3432a4d}
 .box.tx .lgs.e h3{background:#a88ddb4d}
 .box.tx .lg{list-style:none;margin:0;padding:4px 12px 6px}
-.box.tx .lg li{margin:5px 0;padding-left:9px;border-left:3px solid #5d6590;font-size:13px}
+.box.tx .lg li{margin:5px 0;padding-left:9px;border-left:3px solid #7d6f5c;font-size:13px}
 .box.tx .lg li.p{border-color:var(--shu2);color:#ffd3c7}
 .box.tx .lg li.e{border-color:var(--fuji);color:#dccdf7}
 .lgk{display:inline-block;margin:6px 14px 0 0;padding-left:8px;border-left:3px solid var(--shu2);color:#ffd3c7}
@@ -135,7 +139,7 @@
 .burst b{font:400 46px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;color:var(--wa);background:var(--shu);padding:12px 20px 14px;border-radius:10px;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--shu),0 14px 34px #000c;transform:rotate(-4deg);white-space:nowrap}
 .burst.fx b{background:#2a2a63;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--fuji),0 14px 34px #000c}
 .burst.bug b{background:#5b2f86;box-shadow:0 0 0 3px var(--wa),0 0 0 6px var(--fuji),0 0 40px 10px #a88ddb88}
-.burst span{font-size:14px;font-weight:700;line-height:1.4;background:var(--deep);border:1px solid var(--edge);border-radius:12px;padding:4px 12px;max-width:100%;text-align:center}
+.burst span{font-size:14px;font-weight:700;line-height:1.4;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:4px 12px;max-width:100%;text-align:center}
 @keyframes stamp{0%{transform:scale(1.7);opacity:0}16%{transform:scale(.95);opacity:1}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 .cd.flash{animation:flash .95s ease-out}
 @keyframes flash{0%,55%{box-shadow:0 0 0 3px var(--wa),0 0 28px 8px var(--shu2)}}
@@ -201,7 +205,7 @@
 #edge{position:fixed;top:0;left:0;right:0;height:12px;z-index:60;pointer-events:none;background:var(--deep);-webkit-background-clip:text;background-clip:text}
 #app.run #edge{display:none}
 #app.run{--nav:44px}
-#app.run #nav{position:sticky;top:0;z-index:60;flex:none;height:var(--nav);display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:var(--deep);border-bottom:1px solid var(--edge)}
+#app.run #nav{position:sticky;top:0;z-index:60;flex:none;height:var(--nav);display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:var(--deep);border-bottom:1px solid #38457c}
 .here{flex:none;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:19px;font-weight:700;color:var(--wa)}
 /* カラスは黒い絵なので、紺色の帯の上では白黒を逆にして見せる */
 .crw img{display:block;width:32px;height:32px;filter:invert(1) sepia(.3)}
