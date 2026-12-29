@@ -216,6 +216,9 @@
 .bar .nv.bag{width:44px;height:36px;margin:0 -6px 0 -4px}
 .bar .nv.bag img{width:36px;height:36px}
 /* 相手の手札・山札の枚数（2段）と、捨て札のボタン */
+/* 名前が長くて入りきらないときは、切らずに2行にする */
+.bar.e .who{white-space:normal;line-height:1.2}
+.menu>h2{margin-top:12px}
 .st.cnt{flex-direction:column;align-items:flex-start;gap:1px;font-size:12px;line-height:1.3}
 .bar .nv.pile{width:44px;height:36px;margin:0 -6px 0 -4px}
 .pile svg{width:32px;height:32px}
