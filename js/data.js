@@ -88,34 +88,48 @@ const FOES={
  nekomata_e:{name:'猫又',g:'猫',life:3,bugs:1,desc:'狂乱で2回攻撃してくる',deck:['nekomata','kamaitachi','sarutahiko','kushinada','uzume','kushinada','zashiki','yatagarasu','gaki','hitotsume']},
  // 1階のボス
  kappa_oyabun:{name:'河童の親分',g:'河',life:3,bugs:1,desc:'弱い札をさらってくる。憑依は1回だけ',deck:['kappa','kappa','uzume','kamaitachi','kushinada','hitotsume','sarutahiko','tsuchigumo','nekomata','umibouzu']},
+ sarutahiko_b:{name:'サルタヒコ',g:'導',life:3,bugs:1,desc:'道の神さま。場が空だと、続けて札を出してくる',deck:['sarutahiko','sarutahiko','kamaitachi','kushinada','tsuchigumo','uzume','nekomata','hitotsume','umibouzu','gaki']},
+ omoikane_b:{name:'オモイカネ',g:'思',life:3,bugs:1,desc:'知恵の神さま。手札を捨てさせてくる',deck:['omoikane','omoikane','umibouzu','kamaitachi','kushinada','yato','uzume','tsuchigumo','hitotsume','zashiki']},
  // 2階のザコ
  ittan_z:{name:'一反木綿',g:'布',life:3,bugs:1,desc:'隠密で止めにくい',deck:['ittan','hitotsume','tamamo','zashiki','sarutahiko','kushinada','kamaitachi','okuninushi','nurikabe','kappa']},
  yato_z:{name:'夜刀神',g:'夜',life:3,bugs:1,desc:'猛毒の蛇神。ブロックは命がけ',deck:['yato','yato','tsukuyomi','gaki','nurikabe','hitotsume','zashiki','kushinada','omoikane','sarutahiko']},
+ nurikabe_z:{name:'塗壁',g:'壁',life:3,bugs:1,desc:'小さな札の攻撃を止めてくる',deck:['nurikabe','nurikabe','umibouzu','okuninushi','zashiki','ittan','hitotsume','kappa','kamaitachi','yato']},
+ nurarihyon_z:{name:'ぬらりひょん',g:'瓢',life:3,bugs:1,desc:'小さな仲間に、狩猟と猛毒を持たせる',deck:['nurarihyon','nurarihyon','hitotsume','kappa','gaki','omoikane','zashiki','uzume','kushinada','sarutahiko']},
+ uzume_z:{name:'アメノウズメ',g:'舞',life:3,bugs:1,desc:'踊りで仲間のパワーを上げる',deck:['uzume','uzume','uzume','kamaitachi','ittan','zashiki','sarutahiko','kushinada','gaki','nekomata']},
+ okuninushi_z:{name:'オオクニヌシ',g:'国',life:3,bugs:1,desc:'ライフを回復して、ねばり強く戦う',deck:['okuninushi','okuninushi','kushinada','sukuna','sukuna','gasha','hitotsume','omoikane','sarutahiko','tsuchigumo']},
  // 2階のエリート
  ushioni_e:{name:'牛鬼',g:'牛',life:3,bugs:2,desc:'大きくてしぶとい',deck:['ushioni','umibouzu','tsuchigumo','kushinada','raiko','kappa','izanami','gaki','kushinada','zashiki']},
  ibaraki_e:{name:'茨木童子',g:'茨',life:3,bugs:2,desc:'狂乱で暴れまわる',deck:['ibaraki','ura','kamaitachi','kamaitachi','raiko','gaki','sarutahiko','yatagarasu','kushinada','sunekosuri']},
  // 2階のボス
  nue_b:{name:'鵺',g:'鵺',life:3,bugs:2,desc:'隠密と狩猟で攻めてくる',deck:['nue','kamaitachi','yamato','gaki','ittan','tamamo','tamuramaro','ibaraki','omoikane','kushinada']},
+ otakemaru_b:{name:'大嶽丸',g:'嶽',life:3,bugs:2,desc:'小さな札のキーワードを封じてくる',deck:['otakemaru','ibaraki','yato','kamaitachi','kappa','omoikane','nurikabe','yamato','sarutahiko','tamamo']},
+ tsukuyomi_b:{name:'ツクヨミ',g:'月',life:3,bugs:2,desc:'仲間に隠密を持たせて、止めにくくする',deck:['tsukuyomi','tsukuyomi','ittan','yatagarasu','ushioni','kamaitachi','omoikane','tsuchigumo','kushinada','nurikabe']},
  // 3階のザコ
  tamamo_z:{name:'玉藻前',g:'玉',life:3,bugs:2,desc:'場の札を奪ってくる',deck:['tamamo','kappa','izanami','nue','ittan','sunekosuri','gaki','tsuchigumo','yatagarasu','kushinada']},
  umibouzu_z:{name:'海坊主',g:'海',life:3,bugs:2,desc:'強靭で倒れにくい',deck:['umibouzu','zashiki','gasha','kappa','tsuchigumo','zashiki','kushinada','watatsumi','daidara','hitotsume']},
+ omukade_z:{name:'大百足',g:'百',life:3,bugs:2,desc:'猛毒と強靭で、なかなか倒れない',deck:['omukade','omukade','tsuchigumo','yato','gasha','ushioni','tamamo','kushinada','gaki','yatagarasu']},
+ ura_z:{name:'温羅',g:'温',life:3,bugs:2,desc:'狂乱の鬼たちが、2回ずつ攻撃してくる',deck:['ura','ibaraki','kamaitachi','nekomata','tamamo','yatagarasu','gaki','tsuchigumo','kushinada','raiko']},
+ izanami_z:{name:'イザナミ',g:'冥',life:3,bugs:2,desc:'倒されると、場の札を奪っていく',deck:['izanami','izanami','ushioni','raiko','izanagi','zashiki','kappa','yatagarasu','tsuchigumo','kushinada']},
+ raiko_z:{name:'源頼光',g:'頼',life:3,bugs:2,desc:'狩猟で、場の札をねらい撃ちにする',deck:['raiko','raiko','yamato','tajikarao','sarutahiko','tsuchigumo','tamuramaro','yatagarasu','kushinada','gaki']},
  // 3階のエリート
  shuten_e:{name:'酒呑童子',g:'酒',life:4,bugs:2,desc:'鬼の頭領',deck:['shuten','ibaraki','ushioni','nekomata','yamato','kamaitachi','gaki','zashiki','kushinada','yatagarasu']},
  gasha_e:{name:'がしゃどくろ',g:'骨',life:4,bugs:2,desc:'札が倒れるほど大きくなる',deck:['gasha','gasha','ushioni','umibouzu','tsuchigumo','tamamo','izanami','zashiki','sunekosuri','tamuramaro']},
- // 3階のボス（最後）
- orochi_b:{name:'八岐大蛇',g:'蛇',life:4,bugs:2,desc:'最後のボス。ライフ4で大物ぞろい',deck:['orochi','shuten','gasha','ushioni','otakemaru','tsuchigumo','izanami','ibaraki','sunekosuri','zashiki']}
+ // 3階のボス（最後の1体は、この中から決まる）
+ orochi_b:{name:'八岐大蛇',g:'蛇',life:4,bugs:2,desc:'最後のボス。ライフ4で大物ぞろい',deck:['orochi','shuten','gasha','ushioni','otakemaru','tsuchigumo','izanami','ibaraki','sunekosuri','zashiki']},
+ susanoo_b:{name:'スサノオ',g:'嵐',life:4,bugs:2,desc:'最後のボス。ライフ4で、札のキーワードを奪ってくる',deck:['susanoo','ura','ibaraki','tajikarao','kushinada','raiko','tsuchigumo','yatagarasu','tamamo','umibouzu']},
+ amaterasu_b:{name:'アマテラス',g:'日',life:4,bugs:2,desc:'最後のボス。ライフ4で、仲間を強くして守る',deck:['amaterasu','tsukuyomi','takemikazuchi','izanagi','uzume','yatagarasu','tsuchigumo','ushioni','sukuna','nurikabe']}
 };
-// どのマスで、どの敵が出るか（リストの中からランダム）
+// どのマスで、どの敵が出るか（リストの中からランダム。1回の旅で、まだ戦っていない敵から先に出る）
 const ENC={
  first:['warashi','sukuna_f'],                    // 1階の1マス目
  zako:[                                          // ザコ戦（だんだん強くなる）
   ['hitotsume_mure','kamaitachi_mure'],               // 1階の2〜3マス目
   ['kappa_kobun','gaki_mure'],                  // 1階の4マス目から
-  ['ittan_z','yato_z'],                      // 2階
-  ['tamamo_z','umibouzu_z']                     // 3階
+  ['ittan_z','yato_z','nurikabe_z','nurarihyon_z','uzume_z','okuninushi_z'], // 2階
+  ['tamamo_z','umibouzu_z','omukade_z','ura_z','izanami_z','raiko_z']        // 3階
  ],
  elite:[['tsuchigumo_e','nekomata_e'],['ushioni_e','ibaraki_e'],['shuten_e','gasha_e']], // 階ごと
- boss:['kappa_oyabun','nue_b','orochi_b']     // 階ごと
+ boss:[['kappa_oyabun','sarutahiko_b','omoikane_b'],['nue_b','otakemaru_b','tsukuyomi_b'],['orochi_b','susanoo_b','amaterasu_b']] // 階ごと
 };
 
 // マップ：FLOORS階まで。1階は MAP_ROWS マス＋ボス。横は MAP_COLS 列、道は MAP_PATHS 本
