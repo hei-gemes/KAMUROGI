@@ -22,7 +22,7 @@ const nums=l=>`<ol class="hn">${l.map(([t,d],i)=>`<li><b class="no-b">${i+1}</b>
 const row=(pic,t,d)=>`<div class="kr"><div class="kp" aria-hidden="true">${pic}</div><div><b>${t}</b><p>${d}</p></div></div>`;
 // 図のための、対戦の途中のようす
 const HELP_G={eg:'少',
- e:{name:'スクナビコナ',max:3,life:2,bmax:2,bugs:1,hand:[0,0,0,0,0],deck:[]},
+ e:{name:'スクナビコナ',max:3,life:2,bmax:2,bugs:1,hand:[0,0,0,0,0],deck:[0,0,0,0],disc:[0,0]},
  p:{name:'あなた',max:3,life:3,bmax:2,bugs:2,hand:[],deck:[0,0,0,0]}};
 
 /* ---------- あそびかた ---------- */
@@ -47,8 +47,8 @@ const RULES=[
 /* ---------- アイコン ---------- */
 const HELP_NAV=()=>`<div class="hnav"><span class="here"><span class="crw"><img src="img/map/crow.webp" alt=""></span>1-3</span><span class="chn">${charmIcon('suzu')}</span><span class="nv" data-nav="map">${navIcon('map')}</span><span class="nv">${navIcon('menu')}</span></div>`;
 const ICONS=[
- ['画面の上（相手）',()=>fig(390,300,`${HELP_NAV()}<div class="bar e">${barHTML('e',HELP_G)}</div><div class="fld e">${hc('kappa')}${hc('nurikabe')}</div><div class="mid"><div class="msg">あなたの手番</div><div class="prm">札を1枚出すか、場の札で攻撃しよう</div></div>${no(1,56,33)}${no(2,120,33)}${no(3,295,33)}${no(4,347,33)}${no(5,254,80)}${no(6,292,80)}${no(7,343,80)}${no(8,78,240)}`,'stg up')
-  +nums([['今いるところ','「1-3」は1階の3マス目'],['お守り','持っているお守り'],['マップ','今の階のマップを見る'],['メニュー','この説明や設定、中断'],['相手のライフ','紫の勾玉。0にすると勝ち'],['相手の憑依','人魂の数だけ、まだ奪える'],['相手の手札','今持っている枚数'],['今の出来事','起きたことと、次にすること']])],
+ ['画面の上（相手）',()=>fig(390,284,`${HELP_NAV()}<div class="bar e">${barHTML('e',HELP_G)}</div><div class="fld e">${hc('kappa')}${hc('nurikabe')}</div><div class="mid"><div class="msg">あなたの手番</div><div class="prm">札を1枚出すか、場の札で攻撃しよう</div></div>${no(1,56,33)}${no(2,120,33)}${no(3,295,33)}${no(4,347,33)}${no(5,222,80)}${no(6,264,80)}${no(7,304,87)}${no(8,346,87)}${no(9,78,224)}`,'stg up')
+  +nums([['今いるところ','「1-3」は1階の3マス目'],['お守り','持っているお守り'],['マップ','今の階のマップを見る'],['メニュー','この説明や設定、中断'],['相手のライフ','紫の勾玉。0にすると勝ち'],['相手の憑依','人魂の数だけ、まだ奪える'],['相手の手札と山札','残りの枚数'],['相手の捨て札','タップすると、中身を見られる'],['今の出来事','起きたことと、次にすること']])],
  ['画面の下（あなた）',()=>fig(390,322,`<div class="fld p">${hc('nekomata')}${hc('ushioni')}</div><div class="bar p">${barHTML('p',HELP_G)}</div><div class="hand" style="--n:4">${['yatagarasu','gaki','raiko','yamato','ittan'].map((id,i)=>cardHTML(def(id),'',true,fanStyle(i,5,-1))).join('')}</div>${no(1,96,34)}${no(2,235,172)}${no(3,276,172)}${no(4,312,172)}${no(5,355,172)}${no(6,3,238)}`,'stg low')
   +nums([['あなたの場','出した札が並ぶ。ここの札で攻撃する'],['あなたのライフ','赤い勾玉。0になると負け'],['あなたの憑依','人魂の数だけ、まだ奪える'],['山札','残りの枚数'],['持ち物','デッキ・お守り・戦いの記録を見る'],['手札','ここから1枚出す']])],
  ['札の見かた',()=>fig(326,172,`<div class="bigc">${hc('nekomata')}${no(1,50,8)}${no(2,8,92)}${no(3,78,92)}</div><ul class="cal"><li><b class="no-b">1</b>パワー（強さ）</li><li><b class="no-b">2</b>丸：キーワード</li><li><b class="no-b">3</b>四角：効果が出るとき</li></ul>`)

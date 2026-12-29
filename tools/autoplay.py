@@ -93,7 +93,7 @@ STEP_JS = """
     const click = s => { const el = qa(s); if (!el) return false; el.click(); return true; };
     if (qa('#modal.on [data-a=cf-ok]')) { click('#modal [data-a=cf-ok]'); return 'cf'; }
     if (UI.menu) { if (Math.random()<0.5) { const ts=[...document.querySelectorAll('#modal [data-tab]')]; if (ts.length) ts[Math.floor(Math.random()*ts.length)].click(); const mi=document.querySelector('#modal [data-mi]'); if (mi) mi.click(); } if (Math.random()<0.5) click('#modal [data-a=x]'); else qa('#modal').click(); return 'menu'; }
-    if (Math.random() < 0.05 && m !== 'none') { const nv = [...document.querySelectorAll('#nav button, #pbar .bag')]; if (nv.length !== (d.RUN.charms.length ? 4 : 3)) return 'nav-missing!'; nv[Math.floor(Math.random()*nv.length)].click(); return 'open-menu'; }
+    if (Math.random() < 0.05 && m !== 'none') { const nv = [...document.querySelectorAll('#nav button, #pbar .bag, #ebar .pile')]; if (nv.length !== (d.RUN.charms.length ? 5 : 4)) return 'nav-missing!'; nv[Math.floor(Math.random()*nv.length)].click(); return 'open-menu'; }
     const sheetBtn = qa('#sheet.on [data-a=play], #sheet.on [data-a=atk], #sheet.on [data-a=pick]');
     if (sheetBtn && !sheetBtn.disabled) { sheetBtn.click(); return 'sheet'; }
     if (m === 'act') {
@@ -114,13 +114,15 @@ STEP_JS = """
   }
   const SMART = window.__smart;
   const P = c => window.__dbg.pw(c);
+  // 札を出すのは場が5枚になるまで。ただし、塗壁などで場の札がどれも攻撃できないときは、上限の10枚まで出す
+  const canPlay = m === 'act' && (G.p.field.length < 5 || G.p.field.length < 10 && G.p.field.every(a => d.atkStop(a)));
   if (SMART && m === 'act') {
     const free = G.p.field.filter(a => !G.e.field.some(b => !a.sneaky));
     const unblock = G.p.field.filter(a => !d.atkStop(a) && (window.__dbg.has(a,'隠密') ? !G.e.field.some(b=>window.__dbg.has(b,'隠密')) : G.e.field.length===0));
     if (unblock.length) { d.answer({t:'atk', u:unblock[0].u}); return 'act'; }
     const strong = G.p.field.filter(a => !d.atkStop(a) && G.e.field.every(b => P(a) > P(b) && !window.__dbg.has(b,'猛毒')));
     if (strong.length && G.e.field.length) { d.answer({t:'atk', u:strong[0].u}); return 'act'; }
-    if (G.p.field.length < 5 && G.p.hand.length) { const h = G.p.hand.slice().sort((x,y)=>window.__dbg.C[x.id].p - window.__dbg.C[y.id].p); d.answer({t:'play', u:(G.e.bugs>0 ? h[0] : h[h.length-1]).u}); return 'act'; }
+    if (canPlay && G.p.hand.length) { const h = G.p.hand.slice().sort((x,y)=>window.__dbg.C[x.id].p - window.__dbg.C[y.id].p); d.answer({t:'play', u:(G.e.bugs>0 ? h[0] : h[h.length-1]).u}); return 'act'; }
     const f = G.p.field.filter(a => !d.atkStop(a)).sort((x,y)=>P(y)-P(x)); d.answer({t:'atk', u:f[0].u}); return 'act';
   }
   if (SMART && m === 'steal') { d.answer(window.__dbg.C[UI.data.c.id].p >= 6 || !!window.__dbg.C[UI.data.c.id].fx); return 'steal'; }
@@ -136,7 +138,7 @@ STEP_JS = """
   }
   if (m === 'act') {
     const opts = [];
-    if (G.p.field.length < 5) for (const c of G.p.hand) opts.push({t:'play', u:c.u});
+    if (canPlay) for (const c of G.p.hand) opts.push({t:'play', u:c.u});
     for (const c of G.p.field) if (!d.atkStop(c)) opts.push({t:'atk', u:c.u});
     if (!opts.length) return 'act-no-options!';
     d.answer(pickOne(opts)); return 'act';

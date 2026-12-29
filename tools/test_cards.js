@@ -5,7 +5,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const dir=process.argv[2]||path.join(__dirname,'..','js');
 const src=fs.readFileSync(path.join(dir,'data.js'),'utf8').replace("'use strict';",'');
-const {C,FOES,STARTERS,fxText}=vm.runInNewContext(src+';({C,FOES,STARTERS,fxText})');
+const {C,FOES,ENC,STARTERS,fxText}=vm.runInNewContext(src+';({C,FOES,ENC,STARTERS,fxText})');
 
 // 効果 a が b と同じか、それより良いか。種類がちがう効果どうしは、比べられない（＝持ち味がちがう）とみなす
 // 代償（手札を捨てる・自分の札を喰らう）は、効果がない札より良いとは言い切れない
@@ -24,5 +24,10 @@ for(const id of ids) if(C[id].fx&&!fxText(C[id].fx)) bad.push(`${C[id].n} の効
 for(const id of ids) if(id!=='orochi'&&C[id].k.length>(C[id].fx?1:2)) bad.push(`${C[id].n} のキーワードが多すぎる`);
 if(C.orochi.k.length>2) bad.push('八岐大蛇のキーワードは2個まで');
 for(const d of [...Object.values(FOES),...STARTERS]) for(const id of d.deck) if(!C[id]) bad.push(`デッキに、ない札がある：${id}`);
+// 敵：山札は10枚。どの敵も、どこかのマスで出る（ENC の書きまちがい・入れ忘れを見つける）
+for(const [id,f] of Object.entries(FOES)) if(f.deck.length!==10) bad.push(`${f.name}（${id}）の山札が10枚でない`);
+const enc=[ENC.first,ENC.zako,ENC.elite,ENC.boss].flat(2);
+for(const id of enc) if(!FOES[id]) bad.push(`ENC に、ない敵がある：${id}`);
+for(const id of Object.keys(FOES)) if(!enc.includes(id)) bad.push(`どこにも出てこない敵がある：${id}`);
 if(bad.length){ console.log(bad.join('\n')); console.log(`NG ${bad.length}件`); process.exit(1); }
 console.log(`OK 通常札${ids.length}枚、上位互換の組なし`);

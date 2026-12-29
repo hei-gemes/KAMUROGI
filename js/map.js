@@ -51,7 +51,7 @@ function genMap(floor){
   const cs=nodes.map((n,i)=>i).filter(i=>!['boss','jinja'].includes(nodes[i].t)&&nodes[i].r>0&&eliteOk(nodes[i],i)&&!nodes[i].nx.some(j=>nodes[j].t==='elite'));
   if(cs.length) nodes[pickOf(cs)].t='elite';
  }
- return {boss:ENC.boss[floor],nodes};
+ return {boss:pickOf(ENC.boss[floor]),nodes};
 }
 function newFloor(){ RUN.map=genMap(RUN.floor); RUN.pos=null; RUN.path=[]; }
 // 今進めるマスの番号
@@ -138,8 +138,16 @@ function selectNode(i){
 /* ---------- マスに入る ---------- */
 // ザコ戦の敵：1階の1マス目は ENC.first、そこからだんだん強くなる
 function zakoFoe(n){
- if(RUN.floor===0) return pickOf(n.r===0?ENC.first:n.r<=2?ENC.zako[0]:ENC.zako[1]);
- return pickOf(ENC.zako[Math.min(RUN.floor+1,ENC.zako.length-1)]);
+ if(RUN.floor===0) return freshFoe(n.r===0?ENC.first:n.r<=2?ENC.zako[0]:ENC.zako[1]);
+ return freshFoe(ENC.zako[Math.min(RUN.floor+1,ENC.zako.length-1)]);
+}
+// list から敵を選ぶ。この旅でまだ戦っていない敵（RUN.met にない敵）が先。全員と戦ったら、直前の敵だけさけて、もう一周する
+function freshFoe(list){
+ let l=list.filter(id=>!RUN.met.includes(id));
+ if(!l.length){ const last=RUN.met.filter(id=>list.includes(id)).pop(); RUN.met=RUN.met.filter(id=>!list.includes(id)); l=list.filter(id=>id!==last); }
+ const id=pickOf(l.length?l:list);
+ RUN.met.push(id);
+ return id;
 }
 function enterNode(i){
  if(!reachable().includes(i)) return;
@@ -148,7 +156,7 @@ function enterNode(i){
  RUN.pos=i; RUN.path.push(i); RUN.kind=n.t;
  if(n.t==='event') return startEvent();
  if(n.t==='jinja') return startJinja();
- RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?pickOf(ENC.elite[RUN.floor]):zakoFoe(n);
+ RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?freshFoe(ENC.elite[RUN.floor]):zakoFoe(n);
  startBattle();
 }
 

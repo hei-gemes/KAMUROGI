@@ -24,7 +24,7 @@
 .no-b{flex:none;width:20px;height:20px;border-radius:50%;background:#ffd45e;color:#2a1d08;font:700 13px/20px "Zen Maru Gothic",sans-serif;text-align:center;box-shadow:0 0 0 2px #0d1330}
 .dmi>.no-b,.bigc>.no-b{position:absolute;z-index:22}
 .hn{list-style:none;margin:0;padding:0}
-.box.tx .hn li{display:flex;gap:9px;align-items:flex-start;margin:0 0 5px;font-size:13px;line-height:1.5}
+.box.tx .hn li{display:flex;gap:9px;align-items:flex-start;margin:0 0 3px;font-size:13px;line-height:1.5}
 .hn li span>b{margin-right:7px;color:var(--wa)}
 /* 勝ちかた */
 .hl{display:flex;align-items:center;gap:7px;font-size:13px}
@@ -59,13 +59,14 @@
 /* 対戦画面（上半分・下半分） */
 .dm.stg .dmi{display:block;padding:0}
 .dm.stg .dmi::before{content:"";position:absolute;left:0;right:0;height:693px;background:url("../img/bg-normal.webp") center/100% 100%}
-.dm.stg.up .dmi::before{top:-83px}
+.dm.stg.up .dmi::before{top:-99px}
 .dm.stg.low .dmi::before{top:-383px}
 .dm.stg .dmi>*{position:relative}
 .dm.stg .dmi>.no-b{position:absolute}
 .dm.stg .bar{text-shadow:0 1px 3px #000;gap:10px;padding:8px 10px;height:50px}
 .dm.stg .bar .lb{display:none}
 .dm.stg .fld{height:132px;min-height:0;background:none}
+.dm.stg.up .fld{height:116px}
 .dm.stg .cd{width:68px}
 .dm.stg .mid{height:74px}
 .dm .mid::before,.dm .mid::after{display:none}
