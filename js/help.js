@@ -37,7 +37,7 @@ const RULES=[
 <div class="hb">${hc('ushioni')}${arw()}<span class="lf">${dotsOf(2,3,'e')}</span><p><b>ブロックしない</b>ライフが1減る</p></div>`,'col')
   +'<p>攻撃されたら、自分の場の札1枚でブロックするかを選べます。</p>'],
  ['憑依（ひょうい）',()=>fig(326,196,`<div class="hp"><i class="stp">1</i>${hc('ushioni')}<b>相手が札を<br>出した瞬間に</b></div>${arw()}<div class="hp"><i class="stp">2</i><span class="poss">${bugsOf(2,2)}${arw('dn')}${bugsOf(1,2)}</span><b>憑依を1回<br>使うと</b></div>${arw()}<div class="hp"><i class="stp">3</i>${hc('ushioni','stolen')}<b>あなたの場に<br>出せる</b></div>`)
-  +'<ul><li>出したときの効果（プレイ）も、奪った側が使います</li><li>奪われた側は、すぐにもう1回自分の番になります</li><li>相手も、あなたの札に憑依してきます</li></ul>'],
+  +'<ul><li>出したときの効果（召喚）も、奪った側が使います</li><li>奪われた側は、すぐにもう1回自分の番になります</li><li>相手も、あなたの札に憑依してきます</li></ul>'],
  ['札のえらびかた',()=>fig(390,274,`<div class="sheet on">${zoomCardHTML(def('nekomata'))}<div class="sx"><h3>${C.nekomata.n}</h3>${infoHTML(def('nekomata'))}<div class="btns"><span class="btn">この札を出す</span></div></div></div>${no(1,8,4)}${no(2,140,196)}${no(3,300,206)}`)
   +nums([['札をタップ','すると、名前と効果が出ます'],['虫眼鏡','で、札を大きく見られます'],['赤いボタン','を押すまでは決まりません。外側をタップすると閉じます']])],
  ['そのほか',()=>fig(390,178,`<div class="fld p two">${['nekomata','ushioni','kappa','ittan','raiko','gaki'].map((id,i)=>hc(id,i===1?'stolen':'')).join('')}</div>`)
@@ -53,16 +53,16 @@ const ICONS=[
   +nums([['あなたの場','出した札が並ぶ。ここの札で攻撃する'],['あなたのライフ','赤い勾玉。0になると負け'],['あなたの憑依','人魂の数だけ、まだ奪える'],['山札','残りの枚数'],['持ち物','デッキ・お守り・戦いの記録を見る'],['手札','ここから1枚出す']])],
  ['札の見かた',()=>fig(326,172,`<div class="bigc">${hc('nekomata')}${no(1,50,8)}${no(2,8,92)}${no(3,78,92)}</div><ul class="cal"><li><b class="no-b">1</b>パワー（強さ）</li><li><b class="no-b">2</b>丸：キーワード</li><li><b class="no-b">3</b>四角：効果が出るとき</li></ul>`)
   +'<h3>札につく印</h3>'
-  +fig(326,124,[[hc('nekomata','stolen'),'奪った・<br>奪われた'],[hc('zashiki','ex'),'強靭を<br>使った'],[hcUp('ittan',5),'黄色は<br>パワー増'],[hc('kappa','cand'),'今えらべる<br>札'],[hc('raiko','rnd'),'金のふちは<br>変わり札']].map(([c,t])=>`<div class="mk">${c}<span>${t}</span></div>`).join(''),'mks')],
+  +fig(326,124,[[hc('nekomata','stolen'),'奪った・<br>奪われた'],[hc('zashiki','ex'),'回生を<br>使った'],[hcUp('ittan',5),'黄色は<br>パワー増'],[hc('kappa','cand'),'今えらべる<br>札'],[hc('raiko','rnd'),'金のふちは<br>変わり札']].map(([c,t])=>`<div class="mk">${c}<span>${t}</span></div>`).join(''),'mks')],
  ['丸：キーワード',()=>[
-   ['狂乱',hc('kamaitachi')+`<span class="arx">${arw()}${arw()}</span>`],
-   ['狩猟',hc('sarutahiko')+arw()+hc('kappa','cand')],
-   ['猛毒',hc('hitotsume','dead')+arw()+hc('daidara','dead')],
-   ['隠密',hc('sukuna')+arw()+hc('nurikabe','no')],
-   ['強靭',hc('zashiki')+arw()+hc('zashiki','ex')]
+   ['修羅',hc('kamaitachi')+`<span class="arx">${arw()}${arw()}</span>`],
+   ['奇襲',hc('sarutahiko')+arw()+hc('kappa','cand')],
+   ['祟り',hc('hitotsume','dead')+arw()+hc('daidara','dead')],
+   ['幻影',hc('sukuna')+arw()+hc('nurikabe','no')],
+   ['回生',hc('zashiki')+arw()+hc('zashiki','ex')]
   ].map(([k,p])=>row(p,iconKW(k)+k,KWD[k])).join('')],
  ['四角：効果が出るとき',()=>[
-   ['yatagarasu','場に出たとき'],['gaki','攻撃したとき（ブロックが決まる前）'],['izanami','破壊されて捨て札に行ったとき'],['uzume','場にいるあいだずっと']
+   ['yatagarasu','場に出たとき'],['gaki','攻撃したとき（ブロックが決まる前）'],['izanami','破壊されたとき（回生で復活するときも）'],['uzume','場にいるあいだずっと']
   ].map(([id,d])=>{ const t=C[id].fx.t[0]; return row(hc(id),iconFX(t)+TRGN[t],`${d}<small>例：${C[id].n}「${fxParts(C[id].fx).body}」</small>`); }).join('')]
 ];
 const HELP={rules:RULES,kw:ICONS};

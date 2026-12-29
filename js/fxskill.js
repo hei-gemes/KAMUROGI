@@ -30,14 +30,14 @@ function kwFx(word,u,to){
  const el=fxOn()&&u&&fieldEl(u);
  if(!el) return;
  const s=spotOf(u);
- if(word==='猛毒') bubbles(s,to&&spotOf(to));
- else if(word==='強靭') clang(el,s);
- else if(word==='隠密'||word==='化ける') smoke(el,s);
- else if(word==='狂乱') rage(el);
- else if(word==='狩猟') claw(to);
+ if(word==='祟り') bubbles(s,to&&spotOf(to));
+ else if(word==='回生') riseUp(u);
+ else if(word==='幻影'||word==='化ける') smoke(el,s);
+ else if(word==='修羅') rage(el);
+ else if(word==='奇襲') claw(to);
  else if(word==='身代わり') ring(s,'gold');
 }
-// 猛毒：紫の泡がぶくぶくわいて、相手の札へ流れ、まとわりついてはじける
+// 祟り：紫の泡がぶくぶくわいて、相手の札へ流れ、まとわりついてはじける
 function bubbles(s,t){
  for(let i=0;i<16;i++){
   const z=12+Math.random()*(i%4?14:26),x=s.x+(Math.random()-.5)*s.w*1.1,y=s.y+(Math.random()-.2)*s.h*.8,side=i%2?1:-1;
@@ -48,20 +48,11 @@ function bubbles(s,t){
  // はじけた泡のしぶき
  spark('venom',t||s,.8);
 }
-// 強靭：火花をちらして、はじき返す
-function clang(el,s){
- ring(s,'gold');
- spark('tough',s);
- const r=x=>({transform:`translateX(${x}px)`});
- play(el,[r(0),r(-6),r(6),r(-4),r(3),r(0)],{duration:320});
- const e=bit('shine',s.x,s.y,s.w,s.h,'<b></b>');
- play(e.firstChild,[{transform:'translateX(-130%) skewX(-20deg)'},{transform:'translateX(260%) skewX(-20deg)'}],{duration:420,delay:120,fill:'both'},gone(e));
-}
 // 広がる輪
 function ring(s,cls){
  play(bit('ring-fx '+cls,s.x,s.y,s.h,s.h),[{transform:'scale(.5)',opacity:1},{transform:'scale(1.7)',opacity:0}],{duration:460,easing:'ease-out'},function(){ this.effect.target.remove(); });
 }
-// 隠密：煙につつまれて、姿がうすくなる
+// 幻影：煙につつまれて、姿がうすくなる
 function smoke(el,s){
  play(el,[{opacity:1},{opacity:.08,offset:.3},{opacity:.08,offset:.65},{opacity:1}],{duration:900});
  for(let i=0;i<9;i++){
@@ -69,7 +60,7 @@ function smoke(el,s){
   play(bit('fog ash',s.x,s.y+s.h*.1,z,z),[{transform:go(0,0,.3),opacity:0},{transform:go(x*.5,y*.5,1),opacity:.9,offset:.25},{transform:go(x,y,1.5,40),opacity:0}],{duration:760+i*18,easing:'ease-out'},function(){ this.effect.target.remove(); });
  }
 }
-// 狂乱：赤い残像が左右にぶれる
+// 修羅：赤い残像が左右にぶれる
 function rage(el){
  const g=grab(el);
  for(const [d,o,t] of [[-1,.8,0],[1,.8,60],[-1.8,.5,120],[1.8,.5,180]]){
@@ -77,7 +68,7 @@ function rage(el){
   play(e,[{transform:go(0,0,1.05),opacity:0},{transform:go(d*g.w*.35,0,1.08,d*3),opacity:o,offset:.35},{transform:go(d*g.w*.55,0,1.1,d*5),opacity:0}],{duration:560,delay:t,fill:'both',easing:'ease-out'},gone(e));
  }
 }
-// 狩猟：指名した札に、爪あとが3本走る
+// 奇襲：指名した札に、爪あとが3本走る
 function claw(to){
  const el=to&&fieldEl(to);
  if(!el) return;

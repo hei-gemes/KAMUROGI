@@ -2,13 +2,13 @@
 'use strict';
 
 /* ---------- 札 ---------- */
-// 札の絵・共通の枠・文字は js/card.js の cardFace で重ねる。ここでは状態の印（消耗など）を足す
+// 札の絵・共通の枠・文字は js/card.js の cardFace で重ねる。ここでは状態の印（回生を使った印など）を足す
 // 'big' の札だけ名前や効果の文字まで出す。それ以外（手札・場・一覧）は小さい表示
 // st＝札に直接つける style（手札の扇の位置）
 function cardHTML(c,x,noTap,st){
  const b=C[c.id],inF=ctrlOf(c),v=inF?pw(c):b.p,d=inF?{...b,k:kwOf(c),fx:c.nul?undefined:b.fx}:b;
  const fresh=c.t&&Date.now()-c.t<300?' fresh':'';
- return `<div class="cd ${x||''}${d.rnd?' rnd':''}${isJack(c.id)?' jack':''}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">消耗</u>':''}</div>`;
+ return `<div class="cd ${x||''}${d.rnd?' rnd':''}${isJack(c.id)?' jack':''}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">復活済</u>':''}</div>`;
 }
 // くわしく見る札：右下に虫眼鏡。押すと札を画面いっぱいに表示（鑑賞用）
 const ZOOM_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
@@ -30,7 +30,7 @@ function cls(c){
  if(d.cs&&d.cs.includes(c.u)) a.push('cand');
  if(UI.sel===c.u||UI.info===c.u) a.push('sel');
  if(G.atk===c.u) a.push('atk');
- if(dash&&dash.u===c.u) a.push('away'); // 体当たりで飛んでいるあいだ（js/fx.js）
+ if(c.out||dash&&dash.u===c.u) a.push('away'); // 体当たりで飛んでいるあいだ（js/fx.js）と、回生で復活するまでのあいだ
  if(c.ex) a.push('ex');
  if(sk&&c.o&&c.o!==sk) a.push('stolen');
  if(G.flash&&G.flash.u===c.u&&Date.now()-G.flash.t<900) a.push('flash');
@@ -78,15 +78,15 @@ function infoHTML(c,plain){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
  // held＝この札（スサノオ）が今キーワードを奪っている相手の札
  const tgt=c.seal&&findU(c.seal),held=tgt&&sealer(tgt)===c?tgt:null;
- const kl=kwOf(c).map(k=>`<li><b>${k}</b>${KWD[k]}${d.k.includes(k)?'':held&&C[held.id].k.includes(k)?'（奪った力）':k==='狂乱'?'（この札の効果）':'（場のほかの札の力）'}</li>`).join('');
+ const kl=kwOf(c).map(k=>`<li><b>${k}</b>${KWD[k]}${d.k.includes(k)?'':held&&C[held.id].k.includes(k)?'（奪った力）':k==='修羅'?'（この札の効果）':'（場のほかの札の力）'}</li>`).join('');
  // スサノオに封じられて、もとのキーワードがなくなっているとき。奪っている側には、どの札から奪っているかを出す
  const seal=held?`<p class="fx">今は「${C[held.id].n}」のキーワードを奪っている</p>`:'';
  const lost=d.k.length&&sealer(c)?`<p class="fx">今は、${C[sealer(c).id].n}にキーワード（${d.k.join('・')}）を奪われている</p>`:'';
  const kst=!c.nul&&!sealer(c)&&d.k.length&&kwStop(c),sst=!c.nul&&d.fx&&d.fx.t[0]==='S'&&!fxOf(c)&&standStop(c);
  const stop=c.nul?'<p class="fx">今は、キーワードと効果を無効にされている</p>':(kst?`<p class="fx">今は、${C[kst.id].n}の力でキーワード（${d.k.join('・')}）を使えない</p>`:'')+(sst?`<p class="fx">今は、${C[sst.id].n}の力で「常時」の効果を使えない</p>`:'');
- return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・消耗中':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${lost}${seal}${stop}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl||lost?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
+ return `${rndNote(c.id)}<p class="sp">パワー ${v}${v!==d.p?`（もとは${d.p}）`:''}${c.ex?'・回生は使用ずみ':''}</p>${kl?`<ul class="kl">${kl}</ul>`:''}${lost}${seal}${stop}${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:(kl||lost?'':'<p class="fx">効果なし</p>')}${!plain&&isRnd(c.id)?`<p class="rk">呪文　<span class="spl">${spellText(spellOf(c.id))}</span></p>`:''}`;
 }
-// ブロック・狩猟の指名で、選んだ札と攻撃役が戦ったときの結果の予想
+// ブロック・奇襲の指名で、選んだ札と攻撃役が戦ったときの結果の予想
 function previewHTML(c){
  const att=findU(G.atk);
  if(!att||att===c) return '';
@@ -94,9 +94,9 @@ function previewHTML(c){
  const mine=UI.mode==='block';
  const meD=mine?r.bD:r.aD,themD=mine?r.aD:r.bD;
  const txt=themD&&!meD?'相手を破壊できる':themD&&meD?'相打ち（両方とも破壊）':meD?'こちらが破壊される':'どちらも残る';
- const tough=[att,c].filter(x=>has(x,'強靭')&&!x.ex).length?'（強靭の耐える分も含む）':'';
+ const tough=[att,c].filter(x=>has(x,'回生')&&!x.ex).length?'（回生で復活する分も含む）':'';
  // 牛鬼（D_TAKE）は、倒した側の札が残ると、それを奪う
- const taken=[[att,r.aD,r.bD],[c,r.bD,r.aD]].filter(([x,d,o])=>d&&!o&&fxOf(x)&&fxOf(x).t==='D_TAKE').map(([x])=>`。ただし「${C[x.id].n}」の戦死で、倒した札は奪われる`).join('');
+ const taken=[[att,r.aH,r.bD],[c,r.bH,r.aD]].filter(([x,d,o])=>d&&!o&&fxOf(x)&&fxOf(x).t==='D_TAKE').map(([x])=>`。ただし「${C[x.id].n}」の討死で、倒した札は奪われる`).join('');
  // 身代わり（S_GUARD）がいると、破壊されるはずの札が残ることがある
  const guard=[[att,r.aD],[c,r.bD]].map(([x,d])=>d&&guardOf(x,[att,c])).filter(Boolean).map(x=>`。「${C[x.id].n}」が身代わりになれる`).join('');
  return `<p class="pv">予想：パワー${pw(att)} 対 ${pw(c)} → ${txt}${tough}${taken}${guard}</p>`;
@@ -121,12 +121,12 @@ function sheetHTML(){
 /* ---------- ダイアログ（憑依・確認・メニュー） ---------- */
 function stealHTML(){
  const c=UI.data.c,d=C[c.id];
- return `<div class="box"><h2>${G.e.name}が札を出した</h2>${zoomCardHTML(c)}<p class="fx"><b>${d.n}</b>（パワー${d.p}）${d.k.length?' / '+d.k.join('・'):''}</p>${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:''}<p>憑依で奪いますか？（のこり${G.p.bugs}回）</p><div class="btns"><button class="btn" data-a="steal-yes">憑依する</button><button class="btn ghost" data-a="steal-no">見送る</button></div><p class="note">奪うと、プレイ効果もあなたが使えます。奪われた相手はもう1回手番になります。外側の暗いところをタップすると盤面を確認できます。</p></div>`;
+ return `<div class="box"><h2>${G.e.name}が札を出した</h2>${zoomCardHTML(c)}<p class="fx"><b>${d.n}</b>（パワー${d.p}）${d.k.length?' / '+d.k.join('・'):''}</p>${d.fx?`<p class="fx">${fxText(d.fx)}</p>`:''}<p>憑依で奪いますか？（のこり${G.p.bugs}回）</p><div class="btns"><button class="btn" data-a="steal-yes">憑依する</button><button class="btn ghost" data-a="steal-no">見送る</button></div><p class="note">奪うと、召喚の効果もあなたが使えます。奪われた相手はもう1回手番になります。外側の暗いところをタップすると盤面を確認できます。</p></div>`;
 }
 // 捨て札から1枚選ぶ（イザナギの効果）。sac なら、手札から捨てる札を選ぶ（鵺の代償）
 function discHTML(){
  const {ids,prompt,at,sac}=UI.data;
- return `<div class="box tx menu" role="dialog" aria-modal="true"><h2>${sac?'捨てる札を選ぶ':'捨て札から選ぶ'}</h2><p class="note">${prompt}。${sac?'捨てたあと、山札があれば手札は5枚まで引き直します。':'出した札のプレイ効果も発動します。'}</p><div class="mrow">${ids.map((id,i)=>`<button class="mc${at===i?' on':''}" data-dsel="${i}" aria-label="${C[id].n}">${cardHTML(def(id),'',true)}</button>`).join('')}</div><div class="mfoot">${at==null?'':`<div class="mdet">${zoomCardHTML(def(ids[at]))}<div><b>${C[ids[at]].n}</b>${infoHTML(def(ids[at]))}</div></div>`}<div class="btns"><button class="btn" data-a="disc-ok" ${at==null?'disabled':''}>${sac?'この札を捨てる':'この札を場に出す'}</button></div></div></div>`;
+ return `<div class="box tx menu" role="dialog" aria-modal="true"><h2>${sac?'捨てる札を選ぶ':'捨て札から選ぶ'}</h2><p class="note">${prompt}。${sac?'捨てたあと、山札があれば手札は5枚まで引き直します。':'出した札の召喚の効果も発動します。'}</p><div class="mrow">${ids.map((id,i)=>`<button class="mc${at===i?' on':''}" data-dsel="${i}" aria-label="${C[id].n}">${cardHTML(def(id),'',true)}</button>`).join('')}</div><div class="mfoot">${at==null?'':`<div class="mdet">${zoomCardHTML(def(ids[at]))}<div><b>${C[ids[at]].n}</b>${infoHTML(def(ids[at]))}</div></div>`}<div class="btns"><button class="btn" data-a="disc-ok" ${at==null?'disabled':''}>${sac?'この札を捨てる':'この札を場に出す'}</button></div></div></div>`;
 }
 function confirmHTML(){
  const c=UI.confirm;

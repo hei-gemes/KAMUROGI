@@ -14,7 +14,7 @@ const CARD_FONT={
  body:'"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif'
 };
 // 効果の発動条件（下の欄の1段目に出す）
-const TRGN={P:'プレイ',A:'攻撃',D:'戦死',S:'常時'};
+const TRGN={P:'召喚',A:'攻撃',D:'討死',S:'常時'};
 
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
 let measureCtx=null;

@@ -67,7 +67,7 @@ function val(c,sk){
  const d=C[c.id];
  let v=d.p+(c.add||0);
  if(c.nul) return v;
- for(const k of d.k) v+=({狂乱:2,狩猟:1.5,猛毒:d.p<=4?3:2,隠密:2,強靭:c.ex?0:1.5})[k];
+ for(const k of d.k) v+=({修羅:2,奇襲:1.5,祟り:d.p<=4?3:2,幻影:2,回生:c.ex?0:1.5})[k];
  if(d.fx) v+=fxVal(d.fx,sk)-(d.fx.sac&&sk?0.5*d.fx.sac:0);
  return v;
 }
@@ -79,21 +79,23 @@ function aiSteal(c){
  const th=(e.bugs>=2?9:10.5)-(late?2:0)+Math.random()*1.4-0.7;
  return score>=th;
 }
+// aD・bD＝場からいなくなるか aH・bH＝破壊されるか（回生で復活するときもふくむ）
 function outcome(a,b){
  let {aD,bD}=clash(a,b);
- if(aD&&has(a,'強靭')&&!a.ex) aD=false;
- if(bD&&has(b,'強靭')&&!b.ex) bD=false;
- return {aD,bD};
+ const aH=aD,bH=bD;
+ if(aD&&has(a,'回生')&&!a.ex) aD=false;
+ if(bD&&has(b,'回生')&&!b.ex) bD=false;
+ return {aD,bD,aH,bH};
 }
 // AI の判断用。牛鬼を倒すと、生き残っても奪われるので、相打ちと同じに見る
 function aiOutcome(a,b){
  const r=outcome(a,b),take=c=>{ const f=fxOf(c); return f&&f.t==='D_TAKE'; };
- if(r.bD&&!r.aD&&take(b)) r.aD=true;
- else if(r.aD&&!r.bD&&take(a)) r.bD=true;
+ if(r.bH&&!r.aD&&take(b)) r.aD=true;
+ else if(r.aH&&!r.bD&&take(a)) r.bD=true;
  return r;
 }
-// 身代わりになるか：強靭で耐えられるか、守る札のほうが価値が高いとき
-const aiGuard=(c,g,sk)=>has(g,'強靭')&&!g.ex||val(c,sk)>val(g,sk);
+// 身代わりになるか：回生で復活できるか、守る札のほうが価値が高いとき
+const aiGuard=(c,g,sk)=>has(g,'回生')&&!g.ex||val(c,sk)>val(g,sk);
 // 化ける相手（攻撃の点数がいちばん高くなる札）。化けないほうがよければ null
 function aiCopy(a){
  let best=null,bs=atkScore(a,true);
@@ -119,9 +121,9 @@ function atkScore(a,plain){
  if(f&&f.t==='A_SWEEP_LE') s+=o.field.filter(b=>pw(b)<=f.n).length*2;
  if(f&&f.t==='A_KILL_RND'&&o.field.length) s+=o.field.reduce((t,b)=>t+val(b),0)/o.field.length*0.6;
  const el=blockersOf(a);
- // 誰にもブロックされず、ライフを削りきれるなら、狩猟で指名するより直接攻撃
+ // 誰にもブロックされず、ライフを削りきれるなら、奇襲で指名するより直接攻撃
  if(!el.length&&o.life<=1) return s+67;
- if(has(a,'狩猟')){
+ if(has(a,'奇襲')){
   const good=o.field.filter(b=>{const r=aiOutcome(a,b);return r.bD&&!r.aD;});
   if(good.length) return s+6+Math.max(...good.map(b=>val(b)))*0.5;
  }
@@ -132,13 +134,13 @@ function atkScore(a,plain){
   const v=r.aD&&!r.bD?-3:r.aD&&r.bD?1+(val(b)-val(a))*0.3:!r.aD&&r.bD?5:2;
   worst=Math.min(worst,v);
  }
- return s+worst+(has(a,'狂乱')?0.5:0);
+ return s+worst+(has(a,'修羅')?0.5:0);
 }
-// n＝何回目の攻撃か（狂乱は2回）
+// n＝何回目の攻撃か（修羅は2回）
 function aiHunt(a,n){
  const o=G.p,free=!blockersOf(a).length;
- // 隠密などで誰にもブロックされないとき：この手番で削りきれるなら、指名せずに直接攻撃
- if(free&&o.life<=(n===1&&has(a,'狂乱')?2:1)) return null;
+ // 幻影などで誰にもブロックされないとき：この手番で削りきれるなら、指名せずに直接攻撃
+ if(free&&o.life<=(n===1&&has(a,'修羅')?2:1)) return null;
  const good=o.field.filter(b=>{const r=aiOutcome(a,b);return r.bD&&!r.aD;});
  if(good.length) return good.sort((x,y)=>val(y)-val(x))[0];
  if(free) return null; // 相打ちをねらうより、直接攻撃

@@ -35,7 +35,6 @@ const SPARKS={
  play:{n:16,life:0.6,sp:150},
  bug:{n:26,life:0.8,sp:210,rgb:[190,150,255]},
  hit:{n:22,life:0.5,sp:320,rgb:[255,206,110]},
- tough:{n:30,life:0.6,sp:340,rgb:[255,226,150]},
  venom:{n:16,life:0.5,sp:130,rgb:[190,90,255]},
  heal:{n:18,life:0.8,sp:90,rgb:[150,240,170]},
  kill:{n:30,life:0.8,sp:260,rgb:[255,110,70]},
