@@ -78,7 +78,7 @@ async function charmRaise(id,side,at){
  await charmFx(id);
  const c=mk(G[side].disc.splice(at,1)[0],side); c.t=Date.now(); G.p.field.push(c);
  say(`「${CHARMS.find(x=>x.id===id).n}」：捨て札から「${C[c.id].n}」を場に出した`);
- render(); riseUp(c.u); await beat(700);
+ render(); await land(c,riseUp,480,700*paceOf());
 }
 // 自分の捨て札からランダムに出すお守り。捨て札がないか、場がいっぱいなら、使わずにとっておく
 async function charmRevive(sk,id){ if(!G.over&&G.p.disc.length&&G.p.field.length<FIELD_MAX&&charmOnce(sk,id)) await charmRaise(id,'p',rnd(G.p.disc.length)); }
@@ -91,6 +91,9 @@ async function charmAfter(){
  }
  if(G.p.life===1) await charmRevive('p','sanzu');
 }
+// 札が場に出る動き（move）を見せて、ms 待つ。大当たりの札なら、着いた瞬間（at）に雷が落ちるので、見せ終わるまで待つ
+// 雷は札の場所を測るので、札が動きだす前に呼ぶ
+async function land(c,move,at,ms){ const th=thunder(c,at); move(c.u); await wait(Math.max(ms,th||0)); }
 async function doPlay(sk,u){
  const s=G[sk],ok=opp(sk),o=G[ok];
  const i=s.hand.findIndex(c=>c.u===u);
@@ -112,14 +115,16 @@ async function doPlay(sk,u){
   G.by=ok;
   o.bugs--; o.field.push(c);
   say(`${nm(ok)}が憑依！「${C[c.id].n}」を奪った`);
-  await burst('憑依',`${nm(ok)}が「${C[c.id].n}」を奪った`,c.u,'bug',from);
+  const show=burst('憑依',`${nm(ok)}が「${C[c.id].n}」を奪った`,c.u,'bug',from),th=thunder(c,720);
+  if(th) await wait(th);
+  await show;
   if(o.hand.length&&charmOnce(sk,'noroi')){ await charmFx('noroi'); discard('呪い返しの札',ok,1); render(); await beat(700); }
   await charmRevive(sk,'yomigaeri');
   await onPlay(ok,c);
   G.by=sk;
  } else {
   s.field.push(c);
-  render(); slam(c.u); await wait(350);
+  render(); await land(c,slam,240,350);
   await onPlay(sk,c);
  }
  return stolen;
@@ -285,7 +290,7 @@ async function onPlay(sk,c){
    const nc=mk(from.disc.splice(i,1)[0],from.key);
    nc.t=Date.now(); s.field.push(nc);
    say(`「${n}」：${own?'':'相手の'}捨て札から「${C[nc.id].n}」を場に出した`);
-   render(); riseUp(nc.u); await beat(700);
+   render(); await land(nc,riseUp,480,700*paceOf());
    return onPlay(sk,nc);
   }
  }

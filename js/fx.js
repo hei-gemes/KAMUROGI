@@ -1,4 +1,4 @@
-// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、大当たり、ライフが割れる、体当たり
+// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、大当たり（もらうとき・場に出たとき）、ライフが割れる、体当たり
 // キーワードと、札の効果の演出は js/fxskill.js
 // 決まり：どれも1〜2秒で必ず終わる。終わったら要素を消し、画面の描き直しを残さない（スマホが熱くならないように）
 // ・動かすのは、なるべく transform と opacity だけ（GPUだけで動くので軽い）。ずっと続く動きは作らない
@@ -118,20 +118,23 @@ function flipWith(draw){
 
 /* ---------- 5b. 大当たり（キーワード3個の変わり札）：暗くなって、紫の雷が札に2回落ち、火の粉が散る ---------- */
 // 稲妻の折れ線。(x0,y0) から (x1,y1) まで、少しずつ左右にずれながら落ちる
-function boltPath(x0,y0,x1,y1,wob){
- const n=9;
+function boltPath(x0,y0,x1,y1,wob,n=9){
  let d=`M${x0} ${y0}`;
  for(let i=1;i<=n;i++){ const k=i/n,w=i<n?(Math.random()-.5)*wob:0; d+=`L${(x0+(x1-x0)*k+w).toFixed(1)} ${(y0+(y1-y0)*k+(i<n?(Math.random()-.5)*14:0)).toFixed(1)}`; }
  return d;
 }
-// 稲妻1本（枝つき）。ぼかしは重いので使わず、太い紫と細い白の線を重ねる。at＝落ちるまでの時間
-function bolt(x0,x1,y1,at){
- const mid=x0+(x1-x0)*.5,s=document.createElement('div');
- const d=boltPath(x0,-10,x1,y1,56),b=boltPath(mid,y1*.45,mid+(x0<x1?-70:70),y1*.8,26);
+// 稲妻1本（枝つき）。ぼかしは重いので使わず、太い紫と細い白の線を重ねる。at＝落ちるまでの時間 wob＝折れ曲がりの大きさ
+function bolt(x0,x1,y1,at,wob=56){
+ const mid=x0+(x1-x0)*.5,k=wob/56,d=boltPath(x0,-10,x1,y1,wob),b=boltPath(mid,y1*.45,mid+(x0<x1?-70:70)*k,y1*.8,26*k);
+ zap(`<path class="g" d="${d}"/><path class="m" d="${d}"/><path class="m s" d="${b}"/><path class="w" d="${d}"/><path class="w s" d="${b}"/>`,at,380);
+}
+// 稲妻の線を、at ミリ秒後に ms のあいだ光らせる
+function zap(paths,at,ms){
+ const s=document.createElement('div');
  s.className='jk-bolt';
- s.innerHTML=`<svg width="100%" height="100%" aria-hidden="true"><path class="g" d="${d}"/><path class="m" d="${d}"/><path class="m s" d="${b}"/><path class="w" d="${d}"/><path class="w s" d="${b}"/></svg>`;
+ s.innerHTML=`<svg width="100%" height="100%" aria-hidden="true">${paths}</svg>`;
  fxo.append(s);
- play(s,[{opacity:1},{opacity:1,offset:.3},{opacity:.35,offset:.42},{opacity:.9,offset:.55},{opacity:0}],{duration:380,delay:at,fill:'both'},()=>s.remove());
+ play(s,[{opacity:1},{opacity:1,offset:.3},{opacity:.35,offset:.42},{opacity:.9,offset:.55},{opacity:0}],{duration:ms,delay:at,fill:'both'},()=>s.remove());
  s.style.visibility='hidden';
  setTimeout(()=>{ s.style.visibility=''; },at);
 }
@@ -157,6 +160,37 @@ function jackpot(delay=0){
  shake(8,hit); shake(5,hit2);
  spark('jack',g,hit/1000); spark('jack',g,hit2/1000);
  setTimeout(()=>{ if(cd.isConnected&&fxOn()) flameOn(cd,.9); },hit);
+}
+
+/* ---------- 5c. 大当たりの札が場に出る：場が暗くなり、札が着いた瞬間に紫の雷が2回落ちて、札のまわりに電気が走る ---------- */
+// c＝場に出た札 land＝札が場に着くまでの時間（ミリ秒）。返すのは、見せ終わるまでの時間（大当たりでないとき・演出オフのときは 0）
+function thunder(c,land){
+ const g=isJack(c.id)&&fxOn()&&grab(fieldEl(c.u));
+ if(!g) return 0;
+ const W=$('#app').clientWidth,hit=land,hit2=land+260,top=g.y-g.h*.35;
+ // 上の場（相手）は雷が短いので、折れ曲がりを小さくする
+ const wob=Math.max(22,Math.min(56,top*.16)),side=g.x<W/2?1:-1;
+ const add=cls=>{ const e=document.createElement('i'); e.className=cls; fxo.append(e); return e; };
+ // 札のまわりだけ明るく残して、暗くする
+ const dark=add('jk-dark');
+ dark.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#07020f00 ${g.w*.7}px,#07020fc7 ${g.w*2.6}px)`;
+ play(dark,[{opacity:0},{opacity:1,offset:.2},{opacity:.9,offset:.6},{opacity:0}],{duration:land+900,fill:'both'},()=>dark.remove());
+ bolt(g.x+side*W*.3,g.x,top,hit,wob);
+ bolt(g.x-side*W*.16,g.x+side*g.w*.15,top+g.h*.2,hit2,wob);
+ // 光るのは1回だけ、弱めに（ちかちかさせない）
+ const flash=add('jk-flash');
+ play(flash,[{opacity:0},{opacity:.35,offset:.12},{opacity:0}],{duration:400,delay:hit,fill:'both',easing:'ease-out'},()=>flash.remove());
+ const aura=add('jk-aura'),z=g.w*4;
+ aura.style.cssText=`left:${g.x}px;top:${g.y}px;width:${z}px;height:${z}px;margin:${-z/2}px 0 0 ${-z/2}px`;
+ play(aura,[{opacity:0,transform:'scale(.3)'},{opacity:.85,transform:'scale(.9)',offset:.2},{opacity:0,transform:'scale(1.25)'}],{duration:900,delay:hit,fill:'both',easing:'ease-out'},()=>aura.remove());
+ // 札のふちを走る、小さな電気
+ for(let i=0;i<4;i++){
+  const sx=i%2?1:-1,x=g.x+sx*g.w*.55,y=g.y+(i<2?-.45:.1)*g.h,d=boltPath(x,y,x+sx*g.w*(.1+Math.random()*.35),y+g.h*(.35+Math.random()*.2),12,5);
+  zap(`<path class="m s" d="${d}"/><path class="w s" d="${d}"/>`,hit2+90+i*85,240);
+ }
+ shake(8,hit); shake(5,hit2);
+ spark('jack',g,hit/1000); spark('bug',g,hit2/1000);
+ return hit2+560;
 }
 
 /* ---------- 6. ライフが減る：勾玉がふくらんで割れ、「-1」が浮かぶ。画面のふちが光る ---------- */
