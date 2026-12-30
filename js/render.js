@@ -53,7 +53,7 @@ function burstHTML(b){
 function barHTML(sk,g=G){
  const s=g[sk],slots=Math.max(s.max,s.life);
  const dots=Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
- const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i<s.bugs?'':'off'}"></i>`).join('');
+ const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i>=s.bugs?'off':s.carry&&i===s.bmax-1?'warm':''}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${g.eg}</span><b class="aura">${s.name}</b></span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
  const extra=sk==='e'?`<span class="st cnt"><span>手札${s.hand.length}</span><span>山札${s.deck.length}</span></span><button class="nv pile" data-a="menu" data-t="foe" aria-label="相手の捨て札を見る（${s.disc.length}枚）">${navIcon('pile')}<i>${s.disc.length}</i></button>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
@@ -236,7 +236,7 @@ function foeTab(){
 // お守りと、茶屋のぬくもり
 function charmTab(){
  const l=myCharms();
- return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のヌシに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}`;
+ return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のヌシに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}${!G&&RUN.carry&&charmOn('hyotan')?'<p class="note">人魂の瓢箪：次の戦いは、憑依が1回多い</p>':''}`;
 }
 function logTab(){
  // 手番ごとのかたまりに分ける。古いセーブの記録は、ただの文字の並び

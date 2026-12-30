@@ -1,5 +1,5 @@
 // セーブ：ローグライトの進み具合を、このブラウザ（localStorage）に保存する
-// 保存するのは「何階か・マップと通った道・デッキ・神社で固定した札・お守りとその枠」と「今どの画面か」
+// 保存するのは「何階か・マップと通った道・デッキ・神社で固定した札・お守りとその枠・引き継ぐ憑依」と「今どの画面か」
 // 設定（確認ダイアログのオン・オフ）は core.js で別に保存している
 'use strict';
 
@@ -29,7 +29,7 @@ function okLast(g){
  const ids=a=>Array.isArray(a)&&a.every(regCard),cs=a=>Array.isArray(a)&&a.every(c=>c&&regCard(c.id)&&(!c.real||regCard(c.real)));
  return !!g&&Array.isArray(g.log)&&ids(g.rest)&&[g.p,g.e].every(s=>s&&cs(s.hand)&&cs(s.field)&&ids(s.deck)&&ids(s.disc)&&ids(s.gone));
 }
-const okPins=(p,deck)=>(Array.isArray(p)?p:[]).filter((i,k,a)=>okInt(i,deck.length)&&a.indexOf(i)===k).slice(0,PIN_MAX);
+const okPins=(p,deck,max)=>(Array.isArray(p)?p:[]).filter((i,k,a)=>okInt(i,deck.length)&&a.indexOf(i)===k).slice(0,max);
 function okMap(m){
  if(!m||!FOES[m.boss]||!Array.isArray(m.nodes)||m.nodes.length<2) return false;
  const L=m.nodes.length;
@@ -48,9 +48,10 @@ function loadRun(){
  const L=r.map.nodes.length;
  const path=Array.isArray(r.path)?r.path.filter(i=>okInt(i,L)):[];
  const pos=okInt(r.pos,L)?r.pos:null;
- const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charms)&&r.charms.includes(x)).slice(0,CHARM_MAX+(r.slot===true?1:0)),slot:r.slot===true,
-  pins:okPins(r.pins,r.deck),
+ const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charms)&&r.charms.includes(x)).slice(0,CHARM_MAX+(r.slot===true?1:0)),slot:r.slot===true,carry:r.carry===true,
   foe:FOES[r.foe]?r.foe:null,met:Array.isArray(r.met)?r.met.filter(id=>FOES[id]):[],job:JOBS[r.job]?r.job:null,jobs:Array.isArray(r.jobs)?r.jobs.filter(id=>JOBS[id]):[],kind:NODE[r.kind]?r.kind:null,ev:null,warm:!!r.warm,lastEv:EV_KINDS.includes(r.lastEv)?r.lastEv:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
+ const pmax=PIN_MAX+(run.charms.includes('enmusubi')?1:0);
+ run.pins=okPins(r.pins,r.deck,pmax);
  const out={phase:d.phase,run,opts:null,battle:null,last:null};
  if(d.phase==='reward'){ out.opts=okIds(d.opts)?d.opts.slice(0,3):null; out.last=okLast(d.last)?d.last:null; }
  if(d.phase==='battle'){
@@ -62,11 +63,12 @@ function loadRun(){
   const e=r.ev;
   // いたずら：対象の札と、変わったあとの札がそろっているか
   const okPrank=e&&(e.k!=='prank'||okInt(e.at,r.deck.length)&&regCard(e.to));
-  if(e&&e.k==='jinja'&&pos!=null) { // way：pin=札を固定する slot=枠を増やしたあと。old は、選び直すときに戻す固定
+  if(e&&e.k==='jinja'&&e.from!=='charm'&&pos!=null) { // way：pin=札を固定する slot=枠を増やしたあと。old は、選び直すときに戻す固定
    run.ev={k:'jinja',seen:!!e.seen};
    if(e.way==='pin'||e.way==='slot'&&run.slot) run.ev.way=e.way;
-   if(run.ev.way==='pin'&&Array.isArray(e.old)) run.ev.old=okPins(e.old,r.deck);
+   if(run.ev.way==='pin'&&Array.isArray(e.old)) run.ev.old=okPins(e.old,r.deck,pmax);
   }
+  else if(e&&e.k==='jinja'&&e.from==='charm'&&run.charms.includes('enmusubi')) run.ev={k:'jinja',from:'charm',way:'pin',seen:true}; // 縁結びの糸をもらって、固定する札を選んでいるところ（ボスのあとは pos がない）
   else if(e&&okPrank&&EV_KINDS.includes(e.k)&&(!EV_CARDS.includes(e.k)||okIds(e.opts))&&(pos!=null||CHANT_AFTER.includes(e.from))) run.ev={k:e.k,from:CHANT_AFTER.includes(e.from)?e.from:null,tale:okInt(e.tale,RND_TALES.length)?e.tale:0,open:!!e.open,seen:!!e.seen||!!e.open,opts:EV_CARDS.includes(e.k)?e.opts.slice(0,2):e.k==='shrine'&&okIds(e.opts)?e.opts.slice(0,1):null,...(e.k==='prank'?{at:e.at,to:e.to}:{})};
   else out.phase='map';
  }
@@ -79,7 +81,7 @@ function loadRun(){
 
 // タイトルに出す「前回の続き」の説明
 function saveLabel(s){
- const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?'神社':r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
+ const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?(r.ev.from?'固定する札を選ぶところ':'神社'):r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
  const at=r.pos==null?'入口':r.map.nodes[r.pos].t==='boss'?'ヌシ':`${r.map.nodes[r.pos].r+1}マス目`;
  return `${r.floor+1}階・${at}・${where}（デッキ${r.deck.length}枚）`;
 }

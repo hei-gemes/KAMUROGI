@@ -28,7 +28,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,pins:[],foe:null,met:[],job:null,jobs:[],kind:null,ev:null,lastEv:null,warm:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,carry:false,pins:[],foe:null,met:[],job:null,jobs:[],kind:null,ev:null,lastEv:null,warm:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -55,7 +55,7 @@ const deckSize=()=>charmOn('koban')?11:10;
 // 神社で固定した札（RUN.pins）＋残りからランダムで、deckSize 枚を選ぶ
 function battleDeck(){
  const all=RUN.deck.map((_,i)=>i);
- const pins=(RUN.pins||[]).filter(i=>i<RUN.deck.length).slice(0,PIN_MAX);
+ const pins=(RUN.pins||[]).filter(i=>i<RUN.deck.length).slice(0,pinMax());
  const rest=shuffle(all.filter(i=>!pins.includes(i)));
  return shuffle([...pins,...rest].slice(0,deckSize()).map(i=>RUN.deck[i]));
 }
@@ -71,18 +71,20 @@ function startBattle(saved){
  const st=FOES[RUN.foe],who=foeWho();
  uid=0; UI.menu=null;
  const b=saved||{turn:charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
- const pl=3+(RUN.warm?1:0),pb=2;
+ // carry＝前の戦いで残した憑依（人魂の瓢箪）。手放していたら引き継がない
+ const carry=!!RUN.carry&&charmOn('hyotan'),pl=3+(RUN.warm?1:0),pb=2+(carry?1:0);
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  // rest＝デッキのうち、この戦いでは使わない札
  const rest=RUN.deck.slice();
  for(const id of b.pDeck){ const i=rest.indexOf(id); if(i>=0) rest.splice(i,1); }
  // warm＝茶屋のぬくもりでライフが1多い。ライフが減ったら消える（core.js の hurt）
  G={rest,turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
-  p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,warm:RUN.warm,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
+  p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,warm:RUN.warm,carry,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
   e:{key:'e',name:who.name,tale:who.tale,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
  refill(G.p); refill(G.e);
  hideScreen();
  UI.mode='wait';
+ if(carry) say('お守り「人魂の瓢箪」：この戦いは、憑依が1回多い');
  say(`${saved?'（続きから）':''}${who.name}との勝負！先攻は${nm(G.turn)}`);
  render();
  // ボス戦は、名前が大きく出おわってから始める
@@ -142,7 +144,12 @@ function drawCharm(){
 function takeCharm(){
  if(!charmSel) return;
  if(RUN.charms.length>=charmMax()){ if(!charmDrop) return; RUN.charms=RUN.charms.filter(x=>x!==charmDrop); }
- RUN.charms.push(charmSel); endCharm();
+ RUN.charms.push(charmSel);
+ RUN.pins=RUN.pins.slice(0,pinMax()); // 縁結びの糸を手放したら、増えた分の固定は外れる
+ if(charmSel!=='enmusubi') return endCharm();
+ // 縁結びの糸は、もらったその場で固定する札を選べる（神社の画面を使う。map.js の drawPins）
+ RUN.charmOpts=null; RUN.ev={k:'jinja',from:'charm',way:'pin',seen:true};
+ saveRun('event'); drawEvent();
 }
 function endCharm(){ RUN.charmOpts=null; showMap(); }
 

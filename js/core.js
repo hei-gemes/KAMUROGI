@@ -61,6 +61,8 @@ let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,charmSel=null,
 // 持っているお守り（RUN.charms に id が並ぶ）。お守りを使えるのは、あなた（'p'）だけ
 // 持てるお守りの数。RUN.slot＝神社で枠を1つ増やした
 const charmMax=()=>CHARM_MAX+(RUN&&RUN.slot?1:0);
+// 固定できる札の枚数
+const pinMax=()=>PIN_MAX+(charmOn('enmusubi')?1:0);
 const charmOn=id=>!!RUN&&(RUN.charms||[]).includes(id);
 // お守りの絵（img/charm/<id>.webp）
 const charmIcon=id=>`<img class="chi" src="img/charm/${id}.webp" alt="" draggable="false">`;
