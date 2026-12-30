@@ -112,8 +112,9 @@ async function rebirth(){
 async function support(){
  T.setRUN(null);
  const g0=()=>{ const g=game(); T.set(g); return g; };
+ const princess=g=>{ const id=card('p',1,['回生'],{t:'P_BLESS'}).id,k=T.mk(id,'p'); g.p.field.pop(); g.p.hand=[k]; return k; };
  // 加護：選んだ札だけが幻影を持ち、クシナダが場を離れるか、選んだ札が奪われると終わる
- { const g=g0(),big=card('p',8,['回生']),mid=card('p',5,[]),k=T.mk('kushinada','p'); g.p.hand=[k];
+ { const g=g0(),big=card('p',8,['回生']),mid=card('p',5,[]),k=princess(g);
   T.ask=async(m,d)=>{ assert.equal(m,'target'); assert.ok(!d.cs.includes(k.u)); return big.u; };
   await T.doPlay('p',k.u);
   assert.ok(T.has(big,'幻影')&&!T.has(mid,'幻影')&&!T.has(k,'幻影'));
@@ -123,7 +124,7 @@ async function support(){
   await T.kill([k]); assert.ok(T.has(big,'幻影'),'回生で復活したクシナダは守りつづける');
   await T.kill([k]); assert.ok(!g.p.field.includes(k)&&!T.has(big,'幻影')); }
  // 場にほかの札がなければ、何も選ばない
- { const g=g0(),k=T.mk('kushinada','p'); g.p.hand=[k]; T.ask=async()=>assert.fail('選ぶ札はないはず'); await T.doPlay('p',k.u); assert.ok(!k.bless); }
+ { const g=g0(),k=princess(g); T.ask=async()=>assert.fail('選ぶ札はないはず'); await T.doPlay('p',k.u); assert.ok(!k.bless); }
  // 封じる札：相手だけに効く。もらったキーワードも使えない。一つ目小僧がいると止まる
  { const g=g0(),own=card('e',3,['幻影','回生']),x=card('p',3,['幻影','回生']),y=card('p',2,[]); card('p',5,[],{t:'S_MOON'}); const sun=card('e',8,[],{t:'S_SUN',n:0,ban:'幻影'});
   assert.ok(T.has(own,'幻影')&&!T.has(x,'幻影')&&T.has(x,'回生')&&!T.has(y,'幻影'));

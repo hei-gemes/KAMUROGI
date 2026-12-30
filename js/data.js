@@ -12,7 +12,7 @@ const C={
  amaterasu:{n:'アマテラス',g:'日',p:8,k:[],fx:{t:'S_SUN',n:0,ban:'幻影'}},
  susanoo:{n:'スサノオ',g:'嵐',p:8,k:['修羅'],fx:{t:'P_SEAL'}},
  tsukuyomi:{n:'ツクヨミ',g:'月',p:5,k:['幻影'],fx:{t:'S_MOON'}},
- kushinada:{n:'クシナダ',g:'櫛',p:1,k:['回生'],fx:{t:'P_BLESS'}},
+ kushinada:{n:'クシナダ',g:'櫛',p:2,k:['回生'],fx:{t:'P_HEAL',n:1}},
  izanagi:{n:'イザナギ',g:'凪',p:5,k:[],fx:{t:'P_REVIVE'}},
  izanami:{n:'イザナミ',g:'冥',p:5,k:[],fx:{t:'D_STEAL',n:5}},
  okuninushi:{n:'オオクニヌシ',g:'国',p:6,k:['回生'],fx:{t:'D_HEAL',n:2}},
