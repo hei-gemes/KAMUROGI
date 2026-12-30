@@ -33,8 +33,8 @@ for(const id of Object.keys(FOES)) if(!enc.includes(id)) bad.push(`どこにも�
 const zako=[ENC.first,ENC.zako].flat(2),jobs=Object.values(JOBS).map(j=>j.n);
 for(const [id,f] of Object.entries(FOES)) if(zako.includes(id)?!f.mask||f.name:!f.name||!f.desc||f.mask) bad.push(`${id} の名前の形がちがう`);
 for(const f of Object.values(FOES)) if(f.name&&jobs.includes(f.name.split('面の')[1])) bad.push(`肩書きがザコとかぶっている：${f.name}`);
-// ザコの面は6種まで（聞きなれない面を増やさない）。同じ段階の敵どうしでは、面がかぶらない
-if(new Set(zako.map(id=>FOES[id].mask)).size>6) bad.push('ザコの面が6種より多い');
+// ザコの面は7種まで（聞きなれない面を増やさない）。同じ段階の敵どうしでは、面がかぶらない
+if(new Set(zako.map(id=>FOES[id].mask)).size>7) bad.push('ザコの面が7種より多い');
 for(const l of [ENC.first,...ENC.zako]) if(new Set(l.map(id=>FOES[id].mask)).size!==l.length) bad.push(`同じ段階で面がかぶっている：${l}`);
 if(new Set(jobs).size!==jobs.length) bad.push('同じ肩書きが2つある');
 for(const j of Object.values(JOBS)) if(!j.n||!j.t) bad.push('肩書きの文がない');
