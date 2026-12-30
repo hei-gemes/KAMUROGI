@@ -29,6 +29,7 @@ function kwStop(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>{ con
 // c を封じている相手の札（seal＝封じた札の番号）。封じた側が場を離れたり、どちらかが奪われて同じ側になったりしたら、自然に解ける
 function sealer(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>o.seal===c.u&&!o.nul):undefined; }
 // c を守っている自分の場の札（bless＝守る札の番号。クシナダ）。どちらかが場を離れたり、奪われて別の側になったりしたら、自然に解ける
+const BLESS=['幻影','回生'];
 function blesser(c){ const sk=ctrlOf(c); return sk?G[sk].field.find(o=>o.bless===c.u&&!o.nul):undefined; }
 // c にキーワード k を使わせない相手の札（アマテラス・タケミカヅチ）
 function banStop(c,k){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>{ const f=fxOf(o); return f&&f.ban===k; }):undefined; }
@@ -51,7 +52,7 @@ function kwOf(c){
   if(!g||f.t==='S_LEAD'&&pw(c)>f.n) continue;
   for(const x of g) if(!k.includes(x)&&!add.includes(x)) add.push(x);
  }
- if(!k.includes('幻影')&&!add.includes('幻影')&&blesser(c)) add.push('幻影');
+ if(blesser(c)) for(const x of BLESS) if(!k.includes(x)&&!add.includes(x)) add.push(x);
  return k.concat(add).filter(x=>!banStop(c,x));
 }
 const has=(c,k)=>kwOf(c).includes(k);

@@ -214,7 +214,7 @@ async function onPlay(sk,c){
    render();
    const t=await pick(sk,sk==='p'?cs:[aiBless(cs,sk)],`「${n}」：守る自分の札を選ぼう`,'この札を守る');
    c.bless=t.u; after=()=>echo(t.u);
-   say(`「${n}」：「${C[t.id].n}」に、幻影を与えた`);
+   say(`「${n}」：「${C[t.id].n}」に、幻影と回生を与えた`);
   }
   else say(`「${n}」：守る札がない`);
  }

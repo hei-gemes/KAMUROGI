@@ -113,11 +113,11 @@ async function support(){
  T.setRUN(null);
  const g0=()=>{ const g=game(); T.set(g); return g; };
  const princess=g=>{ const id=card('p',1,['回生'],{t:'P_BLESS'}).id,k=T.mk(id,'p'); g.p.field.pop(); g.p.hand=[k]; return k; };
- // 加護：選んだ札だけが幻影を持ち、クシナダが場を離れるか、選んだ札が奪われると終わる
- { const g=g0(),big=card('p',8,['回生']),mid=card('p',5,[]),k=princess(g);
+ // 加護：選んだ札だけが幻影と回生を持ち、クシナダが場を離れるか、選んだ札が奪われると終わる
+ { const g=g0(),big=card('p',8,[]),mid=card('p',5,[]),k=princess(g);
   T.ask=async(m,d)=>{ assert.equal(m,'target'); assert.ok(!d.cs.includes(k.u)); return big.u; };
   await T.doPlay('p',k.u);
-  assert.ok(T.has(big,'幻影')&&!T.has(mid,'幻影')&&!T.has(k,'幻影'));
+  assert.ok(T.has(big,'幻影')&&T.has(big,'回生')&&!T.has(mid,'幻影')&&!T.has(k,'幻影'));
   await T.kill([big]); assert.ok(big.ex&&g.p.field.includes(big));
   g.p.field.splice(g.p.field.indexOf(big),1); g.e.field.push(big); assert.ok(!T.has(big,'幻影'));
   g.e.field.pop(); g.p.field.push(big); assert.ok(T.has(big,'幻影'));
