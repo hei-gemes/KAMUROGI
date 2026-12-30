@@ -71,8 +71,8 @@ function startBattle(saved){
  const st=FOES[RUN.foe],who=foeWho();
  uid=0; UI.menu=null;
  const b=saved||{turn:charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
- // carry＝前の戦いで残した憑依（人魂の提灯）。手放していたら引き継がない
- const carry=!!RUN.carry&&charmOn('chochin'),pl=3+(RUN.warm?1:0),pb=2+(carry?1:0);
+ // carry＝前の戦いで残した憑依（人魂の瓢箪）。手放していたら引き継がない
+ const carry=!!RUN.carry&&charmOn('hyotan'),pl=3+(RUN.warm?1:0),pb=2+(carry?1:0);
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  // rest＝デッキのうち、この戦いでは使わない札
  const rest=RUN.deck.slice();
@@ -84,7 +84,7 @@ function startBattle(saved){
  refill(G.p); refill(G.e);
  hideScreen();
  UI.mode='wait';
- if(carry) say('お守り「人魂の提灯」：この戦いは、憑依が1回多い');
+ if(carry) say('お守り「人魂の瓢箪」：この戦いは、憑依が1回多い');
  say(`${saved?'（続きから）':''}${who.name}との勝負！先攻は${nm(G.turn)}`);
  render();
  // ボス戦は、名前が大きく出おわってから始める

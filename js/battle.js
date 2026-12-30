@@ -475,9 +475,9 @@ async function finishBattle(){
  G.by=null;
  say(`決着：${endWhy(G)}`,true);
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
- // 人魂の提灯：残した憑依を、1回分だけ次の戦いへ引き継ぐ
- RUN.carry=win&&charmOn('chochin')&&G.p.bugs>0;
- if(RUN.carry) say('お守り「人魂の提灯」：残した憑依を、次の戦いに1回だけ引き継ぐ');
+ // 人魂の瓢箪：残した憑依を、1回分だけ次の戦いへ引き継ぐ
+ RUN.carry=win&&charmOn('hyotan')&&G.p.bugs>0;
+ if(RUN.carry) say('お守り「人魂の瓢箪」：残した憑依を、次の戦いに1回だけ引き継ぐ');
  render();
  if(win){ const m=$('#mid'); spark('win',{x:m.offsetWidth/2,y:m.offsetTop+m.offsetHeight/2,w:200,h:60}); }
  // 結果はすぐセーブする（勝敗の演出中に閉じても、戦いをやり直せないように）
