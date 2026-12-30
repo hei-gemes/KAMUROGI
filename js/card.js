@@ -138,16 +138,17 @@ const iconR=n=>Math.min(MINI.icon.r,(CARD_W-28-10*(n-1))/n/2);
 function kwIconSVG(k,cx,r){
  return `<g class="ki"><circle cx="${cx}" cy="${MINI.icon.y}" r="${r}"/><text x="${cx}" y="${MINI.icon.y}" font-size="${(r*56/46).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(KW[k])}</text></g>`;
 }
-function fxIconSVG(f,r){
+// off＝「常時」の効果が、相手の一つ目小僧などに止められている（印をうすくする）
+function fxIconSVG(f,r,off){
  const x=CARD_W-14-r*2,y=MINI.icon.y-r;
- return `<g class="fi"><rect x="${x}" y="${y}" width="${r*2}" height="${r*2}" rx="12"/><text x="${x+r}" y="${MINI.icon.y}" font-size="${(r*54/46).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(TRG[f.t[0]])}</text></g>`;
+ return `<g class="fi${off?' off':''}"><rect x="${x}" y="${y}" width="${r*2}" height="${r*2}" rx="12"/><text x="${x+r}" y="${MINI.icon.y}" font-size="${(r*54/46).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(TRG[f.t[0]])}</text></g>`;
 }
 // 描き直し（relayoutCards）でも同じ姿になるように、今のキーワードと、効果が使えるかを書いておく
-const nowAttr=d=>` data-k="${d.k.join(' ')}"${d.fx?'':' data-nofx="1"'}`;
+const nowAttr=d=>` data-k="${d.k.join(' ')}"${d.fx?'':' data-nofx="1"'}${d.off?' data-off="1"':''}`;
 function miniSVG(id,d,value,up){
  const S=2.4,p=powerLayout(value,S),sl=MINI.seal;
  const r=iconR(d.k.length+(d.fx?1:0));
- const icons=d.k.map((k,i)=>kwIconSVG(k,14+r+i*(r*2+10),r)).join('')+(d.fx?fxIconSVG(d.fx,r):'');
+ const icons=d.k.map((k,i)=>kwIconSVG(k,14+r+i*(r*2+10),r)).join('')+(d.fx?fxIconSVG(d.fx,r,d.off):'');
  return `<svg class="card-text mini" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true" data-id="${id}" data-v="${esc(value)}"${up?' data-up="1"':''} data-mini="1"${nowAttr(d)}>`
   +`<rect class="ofr" x="2" y="2" width="356" height="500" rx="9"/>`
   +`<rect class="sl" x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.w}" rx="10"/><rect class="sl-in" x="${sl.x+10}" y="${sl.y+10}" width="${sl.w-20}" height="${sl.w-20}" rx="5"/>`
@@ -173,6 +174,6 @@ function cardTextSVG(id,d,value,up){
 function relayoutCards(){
  document.querySelectorAll('svg.card-text[data-id]').forEach(el=>{
   const id=el.dataset.id;
-  if(regCard(id)) el.outerHTML=(el.dataset.mini?miniSVG:cardTextSVG)(id,{...C[id],k:el.dataset.k.split(' ').filter(Boolean),fx:el.dataset.nofx?undefined:C[id].fx},el.dataset.v,!!el.dataset.up);
+  if(regCard(id)) el.outerHTML=(el.dataset.mini?miniSVG:cardTextSVG)(id,{...C[id],k:el.dataset.k.split(' ').filter(Boolean),fx:el.dataset.nofx?undefined:C[id].fx,off:!!el.dataset.off},el.dataset.v,!!el.dataset.up);
  });
 }

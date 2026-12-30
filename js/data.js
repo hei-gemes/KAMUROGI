@@ -261,7 +261,7 @@ function fxText(f){
   A_DIS:`攻撃：相手は手札をランダムに${n}枚捨てる`,
   A_SWEEP_LE:`攻撃：相手のパワー${n}以下の札をすべて破壊`,
   A_KILL_RND:'攻撃：相手の札をランダムに1枚破壊',
-  A_COPY:'攻撃：相手の札1枚を選び、自分の手番中は同じパワーと能力に化けれる',
+  A_COPY:'攻撃：相手の札1枚を選び、自分の手番中は同じパワーと能力に化けられる',
   D_DIS:`討死：相手は手札をランダムに${n}枚捨てる`,
   D_KILL:'討死：相手の札1枚を選んで破壊',
   D_STEAL:`討死：相手のパワー${n}以下の札を2枚まで選んで奪う`,
@@ -287,6 +287,20 @@ function fxText(f){
   S_SUN:n?`自分の場のほかの札はパワー+${n}、さらに回生を持つ`:'自分の場のほかの札は回生を持つ',
   S_MOON:'自分の場のほかの札は幻影を持つ'
  })[f.t];
+}
+
+// 効果の補足（札をタップしたときの説明にだけ、小さく出す。札そのものには書かない）
+const FX_NOW='パワーは、増えた分もふくむ今の数字で見る';
+function fxNote(f){
+ if(!f) return '';
+ const out=[],t=f.t;
+ if(['P_STEAL_LE','P_STEAL_MIN','D_STEAL','D_TAKE'].includes(t)) out.push('奪った札の、召喚の効果は出ない');
+ if(t==='P_REVIVE'||t==='P_ROB') out.push('出した札の、召喚の効果も出る');
+ if(['P_DIS','A_DIS','A_BLOCKED_DIS','D_DIS','P_SNATCH'].includes(t)) out.push('相手は、減った手札をすぐ山札から5枚まで引き直す（そのぶん山札が減る）');
+ if(t==='D_NULL') out.push('無効は、その札が場を離れるまで続く');
+ if(t==='S_NOSTAND') out.push('おたがいの場にあると、両方の「常時」が止まる。ただし、この効果どうしは止め合わない');
+ if(['P_KILL_GE','P_KILL_LE','P_KILL_MAX','P_STEAL_LE','P_STEAL_MIN','P_SWEEP_LE','P_SWEEP_GE','A_SWEEP_LE','D_STEAL','S_NOATK_LE','S_NOKW','S_LEAD'].includes(t)) out.push(FX_NOW);
+ return out.map(x=>x+'。').join('');
 }
 
 // 演出に使う絵（img/fx/）。差し替えるときは、画像を置いて、ここの名前を変える（背景は透明にする）
