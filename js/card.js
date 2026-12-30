@@ -1,6 +1,6 @@
 // 札の見た目（和風カード共通レイアウト）
 //   大きい札（.big）は3枚を重ねて表示する（小さい札は cardFace の mini を参照）：
-//     1. いちばん下：キャラクターのイラスト（img/cards/<id>.webp。まだない札は仮の漢字）
+//     1. いちばん下：キャラクターのイラスト（img/cards/<id>.webp、小さい札は <id>-s.webp。まだない札は仮の漢字）
 //     2. まんなか　：全キャラ共通の枠 img/card_frame.svg（朱印・御札・下の情報欄）
 //     3. いちばん上：パワー・名前・振り仮名・キーワード・効果の文字（ゲームのデータから毎回作る）
 //   座標はすべて 360×504 基準（card_frame.svg と同じ viewBox）。札の大きさは .cd の幅だけで変わり、
@@ -126,7 +126,7 @@ function fxLayout(body){
 //   （くわしくはタップしたときの説明や、虫眼鏡の大きな表示で見る）
 function cardFace(id,d,value,up,mini){
  const art=ART.includes(baseId(id))
-  ?`<img class="card-art" src="img/cards/${baseId(id)}.webp" alt="" draggable="false" decoding="async">`
+  ?`<img class="card-art" src="img/cards/${baseId(id)}${mini?'-s':''}.webp" alt="" draggable="false" decoding="async">`
   :`<svg class="card-art ph" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true"><text x="180" y="${mini?236:262}" text-anchor="middle" dominant-baseline="central" font-size="150">${esc(d.g)}</text></svg>`;
  if(mini) return art+miniSVG(id,d,value,up);
  return art+`<img class="card-frame" src="img/card_frame.svg" alt="" draggable="false">`+cardTextSVG(id,d,value,up);
