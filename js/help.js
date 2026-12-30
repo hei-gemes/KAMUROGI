@@ -32,8 +32,8 @@ const RULES=[
  ['自分の番にできること',()=>fig(326,216,`<div class="hp"><span class="slot"></span>${arw('up')}${hc('nekomata','sel')}<b>手札から1枚出す</b></div><em class="or">どちらか<br>1つ</em><div class="hp"><span class="hl2">${sealOf('e')}${dotsOf(3,3,'e')}</span>${arw('up')}${hc('ushioni')}<b>場の札で攻撃する</b></div>`)
   +'<p>どちらか1つをすると、相手の番になります。</p><p>何もできないと負けです（手札がなく、場の札がどれも攻撃できないときも）。</p>'],
  ['攻撃とブロック',()=>fig(326,284,`<div class="hd3"><span>攻める札</span><span>守る側</span></div>
-<div class="hb">${hc('ushioni')}${arw()}${hc('kappa','dead')}<p><b>7 対 3</b>パワーの低い方が破壊される</p></div>
-<div class="hb">${hc('nekomata','dead')}${arw()}${hc('izanagi','dead')}<p><b>5 対 5</b>同じなら両方とも破壊される</p></div>
+<div class="hb">${hc('ushioni')}${arw()}${hc('kappa','dead')}<p><b>${C.ushioni.p} 対 ${C.kappa.p}</b>パワーの低い方が破壊される</p></div>
+<div class="hb">${hc('tamamo','dead')}${arw()}${hc('tamuramaro','dead')}<p><b>${C.tamamo.p} 対 ${C.tamuramaro.p}</b>同じなら両方とも破壊される</p></div>
 <div class="hb">${hc('ushioni')}${arw()}<span class="lf">${dotsOf(2,3,'e')}</span><p><b>ブロックしない</b>ライフが1減る</p></div>`,'col')
   +'<p>攻撃されたら、自分の場の札1枚でブロックするかを選べます。</p>'],
  ['憑依（ひょうい）',()=>fig(326,196,`<div class="hp"><i class="stp">1</i>${hc('ushioni')}<b>相手が札を<br>出した瞬間に</b></div>${arw()}<div class="hp"><i class="stp">2</i><span class="poss">${bugsOf(2,2)}${arw('dn')}${bugsOf(1,2)}</span><b>憑依を1回<br>使うと</b></div>${arw()}<div class="hp"><i class="stp">3</i>${hc('ushioni','stolen')}<b>あなたの場に<br>出せる</b></div>`)
@@ -41,7 +41,7 @@ const RULES=[
  ['札のえらびかた',()=>fig(390,274,`<div class="sheet on">${zoomCardHTML(def('nekomata'))}<div class="sx"><h3>${C.nekomata.n}</h3>${infoHTML(def('nekomata'))}<div class="btns"><span class="btn">この札を出す</span></div></div></div>${no(1,8,4)}${no(2,140,196)}${no(3,300,206)}`)
   +nums([['札をタップ','すると、名前と効果が出ます'],['虫眼鏡','で、札を大きく見られます'],['赤いボタン','を押すまでは決まりません。外側をタップすると閉じます']])],
  ['そのほか',()=>fig(390,178,`<div class="fld p two">${['nekomata','ushioni','kappa','ittan','raiko','gaki'].map((id,i)=>hc(id,i===1?'stolen':'')).join('')}</div>`)
-  +`<ul><li>場に出せるのは${FIELD_MAX}枚まで。6枚目からは2段に並びます</li><li>「奪」の印は、奪って（奪われて）場にいる札です</li><li>⚙や持ち物を開いているあいだは、戦いも止まります</li></ul>`]
+  +`<ul><li>場に出せるのは${FIELD_MAX}枚まで。6枚目からは2段に並びます</li><li>「奪」の印は、奪って（奪われて）場にいる札です</li><li>「パワー4以下」などの効果は、増えた分もふくむ今の数字で決まります</li><li>手札を捨てさせても、相手は山札からすぐ引き直します。そのぶん山札が減ります</li><li>札の効果で奪った札は、召喚の効果が出ません（憑依で奪ったときは出ます）</li><li>⚙や持ち物を開いているあいだは、戦いも止まります</li></ul>`]
 ];
 
 /* ---------- アイコン ---------- */
@@ -63,7 +63,7 @@ const ICONS=[
   ].map(([k,p])=>row(p,iconKW(k)+k,KWD[k])).join('')],
  ['四角：効果が出るとき',()=>[
    ['yatagarasu','場に出たとき'],['gaki','攻撃したとき（ブロックが決まる前）'],['izanami','破壊されたとき（回生で復活するときも）'],['uzume','場にいるあいだずっと']
-  ].map(([id,d])=>{ const t=C[id].fx.t[0]; return row(hc(id),iconFX(t)+TRGN[t],`${d}<small>例：${C[id].n}「${fxParts(C[id].fx).body}」</small>`); }).join('')]
+  ].map(([id,d])=>{ const t=C[id].fx.t[0]; return row(hc(id),iconFX(t)+TRGN[t],`${d}<small>例：${C[id].n}「${fxParts(C[id].fx).body}」</small>`); }).join('')+'<p>場の札の「常」の印がうすいときは、一つ目小僧の力で、効果が止まっています。</p>']
 ];
 const HELP={rules:RULES,kw:ICONS};
 function helpTab(m){

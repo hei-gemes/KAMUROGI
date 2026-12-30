@@ -160,6 +160,8 @@ function extreme(field,dir){
  const best=Math.max(...field.map(x=>pw(x)*dir));
  return field.filter(x=>pw(x)*dir===best);
 }
+// 回復したあとの文。from＝回復する前のライフ。上限（5）なら増えない
+const healSay=(n,sk,from)=>G[sk].life>from?`「${n}」：${nm(sk)}のライフ+${G[sk].life-from}`:`「${n}」：${nm(sk)}のライフは最大なので、増えない`;
 async function onPlay(sk,c){
  const f=C[c.id].fx;
  if(f&&f.sac) await paySac(sk,c,f.sac);
@@ -168,7 +170,7 @@ async function onPlay(sk,c){
  await burst(n,fxText(f),c.u,'fx');
  let after=null; // 最後に画面を描いたあとの演出
  if(f.t==='P_DMG'){ say(`「${n}」：${nm(ok)}のライフ-${f.n}`); await shoot(spotOf(c.u),ok); hurt(ok,f.n); }
- else if(f.t==='P_HEAL'){ const from=s.life; s.life=Math.min(5,s.life+f.n); after=()=>lifeGain(sk,from); say(`「${n}」：${nm(sk)}のライフ+${f.n}`); }
+ else if(f.t==='P_HEAL'){ const from=s.life; s.life=Math.max(from,Math.min(5,from+f.n)); if(s.life>from) after=()=>lifeGain(sk,from); say(healSay(n,sk,from)); }
  else if(f.t==='P_EVEN'){
   const up=Math.min(5,o.life)-s.life;
   if(up>0){ const from=s.life; s.life+=up; after=()=>lifeGain(sk,from); say(`「${n}」：${nm(sk)}のライフ+${up}`); }
@@ -384,8 +386,8 @@ async function kill(list,by){
   if(f&&f.t==='D_HEAL'){
    await last(c,f);
    const s=G[sk],from=s.life; s.life=Math.min(5,s.life+f.n);
-   say(`「${C[c.id].n}」：${nm(sk)}のライフ+${s.life-from}`);
-   render(); lifeGain(sk,from); await beat(700);
+   say(healSay(C[c.id].n,sk,from));
+   render(); if(s.life>from) lifeGain(sk,from); await beat(700);
   }
   if(f&&f.t==='D_DIS'){
    await last(c,f);
@@ -436,13 +438,13 @@ async function attack(sk,a){
     if(G.over||!s.field.includes(a)) break;
    }
   }
-  let b=null;
+  let b=null,hunted=false;
   if(has(a,'奇襲')&&o.field.length){
    if(sk==='p'){ // free＝幻影などで、指名しなければ誰にもブロックされない（直接攻撃になる）
     const free=!blockersOf(a).length;
     const v=await ask('hunt',{cs:o.field.map(c=>c.u),free,sneak:has(a,'幻影'),prompt:free?'奇襲：戦う相手を選ぶか、幻影で直接攻撃しよう':'奇襲：戦う相手を選べる'}); b=v?o.field.find(c=>c.u===v):null; }
    else b=aiHunt(a,n);
-   if(b){ say(`奇襲！「${C[b.id].n}」を指名した`); await burst('奇襲',`「${C[b.id].n}」を指名して戦わせる`,a.u,'kw',null,b.u); }
+   if(b){ hunted=true; say(`奇襲！「${C[b.id].n}」を指名した`); await burst('奇襲',`「${C[b.id].n}」を指名して戦わせる`,a.u,'kw',null,b.u); }
   }
   if(!b){
    const el=blockersOf(a);
@@ -455,7 +457,7 @@ async function attack(sk,a){
   G.by=ok;
   if(!b){ say(`${nm(ok)}はブロックしない。ライフ-1`); render(); await hitStop(a.u,$(`#${ok}bar .dots`),{p:pw(a),red:n===2}); hurt(ok,1); render(); await beat(800); }
   else {
-   say(`「${C[b.id].n}」（パワー${pw(b)}）がブロック！`); render(); await beat(700); G.by=sk;
+   say(hunted?`「${C[b.id].n}」（パワー${pw(b)}）と戦う！`:`「${C[b.id].n}」（パワー${pw(b)}）がブロック！`); render(); await beat(700); G.by=sk;
    if(f&&f.t==='A_BLOCKED_DIS'){ await burst(C[a.id].n,fxText(f),a.u,'fx'); discard(C[a.id].n,ok,f.n); render(); await beat(700); }
    await fight(a,b,n===2);
   }

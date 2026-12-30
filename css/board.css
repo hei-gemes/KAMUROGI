@@ -55,6 +55,7 @@
 .card-text .ki circle{fill:#f3e6cb;stroke:#922d29;stroke-width:5}
 .card-text .ki text{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;fill:#382d26}
 .card-text .fi rect{fill:#922d29;stroke:#efd1a0;stroke-width:4}
+.card-text .fi.off{opacity:.4}
 .card-text .fi text{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700;fill:#fff0d2}
 .ico{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;vertical-align:-5px;font-weight:700;font-size:12px;line-height:1}
 .ico.ik{border-radius:50%;background:#f3e6cb;color:#382d26;box-shadow:inset 0 0 0 2px #922d29;font-family:"Noto Serif JP","Hiragino Mincho ProN",serif}
@@ -104,6 +105,7 @@
 .kl li{margin-bottom:4px}
 .kl b{display:inline-block;background:var(--wa);color:var(--ink);border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px}
 .fx{margin:0 0 12px;font-size:14px}
+.fxn{margin:-8px 0 12px;font-size:12px;line-height:1.5;opacity:.75}
 .sx .btns{justify-content:flex-start}
 .modal{position:absolute;inset:0;z-index:50;background:#08060573;display:none;place-items:center;padding:16px}
 .modal.on{display:grid}
@@ -115,6 +117,7 @@
 .box h2{margin:0 0 6px;font:400 26px/1.2 "Yuji Syuku",serif}
 .box .cd{margin:14px auto 10px;cursor:default}
 .box .fx{margin:0 0 6px}
+.box .fxn{margin:-2px 0 6px}
 .box.tx{text-align:left}
 .box.tx h3{font-size:15px;margin:14px 0 4px;color:var(--shu2)}
 .box.tx p,.box.tx li{font-size:14px;margin:0 0 4px}
