@@ -28,6 +28,12 @@ function fxOf(c){
 function kwStop(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>{ const f=fxOf(o); return f&&f.t==='S_NOKW'&&pw(c)<=f.n; }):undefined; }
 // c を封じている相手の札（seal＝封じた札の番号）。封じた側が場を離れたり、どちらかが奪われて同じ側になったりしたら、自然に解ける
 function sealer(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>o.seal===c.u&&!o.nul):undefined; }
+// c を守っている自分の場の札（bless＝守る札の番号。クシナダ）。どちらかが場を離れたり、奪われて別の側になったりしたら、自然に解ける
+function blesser(c){ const sk=ctrlOf(c); return sk?G[sk].field.find(o=>o.bless===c.u&&!o.nul):undefined; }
+// c にキーワード k を使わせない相手の札（アマテラス・タケミカヅチ）
+function banStop(c,k){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>{ const f=fxOf(o); return f&&f.ban===k; }):undefined; }
+// 相手の札の効果で選べる札だけを残す（S_WARD の札は選ばれない。憑依・奇襲と、「すべて」「ランダム」の効果はふせげない）
+const aimable=cs=>cs.filter(c=>(fxOf(c)||{}).t!=='S_WARD');
 // 札が今もっているキーワード（もとのキーワード＋場の札からもらった分）
 function kwOf(c){
  const k=C[c.id].k,sk=ctrlOf(c);
@@ -45,7 +51,8 @@ function kwOf(c){
   if(!g||f.t==='S_LEAD'&&pw(c)>f.n) continue;
   for(const x of g) if(!k.includes(x)&&!add.includes(x)) add.push(x);
  }
- return add.length?k.concat(add):k;
+ if(!k.includes('幻影')&&!add.includes('幻影')&&blesser(c)) add.push('幻影');
+ return k.concat(add).filter(x=>!banStop(c,x));
 }
 const has=(c,k)=>kwOf(c).includes(k);
 

@@ -5,14 +5,16 @@
 function fxVal(f,sk){
  if(!sk) return 2;
  const o=G[opp(sk)],s=G[sk];
+ const aim=aimable(o.field); // 相手の場の札のうち、効果で選べる札
  const best=cs=>cs.length?Math.max(...cs.map(x=>val(x))):0;
  switch(f.t){
   case 'P_DMG': return 3+(o.life<=f.n?30:0);
   case 'P_HEAL': return s.life<=1?3:1.5;
   case 'P_EVEN': return Math.max(0,Math.min(5,o.life)-s.life)*2;
   case 'P_DIS': return o.hand.length?1.5:0;
-  case 'P_SEAL': return Math.max(0,...o.field.map(x=>kwOf(x).length))*2;
-  case 'P_FEW': return s.field.length+1<o.field.length?2+best(o.field)*0.8:0;
+  case 'P_SEAL': return Math.max(0,...aim.map(x=>kwOf(x).length))*2;
+  case 'P_FEW': return aim.length&&s.field.length+1<o.field.length?2+best(aim)*0.8:0;
+  case 'P_BLESS': return s.field.some(x=>C[x.id].fx!==f)?3:0;
   case 'P_SWAP': return Math.max(-4,(o.life-s.life)*2.5);
   case 'P_SNATCH': return o.hand.length?4*f.n:0;
   case 'P_SELF': return s.life<=f.n?-30:-3;
@@ -21,11 +23,11 @@ function fxVal(f,sk){
   case 'P_RECALL': return s.disc.length?2:0;
   case 'P_RECALL_ALL': return Math.min(7,s.disc.length)*0.8;
   case 'P_EXTRA': return s.hand.length&&!s.field.some(x=>C[x.id].fx!==f)?3.5:0;
-  case 'P_KILL_GE': { const cs=o.field.filter(x=>pw(x)>=f.n); return cs.length?2+best(cs)*0.8:0; }
-  case 'P_KILL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?1+best(cs)*0.8:0; }
-  case 'P_STEAL_LE': { const cs=o.field.filter(x=>pw(x)<=f.n); return cs.length?best(cs)*1.4:0; }
-  case 'P_KILL_MAX': return o.field.length?2+best(extreme(o.field,1))*0.8:0;
-  case 'P_STEAL_MIN': return o.field.length?best(extreme(o.field,-1).filter(x=>pw(x)<=f.n))*1.4:0;
+  case 'P_KILL_GE': { const cs=aim.filter(x=>pw(x)>=f.n); return cs.length?2+best(cs)*0.8:0; }
+  case 'P_KILL_LE': { const cs=aim.filter(x=>pw(x)<=f.n); return cs.length?1+best(cs)*0.8:0; }
+  case 'P_STEAL_LE': { const cs=aim.filter(x=>pw(x)<=f.n); return cs.length?best(cs)*1.4:0; }
+  case 'P_KILL_MAX': return aim.length?2+best(extreme(aim,1))*0.8:0;
+  case 'P_STEAL_MIN': return aim.length?best(extreme(aim,-1).filter(x=>pw(x)<=f.n))*1.4:0;
   case 'P_EAT': { const cs=s.field.filter(x=>C[x.id].fx!==f); return cs.length?Math.max(...cs.map(x=>pw(x)*0.5-val(x)*0.6)):0; }
   case 'P_SWEEP_LE': return o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+val(x)*0.8,0);
   case 'P_SWEEP_GE': return o.field.filter(x=>pw(x)>=f.n).reduce((t,x)=>t+val(x)*0.8,0);
@@ -36,15 +38,18 @@ function fxVal(f,sk){
   case 'A_BLOCKED_DIS': return 1;
   case 'A_SWEEP_LE': return 2;
   case 'A_KILL_RND': return 5;
-  case 'A_COPY': return 1+Math.max(0,best(o.field)-5)*0.5;
+  case 'A_COPY': return 1+Math.max(0,best(aim)-5)*0.5;
   case 'D_DIS': return 1;
+  case 'D_HEAL': return s.life<=1?3:1.5;
   case 'D_DMG': return 2+(o.life<=f.n?3:0);
   case 'D_KILL': return 2.5;
-  case 'D_STEAL': return 1+Math.min(2,o.field.filter(x=>pw(x)<=f.n).length)*1.5;
+  case 'D_STEAL': return 1+Math.min(2,aim.filter(x=>pw(x)<=f.n).length)*1.5;
   case 'D_NULL': return 2;
   case 'D_TAKE': return 3;
   case 'S_NOATK_LE': return 1+o.field.filter(x=>pw(x)<=f.n).length*1.5;
   case 'S_NOKW': return 1.5+o.field.filter(x=>pw(x)<=f.n).reduce((t,x)=>t+C[x.id].k.length,0)*1.5;
+  case 'S_BAN': return 1;
+  case 'S_WARD': return 1.5;
   case 'S_NOSTAND': return 1+o.field.filter(x=>C[x.id].fx&&C[x.id].fx.t[0]==='S').length*2;
   case 'S_LEAD': return 1+s.field.filter(x=>pw(x)<=f.n&&C[x.id].fx!==f).length*2.5;
   case 'S_LAST': return s.life===1?f.n+2:s.life===2?2:1;
@@ -69,6 +74,9 @@ function val(c,sk){
  if(c.nul) return v;
  for(const k of d.k) v+=({修羅:2,奇襲:1.5,祟り:d.p<=4?3:2,幻影:2,回生:c.ex?0:1.5})[k];
  if(d.fx&&!spent(c,d.fx)) v+=fxVal(d.fx,sk)-(d.fx.sac&&sk?0.5*d.fx.sac:0);
+ // 相手に使わせないキーワードを、相手の場の札がいくつ持っているか
+ if(d.fx&&d.fx.ban&&sk) v+=G[opp(sk)].field.filter(x=>C[x.id].k.includes(d.fx.ban)).length*1.5;
+ if(c.bless&&ctrlOf(c)&&G[ctrlOf(c)].field.some(x=>x.u===c.bless)) v+=3;
  return v;
 }
 function aiSteal(c){
@@ -96,10 +104,12 @@ function aiOutcome(a,b){
 }
 // 身代わりになるか：回生で復活できるか、守る札のほうが価値が高いとき
 const aiGuard=(c,g,sk)=>has(g,'回生')&&!g.ex||val(c,sk)>val(g,sk);
+// クシナダが守る札：いちばん価値の高い札。もう幻影を持っている札は、あとまわし
+const aiBless=(cs,sk)=>{ const w=x=>val(x,sk)-(has(x,'幻影')?5:0); return cs.reduce((b,x)=>w(x)>w(b)?x:b); };
 // 化ける相手（攻撃の点数がいちばん高くなる札）。化けないほうがよければ null
 function aiCopy(a){
  let best=null,bs=atkScore(a,true);
- for(const t of G[opp(ctrlOf(a))].field){
+ for(const t of aimable(G[opp(ctrlOf(a))].field)){
   mask(a,t.id);
   const s=atkScore(a,true);
   unmask(a);

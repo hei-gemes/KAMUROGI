@@ -108,6 +108,43 @@ async function rebirth(){
   assert.deepEqual([g.p.field.length,g.e.field.length],[0,2]); assert.equal(g.p.life,3); assert.equal(g.e.life,3); }
 }
 
+// クシナダの加護、キーワードを封じる札、効果に選ばれない札
+async function support(){
+ T.setRUN(null);
+ const g0=()=>{ const g=game(); T.set(g); return g; };
+ const princess=g=>{ const id=card('p',1,['回生'],{t:'P_BLESS'}).id,k=T.mk(id,'p'); g.p.field.pop(); g.p.hand=[k]; return k; };
+ // 加護：選んだ札だけが幻影を持ち、クシナダが場を離れるか、選んだ札が奪われると終わる
+ { const g=g0(),big=card('p',8,['回生']),mid=card('p',5,[]),k=princess(g);
+  T.ask=async(m,d)=>{ assert.equal(m,'target'); assert.ok(!d.cs.includes(k.u)); return big.u; };
+  await T.doPlay('p',k.u);
+  assert.ok(T.has(big,'幻影')&&!T.has(mid,'幻影')&&!T.has(k,'幻影'));
+  await T.kill([big]); assert.ok(big.ex&&g.p.field.includes(big));
+  g.p.field.splice(g.p.field.indexOf(big),1); g.e.field.push(big); assert.ok(!T.has(big,'幻影'));
+  g.e.field.pop(); g.p.field.push(big); assert.ok(T.has(big,'幻影'));
+  await T.kill([k]); assert.ok(T.has(big,'幻影'),'回生で復活したクシナダは守りつづける');
+  await T.kill([k]); assert.ok(!g.p.field.includes(k)&&!T.has(big,'幻影')); }
+ // 場にほかの札がなければ、何も選ばない
+ { const g=g0(),k=princess(g); T.ask=async()=>assert.fail('選ぶ札はないはず'); await T.doPlay('p',k.u); assert.ok(!k.bless); }
+ // 封じる札：相手だけに効く。もらったキーワードも使えない。一つ目小僧がいると止まる
+ { const g=g0(),own=card('e',3,['幻影','回生']),x=card('p',3,['幻影','回生']),y=card('p',2,[]); card('p',5,[],{t:'S_MOON'}); const sun=card('e',8,[],{t:'S_SUN',n:0,ban:'幻影'});
+  assert.ok(T.has(own,'幻影')&&!T.has(x,'幻影')&&T.has(x,'回生')&&!T.has(y,'幻影'));
+  const b=card('e',9,[],{t:'S_BAN',ban:'回生'}); assert.ok(!T.has(x,'回生')&&T.has(own,'回生'));
+  await T.kill([x]); assert.ok(!g.p.field.includes(x),'回生を封じたのに復活した');
+  card('p',1,[],{t:'S_NOSTAND'}); assert.ok(T.has(y,'幻影')&&!T.fxOf(sun)&&!T.fxOf(b)); }
+ // 選ばれない札：選ぶ効果の候補に出ない。「すべて」の効果と奇襲は受ける
+ for(const [t,n] of [['P_KILL_LE',9],['P_KILL_GE',1],['P_KILL_MAX'],['P_STEAL_LE',9],['P_STEAL_MIN',9],['P_SEAL'],['P_FEW']]) for(const only of [true,false]){
+  const g=g0(),w=card('e',t==='P_STEAL_MIN'?2:7,['修羅'],{t:'S_WARD'}),o=[]; if(!only) o.push(card('e',5,['修羅']),card('e',5,['修羅'])); else card('e',5,[],{t:'S_WARD'});
+  const id=card('p',4,[],{t,n}).id; g.p.field.pop(); const c=T.mk(id,'p'); g.p.hand=[c]; let asked=0;
+  T.ask=async(m,d)=>{ asked++; assert.deepEqual([...d.cs].sort(),o.map(x=>x.u).sort(),t); return d.cs[0]; };
+  await T.doPlay('p',c.u);
+  assert.equal(asked,only?0:1,t); assert.ok(g.e.field.includes(w)&&!w.ex); assert.equal(T.has(w,'修羅'),true); }
+ for(const f of [{t:'D_KILL'},{t:'D_STEAL',n:9},{t:'D_NULL',n:2}]){ const g=g0(),w=card('e',3,[],{t:'S_WARD'}); T.ask=async()=>assert.fail('選べる札はないはず'); await T.kill([card('p',2,[],f)]); assert.ok(g.e.field.includes(w)&&!w.nul); }
+ { const g=g0(),w=card('e',3,[],{t:'S_WARD'}),id=card('p',4,[],{t:'P_SWEEP_LE',n:3}).id; g.p.field.pop(); const c=T.mk(id,'p'); g.p.hand=[c]; await T.doPlay('p',c.u); assert.ok(!g.e.field.includes(w)); }
+ { g0(); const w=card('e',3,[],{t:'S_WARD'}),a=card('p',5,['奇襲']); T.ask=async(m,d)=>{ assert.ok(d.cs.includes(w.u)); return w.u; }; await T.attack('p',a); assert.ok(!T.G().e.field.includes(w)); }
+ // 討死の回復は、回生と合わせて1回だけ
+ { const g=g0(),c=card('p',6,['回生'],{t:'D_HEAL',n:2}); await T.kill([c]); assert.equal(g.p.life,5); g.p.life=1; await T.kill([c]); assert.equal(g.p.life,1); }
+}
+
 // お守り：それぞれ戦いで1回だけ、あなたの側にだけ効く
 async function charms(){
  const set=(ids,g)=>{ T.set(g); T.setRUN({charms:ids}); T.ask=async m=>m==='hunt'||m==='block'?null:true; };
@@ -204,6 +241,7 @@ async function battles(n){
 (async()=>{
  await cases();
  await rebirth();
+ await support();
  await charms();
  const k=await keywords();
  vm.runInContext(read('ai').match(/function aiBlock[\s\S]*?\n}/)[0].replace('function aiBlock','aiBlock=function'),ctx);

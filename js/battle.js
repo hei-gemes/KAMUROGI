@@ -184,8 +184,9 @@ async function onPlay(sk,c){
   say(out.length?`「${n}」：${nm(ok)}の手札から「${out.join('」「')}」を奪った`:`「${n}」：奪う手札がない`);
  }
  else if(f.t==='P_FEW'){
-  if(s.field.length<o.field.length){ render(); const t=await pick(sk,o.field.slice(),`「${n}」：破壊する相手の札を選ぼう`,'この札を破壊する'); await strike(c.u,[t.u]); await kill([t],c); }
-  else say(`「${n}」：自分の場の札が相手より少なくないので、何も起きない`);
+  const cs=aimable(o.field);
+  if(s.field.length<o.field.length&&cs.length){ render(); const t=await pick(sk,cs,`「${n}」：破壊する相手の札を選ぼう`,'この札を破壊する'); await strike(c.u,[t.u]); await kill([t],c); }
+  else say(s.field.length<o.field.length?`「${n}」：対象の札がない`:`「${n}」：自分の場の札が相手より少なくないので、何も起きない`);
  }
  else if(f.t==='P_SELF'){ say(`「${n}」：${nm(sk)}のライフ-${f.n}`); hurt(sk,f.n); }
  else if(f.t==='P_DROP'){
@@ -195,16 +196,27 @@ async function onPlay(sk,c){
   await discardPick(sk,n,f.n);
  }
  else if(f.t==='P_SEAL'){
-  if(o.field.length){
+  const cs=aimable(o.field);
+  if(cs.length){
    render();
    // 相手（AI）は、キーワードの多い札をねらう
-   const most=Math.max(...o.field.map(x=>kwOf(x).length));
-   const t=await pick(sk,sk==='p'?o.field.slice():o.field.filter(x=>kwOf(x).length===most),`「${n}」：キーワードを奪う相手の札を選ぼう`,'この札から奪う');
+   const most=Math.max(...cs.map(x=>kwOf(x).length));
+   const t=await pick(sk,sk==='p'?cs:cs.filter(x=>kwOf(x).length===most),`「${n}」：キーワードを奪う相手の札を選ぼう`,'この札から奪う');
    await pullKw(t,c.u);
    c.seal=t.u;
    say(`「${n}」：「${C[t.id].n}」のキーワードを奪った`);
   }
   else say(`「${n}」：対象の札がない`);
+ }
+ else if(f.t==='P_BLESS'){
+  const cs=s.field.filter(x=>x!==c);
+  if(cs.length){
+   render();
+   const t=await pick(sk,sk==='p'?cs:[aiBless(cs,sk)],`「${n}」：守る自分の札を選ぼう`,'この札を守る');
+   c.bless=t.u; after=()=>echo(t.u);
+   say(`「${n}」：「${C[t.id].n}」に、幻影を与えた`);
+  }
+  else say(`「${n}」：守る札がない`);
  }
  else if(f.t==='P_EAT'){
   // 捨て札に置くだけで「破壊」ではないので、回生で復活せず、討死の効果も出ない
@@ -242,12 +254,12 @@ async function onPlay(sk,c){
   else say(`「${n}」：捨て札がまだない`);
  }
  else if(f.t==='P_KILL_GE'||f.t==='P_KILL_LE'||f.t==='P_KILL_MAX'){
-  const cs=f.t==='P_KILL_MAX'?extreme(o.field,1):o.field.filter(x=>f.t==='P_KILL_GE'?pw(x)>=f.n:pw(x)<=f.n);
+  const cs=f.t==='P_KILL_MAX'?extreme(aimable(o.field),1):aimable(o.field).filter(x=>f.t==='P_KILL_GE'?pw(x)>=f.n:pw(x)<=f.n);
   if(cs.length){ render(); const t=f.t==='P_KILL_MAX'&&cs.length===1?cs[0]:await pick(sk,cs,`「${n}」：破壊する相手の札を選ぼう`,'この札を破壊する'); await strike(c.u,[t.u]); await kill([t],c); }
   else say(`「${n}」：対象の札がない`);
  }
  else if(f.t==='P_STEAL_LE'||f.t==='P_STEAL_MIN'){
-  const cs=f.t==='P_STEAL_MIN'?extreme(o.field,-1).filter(x=>pw(x)<=f.n):o.field.filter(x=>pw(x)<=f.n);
+  const cs=f.t==='P_STEAL_MIN'?extreme(aimable(o.field),-1).filter(x=>pw(x)<=f.n):aimable(o.field).filter(x=>pw(x)<=f.n);
   if(cs.length&&s.field.length<FIELD_MAX){ render(); const t=f.t==='P_STEAL_MIN'&&cs.length===1?cs[0]:await pick(sk,cs,`「${n}」：奪う相手の札を選ぼう`,'この札を奪う'); const from=grabCard(t.u); after=()=>threadSteal(t.u,from); o.field.splice(o.field.indexOf(t),1); t.t=Date.now(); s.field.push(t); say(`「${n}」：「${C[t.id].n}」を奪った`); }
   else say(`「${n}」：奪える札がない`);
  }
@@ -333,16 +345,16 @@ async function kill(list,by){
  for(const [sk,c,at,f] of dead){
   if(G.over) return;
   G.by=sk;
-  if(f&&f.t==='D_KILL'&&G[opp(sk)].field.length){
+  if(f&&f.t==='D_KILL'&&aimable(G[opp(sk)].field).length){
    const src=await last(c,f,at);
-   const t=await pick(sk,G[opp(sk)].field.slice(),'討死効果：破壊する相手の札を選ぼう','この札を破壊する');
+   const t=await pick(sk,aimable(G[opp(sk)].field),'討死効果：破壊する相手の札を選ぼう','この札を破壊する');
    await strike(src,[t.u]);
    await kill([t]);
   }
   if(f&&(f.t==='D_STEAL'||f.t==='D_NULL')){
    const steal=f.t==='D_STEAL',o=G[opp(sk)],max=steal?2:f.n;
    for(let i=0;i<max;i++){
-    const cs=o.field.filter(x=>steal?pw(x)<=f.n:!x.nul&&(C[x.id].k.length||C[x.id].fx));
+    const cs=aimable(o.field).filter(x=>steal?pw(x)<=f.n:!x.nul&&(C[x.id].k.length||C[x.id].fx));
     if(!cs.length||steal&&G[sk].field.length>=FIELD_MAX) break;
     if(!i) await last(c,f);
     const t=await pick(sk,cs,`討死効果：${steal?'奪う':'無効にする'}相手の札を選ぼう（${i+1}枚目）`,steal?'この札を奪う':'この札を無効にする',i>0);
@@ -363,6 +375,12 @@ async function kill(list,by){
    const src=await last(c,f,at); say(`「${C[c.id].n}」：${nm(opp(sk))}のライフ-${f.n}`);
    await shoot(src,opp(sk)); hurt(opp(sk),f.n);
    render(); await beat(700);
+  }
+  if(f&&f.t==='D_HEAL'){
+   await last(c,f);
+   const s=G[sk],from=s.life; s.life=Math.min(5,s.life+f.n);
+   say(`「${C[c.id].n}」：${nm(sk)}のライフ+${s.life-from}`);
+   render(); lifeGain(sk,from); await beat(700);
   }
   if(f&&f.t==='D_DIS'){
    await last(c,f);
@@ -391,9 +409,9 @@ async function attack(sk,a){
   say(`${nm(sk)}の「${C[a.id].n}」（パワー${pw(a)}）が攻撃！`);
   render(); await beat(700);
   let f=fxOf(a);
-  if(f&&f.t==='A_COPY'&&o.field.length){
+  if(f&&f.t==='A_COPY'&&aimable(o.field).length){
    const n=C[a.id].n,best=sk==='p'?null:aiCopy(a);
-   const t=sk==='p'||best?await pick(sk,sk==='p'?o.field.slice():[best],`「${n}」：化ける相手の札を選ぶか、そのまま攻撃しよう`,'この札に化ける','化けずに攻撃する'):null;
+   const t=sk==='p'||best?await pick(sk,sk==='p'?aimable(o.field):[best],`「${n}」：化ける相手の札を選ぶか、そのまま攻撃しよう`,'この札に化ける','化けずに攻撃する'):null;
    if(t){
     mask(a,t.id);
     say(`「${n}」が「${C[a.id].n}」に化けた！`);
