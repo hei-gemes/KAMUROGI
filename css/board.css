@@ -229,7 +229,7 @@
 .bar .nv.bag img{width:36px;height:36px}
 /* 相手の手札・山札の枚数（2段）と、捨て札のボタン */
 /* 名前が長くて入りきらないときは、切らずに2行にする */
-.bar.e .who{white-space:normal;line-height:1.2;overflow:visible;min-width:0}
+.bar.e .who{white-space:normal;line-height:1.2;word-break:keep-all;overflow:visible;min-width:0}
 /* 敵の名前のほんのりしたオーラ。光らせず、文字のまわりに色をほわっとにじませるだけ。色は戦いの背景に合わせる（藍・赤・紫）。動かさない（スマホが熱くならないように） */
 .aura{--au:#7f97ffb0;text-shadow:0 0 10px var(--au),0 0 20px var(--au)}
 [data-stage=elite] .aura{--au:#ff5a3cb0}

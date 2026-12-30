@@ -76,18 +76,18 @@ const STARTERS=[
 ];
 // 敵は、札に取り憑かれて面をかぶった札使い（人間）。札のキャラや、有名な人物の名前は使わない（あとで札になるかもしれないため）
 // 一度決めた id は、セーブに入るので変えない。id → g=印の漢字 life=ライフ bugs=憑依の回数 deck=山札（10枚）
-//  ザコ：mask=面 memo=山札の特徴（作る人のためのメモ。画面には出ない）。名前は「面の肩書き」で、肩書きは戦うたびに JOBS から選ぶ
+//  ザコ：mask=面（狐・鬼・天狗・般若・おかめ・ひょっとこの6種だけ。同じ面でも、階ごとに山札がちがう） memo=山札の特徴（作る人のためのメモ。画面には出ない）。名前は「面の肩書き」で、肩書きは戦うたびに JOBS から選ぶ
 //  エリートとボス：name=固有の名前 desc=短い物語の文（強さや効果の説明は書かない。ボスはマップと相手の捨て札の画面、ほかは相手の捨て札の画面に出る）
 const FOES={
  // 最初の1戦（誰でも勝てるくらい）
- warashi:{mask:'おかめ面',g:'亀',life:2,bugs:0,memo:'小さな札ばかり。憑依してこない',deck:['zashiki','gaki','hitotsume','uzume','uzume','omoikane','omoikane','tamuramaro','kushinada','kappa']},
- sukuna_f:{mask:'豆面',g:'豆',life:2,bugs:0,memo:'札を持ちたての新米。憑依してこない',deck:['sukuna','sunekosuri','omoikane','omoikane','hitotsume','zashiki','uzume','tamuramaro','tamuramaro','kappa']},
+ warashi:{mask:'おかめ面',g:'福',life:2,bugs:0,memo:'小さな札ばかり。憑依してこない',deck:['zashiki','gaki','hitotsume','uzume','uzume','omoikane','omoikane','tamuramaro','kushinada','kappa']},
+ sukuna_f:{mask:'ひょっとこ面',g:'瓢',life:2,bugs:0,memo:'札を持ちたての新米。憑依してこない',deck:['sukuna','sunekosuri','omoikane','omoikane','hitotsume','zashiki','uzume','tamuramaro','tamuramaro','kappa']},
  // 1階のザコ（前半）
- hitotsume_mure:{mask:'一つ目面',g:'目',life:2,bugs:1,memo:'小さな札の群れ。祟りに注意',deck:['hitotsume','hitotsume','sunekosuri','uzume','uzume','gaki','omoikane','omoikane','zashiki','sukuna']},
- kamaitachi_mure:{mask:'鼬面',g:'鼬',life:2,bugs:1,memo:'修羅で2回切りかかってくる',deck:['kamaitachi','kamaitachi','uzume','sunekosuri','gaki','ittan','zashiki','hitotsume','kappa','uzume']},
+ hitotsume_mure:{mask:'鬼面',g:'鬼',life:2,bugs:1,memo:'小さな札の群れ。祟りに注意',deck:['hitotsume','hitotsume','sunekosuri','uzume','uzume','gaki','omoikane','omoikane','zashiki','sukuna']},
+ kamaitachi_mure:{mask:'天狗面',g:'天',life:2,bugs:1,memo:'修羅で2回切りかかってくる',deck:['kamaitachi','kamaitachi','uzume','sunekosuri','gaki','ittan','zashiki','hitotsume','kappa','uzume']},
  // 1階のザコ（後半）
- kappa_kobun:{mask:'河童面',g:'河',life:3,bugs:1,memo:'弱い札をさらっていく河童が2枚',deck:['kappa','kappa','hitotsume','uzume','gaki','kamaitachi','omoikane','omoikane','zashiki','uzume']},
- gaki_mure:{mask:'痩せ面',g:'痩',life:3,bugs:1,memo:'攻撃するだけでライフを削ってくる',deck:['gaki','gaki','uzume','uzume','zashiki','omoikane','omoikane','yatagarasu','hitotsume','tamuramaro']},
+ kappa_kobun:{mask:'狐面',g:'狐',life:3,bugs:1,memo:'弱い札をさらっていく河童が2枚',deck:['kappa','kappa','hitotsume','uzume','gaki','kamaitachi','omoikane','omoikane','zashiki','uzume']},
+ gaki_mure:{mask:'般若面',g:'般',life:3,bugs:1,memo:'攻撃するだけでライフを削ってくる',deck:['gaki','gaki','uzume','uzume','zashiki','omoikane','omoikane','yatagarasu','hitotsume','tamuramaro']},
  // 1階のエリート
  tsuchigumo_e:{name:'蜘蛛面の機織り',g:'織',life:3,bugs:1,desc:'織りあがるのは、布ではなく糸の巣。からめとられた者は、みな静かになる',deck:['tsuchigumo','omukade','gaki','hitotsume','hitotsume','omoikane','yato','uzume','yatagarasu','zashiki']},
  nekomata_e:{name:'猫面の踊り子',g:'猫',life:3,bugs:1,desc:'鈴の音にあわせて、影がふたつ踊っている。踊り子は、ひとりのはずなのに',deck:['nekomata','nekomata','omoikane','sarutahiko','uzume','uzume','zashiki','tamuramaro','gaki','hitotsume']},
@@ -96,12 +96,12 @@ const FOES={
  sarutahiko_b:{name:'天狗面の山伏',g:'山',life:3,bugs:1,desc:'山道に迷った者の前に、音もなく立つ。この先へ通す気はないらしい',deck:['sarutahiko','sarutahiko','kamaitachi','uzume','tsuchigumo','uzume','nekomata','hitotsume','umibouzu','gaki']},
  omoikane_b:{name:'翁面の軍師',g:'謀',life:3,bugs:1,desc:'面の奥で、しずかに笑っている。あなたの次の一手を、もう知っているかのように',deck:['omoikane','omoikane','umibouzu','kamaitachi','uzume','yato','uzume','tsuchigumo','hitotsume','zashiki']},
  // 2階のザコ
- ittan_z:{mask:'白布面',g:'布',life:3,bugs:1,memo:'幻影で止めにくい',deck:['ittan','hitotsume','tamamo','zashiki','sarutahiko','uzume','kamaitachi','okuninushi','nurikabe','kappa']},
- yato_z:{mask:'蛇面',g:'蛇',life:3,bugs:1,memo:'祟りの札をあやつる。ブロックは命がけ',deck:['yato','yato','tsukuyomi','gaki','nurikabe','hitotsume','zashiki','uzume','omoikane','sarutahiko']},
- nurikabe_z:{mask:'石面',g:'石',life:3,bugs:1,memo:'小さな札の攻撃を止めてくる',deck:['nurikabe','nurikabe','umibouzu','okuninushi','zashiki','ittan','hitotsume','kappa','kamaitachi','yato']},
- nurarihyon_z:{mask:'笑い面',g:'笑',life:3,bugs:1,memo:'小さな札に、奇襲と祟りを持たせる',deck:['nurarihyon','nurarihyon','hitotsume','kappa','gaki','omoikane','zashiki','uzume','uzume','sarutahiko']},
+ ittan_z:{mask:'天狗面',g:'天',life:3,bugs:1,memo:'幻影で止めにくい',deck:['ittan','hitotsume','tamamo','zashiki','sarutahiko','uzume','kamaitachi','okuninushi','nurikabe','kappa']},
+ yato_z:{mask:'般若面',g:'般',life:3,bugs:1,memo:'祟りの札をあやつる。ブロックは命がけ',deck:['yato','yato','tsukuyomi','gaki','nurikabe','hitotsume','zashiki','uzume','omoikane','sarutahiko']},
+ nurikabe_z:{mask:'鬼面',g:'鬼',life:3,bugs:1,memo:'小さな札の攻撃を止めてくる',deck:['nurikabe','nurikabe','umibouzu','okuninushi','zashiki','ittan','hitotsume','kappa','kamaitachi','yato']},
+ nurarihyon_z:{mask:'狐面',g:'狐',life:3,bugs:1,memo:'小さな札に、奇襲と祟りを持たせる',deck:['nurarihyon','nurarihyon','hitotsume','kappa','gaki','omoikane','zashiki','uzume','uzume','sarutahiko']},
  uzume_z:{mask:'ひょっとこ面',g:'瓢',life:3,bugs:1,memo:'笛の音で、仲間の札のパワーを上げる',deck:['uzume','uzume','uzume','kamaitachi','ittan','zashiki','sarutahiko','omoikane','gaki','nekomata']},
- okuninushi_z:{mask:'福面',g:'福',life:3,bugs:1,memo:'ライフを回復して、ねばり強く戦う',deck:['okuninushi','okuninushi','uzume','sukuna','sukuna','gasha','hitotsume','omoikane','sarutahiko','tsuchigumo']},
+ okuninushi_z:{mask:'おかめ面',g:'福',life:3,bugs:1,memo:'ライフを回復して、ねばり強く戦う',deck:['okuninushi','okuninushi','uzume','sukuna','sukuna','gasha','hitotsume','omoikane','sarutahiko','tsuchigumo']},
  // 2階のエリート
  ushioni_e:{name:'牛面の力士',g:'牛',life:3,bugs:2,desc:'土俵のまわりには、もう誰もいない。それでも、次の相手を待ちつづけている',deck:['ushioni','umibouzu','tsuchigumo','uzume','raiko','kappa','izanami','gaki','uzume','zashiki']},
  ibaraki_e:{name:'鬼面の浪人',g:'浪',life:3,bugs:2,desc:'仕える主を失い、札に仕えることにした。その腕は、もう人のものではない',deck:['ibaraki','ura','kamaitachi','kamaitachi','raiko','gaki','sarutahiko','yatagarasu','uzume','sunekosuri']},
@@ -111,11 +111,11 @@ const FOES={
  tsukuyomi_b:{name:'三日月面の陰陽師',g:'月',life:3,bugs:2,desc:'月を見上げたまま、動かない。その影だけが、ゆっくりとこちらを向いた',deck:['tsukuyomi','tsukuyomi','ittan','yatagarasu','ushioni','kamaitachi','omoikane','tsuchigumo','uzume','nurikabe']},
  // 3階のザコ
  tamamo_z:{mask:'狐面',g:'狐',life:3,bugs:2,memo:'場の札を奪ってくる',deck:['tamamo','kappa','izanami','nue','ittan','sunekosuri','gaki','tsuchigumo','yatagarasu','uzume']},
- umibouzu_z:{mask:'蛸面',g:'蛸',life:3,bugs:2,memo:'回生の札が多く、倒れにくい',deck:['umibouzu','zashiki','gasha','kappa','tsuchigumo','zashiki','uzume','watatsumi','daidara','hitotsume']},
- omukade_z:{mask:'百足面',g:'百',life:3,bugs:2,memo:'祟りと回生で、なかなか倒れない',deck:['omukade','omukade','tsuchigumo','yato','gasha','ushioni','tamamo','uzume','gaki','yatagarasu']},
- ura_z:{mask:'青鬼面',g:'鬼',life:3,bugs:2,memo:'修羅の札で、2回ずつ攻撃してくる',deck:['ura','ibaraki','kamaitachi','nekomata','tamamo','yatagarasu','gaki','tsuchigumo','uzume','raiko']},
+ umibouzu_z:{mask:'ひょっとこ面',g:'瓢',life:3,bugs:2,memo:'回生の札が多く、倒れにくい',deck:['umibouzu','zashiki','gasha','kappa','tsuchigumo','zashiki','uzume','watatsumi','daidara','hitotsume']},
+ omukade_z:{mask:'おかめ面',g:'福',life:3,bugs:2,memo:'祟りと回生で、なかなか倒れない',deck:['omukade','omukade','tsuchigumo','yato','gasha','ushioni','tamamo','uzume','gaki','yatagarasu']},
+ ura_z:{mask:'鬼面',g:'鬼',life:3,bugs:2,memo:'修羅の札で、2回ずつ攻撃してくる',deck:['ura','ibaraki','kamaitachi','nekomata','tamamo','yatagarasu','gaki','tsuchigumo','uzume','raiko']},
  izanami_z:{mask:'般若面',g:'般',life:3,bugs:2,memo:'札が倒されると、場の札を奪っていく',deck:['izanami','izanami','ushioni','raiko','izanagi','zashiki','kappa','yatagarasu','tsuchigumo','uzume']},
- raiko_z:{mask:'鷹面',g:'鷹',life:3,bugs:2,memo:'奇襲で、場の札をねらい撃ちにする',deck:['raiko','raiko','yamato','tajikarao','sarutahiko','tsuchigumo','tamuramaro','yatagarasu','uzume','gaki']},
+ raiko_z:{mask:'天狗面',g:'天',life:3,bugs:2,memo:'奇襲で、場の札をねらい撃ちにする',deck:['raiko','raiko','yamato','tajikarao','sarutahiko','tsuchigumo','tamuramaro','yatagarasu','uzume','gaki']},
  // 3階のエリート
  shuten_e:{name:'大鬼面の頭領',g:'頭',life:4,bugs:2,desc:'盃を干すたびに、手下が増えていく。どの顔にも、同じ面がついている',deck:['shuten','ibaraki','ushioni','nekomata','yamato','kamaitachi','gaki','zashiki','uzume','yatagarasu']},
  gasha_e:{name:'髑髏面の琵琶法師',g:'骨',life:4,bugs:2,desc:'語るのは、いくさで散った者たちの名。琵琶の音にまじって、骨の鳴る音がする',deck:['gasha','gasha','ushioni','umibouzu','tsuchigumo','tamamo','izanami','zashiki','sunekosuri','tamuramaro']},
@@ -125,7 +125,7 @@ const FOES={
  amaterasu_b:{name:'日輪面の巫女',g:'日',life:4,bugs:2,desc:'祈りの声はやまず、夜が来ない。面の下の素顔を、覚えている者はもういない',deck:['amaterasu','tsukuyomi','takemikazuchi','izanagi','uzume','yatagarasu','tsuchigumo','ushioni','sukuna','nurikabe']}
 };
 // ザコの肩書き。どの面とも組み合わさる。n=肩書き t=相手の捨て札の画面に出る短い物語の文（面の話は書かない）
-// 1行足すだけで、面の数だけ組み合わせが増える。id はセーブに入るので変えない
+// 種類を増やすときは、面ではなくここに足す（だれでも知っている、ふつうの仕事や立場の言葉にする）。id はセーブに入るので変えない
 const JOBS={
  nomin:{n:'農民',t:'畑を捨てて、札を握った。土のにおいだけが、まだ残っている。'},
  nusubito:{n:'盗人',t:'盗んだ札が、どうしても手から離れない。'},
@@ -140,7 +140,33 @@ const JOBS={
  sendo:{n:'船頭',t:'向こう岸へ渡した客の数と、帰ってきた客の数が合わない。'},
  karyudo:{n:'狩人',t:'獲物を追っていたはずが、いつからか追われている。'},
  hikyaku:{n:'飛脚',t:'届け先のない札を、今夜も運びつづけている。'},
- kajiya:{n:'鍛冶屋',t:'打った刀は、みな捨てた。札のほうが、よく切れるのだという。'}
+ kajiya:{n:'鍛冶屋',t:'打った刀は、みな捨てた。札のほうが、よく切れるのだという。'},
+ murabito:{n:'村人',t:'祭りの夜に札を拾った。村の祭りは、あの夜からまだ終わっていない。'},
+ daiku:{n:'大工',t:'建てた家には、頼まれていない部屋がひとつ多い。'},
+ ishiku:{n:'石工',t:'彫った地蔵が、朝になるとこちらを向いている。'},
+ ryorinin:{n:'料理人',t:'今夜の客は誰なのか、聞いても答えてくれない。'},
+ tofu:{n:'豆腐屋',t:'夜明け前に戸をたたく客がいる。足音は、いつも聞こえない。'},
+ dango:{n:'団子屋',t:'三つ刺したはずの団子が、いつもひとつ足りない。'},
+ sakaya:{n:'酒屋',t:'空のはずの樽から、誰かの歌が聞こえてくる。'},
+ yadoya:{n:'宿屋',t:'泊まった客の名は、みな帳面に残っている。出ていった日だけが、書かれていない。'},
+ uranai:{n:'占い師',t:'何度占っても、同じ札が出る。'},
+ isha:{n:'医者',t:'治せない病は、ひとつだけ。自分の手が、札を離さないことだ。'},
+ hakamori:{n:'墓守',t:'昨日より、墓がひとつ増えている。'},
+ eshi:{n:'絵師',t:'描いた鳥は、みな紙から飛んでいった。残ったのは、この札だけ。'},
+ ningyoshi:{n:'人形師',t:'作りかけの人形が、先にこちらに気づいた。'},
+ hanabi:{n:'花火師',t:'打ち上げた花火が、まだ落ちてこない。'},
+ niwashi:{n:'庭師',t:'この庭の花は、名前を呼ぶと咲くという。'},
+ taikouchi:{n:'太鼓打ち',t:'太鼓はとうに破れた。それでも、音だけが鳴りやまない。'},
+ ameuri:{n:'飴売り',t:'子どもたちはもう来ない。飴は、毎晩ひとつずつ減っていく。'},
+ kasa:{n:'傘職人',t:'晴れた夜に傘をさしている。その下だけ、雨の音がする。'},
+ sumiyaki:{n:'炭焼き',t:'窯の火は、百日前に消した。煙は、今も上がっている。'},
+ ushikai:{n:'牛飼い',t:'牛はみな逃げた。何を見て逃げたのかは、話したがらない。'},
+ hikeshi:{n:'火消し',t:'火のないところへ、毎晩呼ばれていく。'},
+ samurai:{n:'侍',t:'抜いた刀の納め方を、忘れてしまった。'},
+ yojinbo:{n:'用心棒',t:'守るはずの相手は、もういない。約束だけが残っている。'},
+ shichiya:{n:'質屋',t:'預かった札を、持ち主が取りに来ない。来ても、もう返す気はない。'},
+ komori:{n:'子守り',t:'背中の子は、ずいぶん前から泣いていない。'},
+ kanetsuki:{n:'鐘つき',t:'数えながら鐘をつく。いつも、ひとつ多く鳴る。'}
 };
 // どのマスで、どの敵が出るか（リストの中からランダム。1回の旅で、まだ戦っていない敵から先に出る）
 const ENC={
