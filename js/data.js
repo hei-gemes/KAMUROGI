@@ -58,7 +58,7 @@ const C={
 //   img/cards/<id>.webp　 大きい札用の全身（800×1120px）
 //   img/cards/<id>-s.webp 手札・場などの小さい札用。顔が見えるように上半身に寄せる（330×462px）
 //   ない札は、仮に g の漢字を大きく表示する
-const ART=['kushinada'];
+const ART=['kushinada','amaterasu','orochi'];
 // 神社で「必ず入れる」と固定できる枚数（縁結びの糸があれば1枚多い。core.js の pinMax）
 const PIN_MAX=2;
 // 場に出せる札の上限（本家マインドバグには上限がないが、画面に収めるため10枚まで。ふだんは5枚前後に収まる）
