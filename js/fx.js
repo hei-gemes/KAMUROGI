@@ -164,9 +164,9 @@ function jackpot(delay=0){
 
 /* ---------- 5c. 大当たりの札が場に出る：場が暗くなり、札が着いた瞬間に紫の雷が2回落ちて、札のまわりに電気が走る ---------- */
 // c＝場に出た札 land＝札が場に着くまでの時間（ミリ秒）。返すのは、見せ終わるまでの時間（大当たりでないとき・演出オフのときは 0）
-// 印のある札なら、雷の代わりに印の演出（markFx）
+// 百戦のオーラの札なら、雷の代わりに専用の演出（auraFx）
 function thunder(c,land){
- if(C[c.id].mark&&fxOn()){ const g=grab(fieldEl(c.u)); return g?markFx(g,C[c.id].mark,land):0; }
+ if(C[c.id].aura&&fxOn()){ const g=grab(fieldEl(c.u)); return g?auraFx(g,C[c.id].aura,land):0; }
  const g=isJack(c.id)&&fxOn()&&grab(fieldEl(c.u));
  if(!g) return 0;
  const W=$('#app').clientWidth,hit=land,hit2=land+260,top=g.y-g.h*.35;
@@ -195,28 +195,25 @@ function thunder(c,land){
  return hit2+560;
 }
 
-// 印：あたりが暗くなり、大きな一字が札に押される。押された瞬間、輪がひろがって、字ごとの動きで光が舞う
-// g＝札の場所 m＝印 land＝札が場に着くまでの時間。返すのは、終わるまでの時間
-function markFx(g,m,land){
- const add=(cls,x,y,s,t='')=>{ const e=document.createElement('i'); e.className='mkfx '+cls; e.textContent=t; e.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;font-size:${s}px;--mk:${m.c}`; fxo.append(e); return e; };
- const dark=document.createElement('i'); dark.className='jk-dark'; dark.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#07020f00 ${g.w*.7}px,#07020fd0 ${g.w*2.8}px)`; fxo.append(dark);
- play(dark,[{opacity:0},{opacity:1,offset:.15},{opacity:.9,offset:.7},{opacity:0}],{duration:land+1500,fill:'both'},()=>dark.remove());
- const big=add('kj',g.x,g.y,Math.min(200,g.w*2.6),m.g),hit=land+260;
- play(big,[{transform:'scale(2.6)',opacity:0},{transform:'scale(1)',opacity:1,offset:.28,easing:'ease-out'},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'scale(1.3)',opacity:0}],{duration:1150,delay:land,fill:'both',easing:'cubic-bezier(.7,0,1,.6)'},()=>big.remove());
- for(let i=0;i<2;i++){ const r=add('rg',g.x,g.y,g.w*1.6); play(r,[{transform:'scale(.3)',opacity:0},{transform:'scale(.6)',opacity:1,offset:.1},{transform:`scale(${2.6+i})`,opacity:0}],{duration:800,delay:hit+i*140,fill:'both',easing:'ease-out'},()=>r.remove()); }
- // 小さな光（桜と雪と星は、舞い落ちる）。fx＝動きの種類
- const N=18,R=g.w*1.9;
- for(let i=0;i<N;i++){
-  const a=i/N*6.283+Math.random()*.3,far=R*(.6+Math.random()*.7),s=7+Math.random()*9,sx=(Math.random()-.5)*g.w*2.4;
-  const e=add('pt '+m.fx,g.x,g.y,s),t=(x,y,r,k)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${k})`;
-  const f={burst:[t(0,0,0,.4),t(Math.cos(a)*far*.8,Math.sin(a)*far*.8,120,1),t(Math.cos(a)*far,Math.sin(a)*far,180,.2)],
-   rise:[t(sx*.6,g.h*.5,0,.5),t(sx*.8+12,-g.h*.3,90,1.1),t(sx*.7-8,-g.h*1.1,180,.2)],
-   fall:[t(sx,-g.h*1.1,0,.8),t(sx+22,-g.h*.1,160,1),t(sx-6,g.h*.8,320,.7)],
-   swirl:[t(Math.cos(a)*far,Math.sin(a)*far,0,.3),t(Math.cos(a+2)*far*.75,Math.sin(a+2)*far*.75,160,1.1),t(Math.cos(a+4)*far*.2,Math.sin(a+4)*far*.2,320,.3)]}[m.fx];
-  play(e,[{transform:f[0],opacity:0},{transform:f[1],opacity:1,offset:.5},{transform:f[2],opacity:0}],{duration:900+Math.random()*300,delay:hit+Math.random()*160,fill:'both',easing:'ease-out'},()=>e.remove());
+// 百戦のオーラ：夜明け。場が夜に沈み、札のうしろから日がのぼって、光の筋がひろがる（百の夜を越えた証）
+// g＝札の場所と写し a＝オーラ land＝札が場に着くまでの時間。返すのは、終わるまでの時間
+function auraFx(g,a,land){
+ const W=$('#app').clientWidth,box=document.createElement('div'),ms=1750;
+ box.className=`aufx au-${a.id}`; fxo.append(box);
+ const add=(cls,s,x=g.x,y=g.y)=>{ const e=document.createElement('i'); e.className=cls; if(s) e.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px`; box.append(e); return e; };
+ const o={delay:land,fill:'both'},far=Math.max(W*1.5,g.w*6);
+ play(add('nt'),[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.6},{opacity:0}],{duration:land+ms,fill:'both'},()=>box.remove());
+ play(add('ry',far),[{transform:'rotate(-14deg) scale(.2)',opacity:0},{transform:'rotate(-6deg) scale(.35)',opacity:0,offset:.3},{transform:'rotate(4deg) scale(1)',opacity:1,offset:.6,easing:'ease-out'},{transform:'rotate(16deg) scale(1.1)',opacity:0}],{...o,duration:ms});
+ play(add('sn',g.w*2.7),[{transform:`translateY(${g.h*1.1}px) scale(.55)`,opacity:0},{transform:`translateY(${g.h*.7}px) scale(.7)`,opacity:.9,offset:.2,easing:'cubic-bezier(.3,0,.2,1)'},{transform:'none',opacity:1,offset:.58},{transform:'scale(1.12)',opacity:1,offset:.78},{transform:'scale(1.7)',opacity:0}],{...o,duration:ms});
+ // 札は、日の手前に浮かびあがる
+ const c=ghost({...g,el:g.el.cloneNode(true)},'risen'); box.append(c);
+ play(c,[{transform:'none',filter:'brightness(.35)'},{transform:'none',filter:'brightness(.35)',offset:.2},{transform:'scale(1.22)',filter:'brightness(1.15)',offset:.6,easing:'ease-out'},{transform:'scale(1.22)',filter:'none',offset:.8},{transform:'none',filter:'none'}],{...o,duration:ms});
+ for(let i=0;i<14;i++){
+  const x=(Math.random()-.5)*g.w*3.6,e=add('pt',4+Math.random()*6,g.x+x,g.y+g.h*.6);
+  play(e,[{transform:'none',opacity:0},{transform:`translate(${x*.1}px,${-g.h*.5}px)`,opacity:1,offset:.4},{transform:`translate(${x*.3}px,${-g.h*(1.1+Math.random()*.8)}px)`,opacity:0}],{duration:800+Math.random()*350,delay:land+500+Math.random()*350,fill:'both',easing:'ease-out'});
  }
- shake(8,hit);
- return land+1250;
+ shake(6,land+880);
+ return land+ms-150;
 }
 
 /* ---------- 6. ライフが減る：勾玉がふくらんで割れ、「-1」が浮かぶ。画面のふちが光る ---------- */

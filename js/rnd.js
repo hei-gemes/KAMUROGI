@@ -84,7 +84,7 @@ const RFX={
  64:{fx:{t:'S_BAN',ban:'回生'},p:[2,9],v:1},
  65:{fx:{t:'P_BLESS'},p:[1,6],v:4.5},
  66:{fx:{t:'D_HEAL',n:2},p:[1,8],v:2},
- // 抽選には出ない。通常札に力や印を刻んだとき（js/yakoplus.js）に、もとの効果を番号で表すためのもの
+ // 抽選には出ない。通常札に力を刻んだり、オーラをまとわせたりしたとき（js/yakoplus.js）に、もとの効果を番号で表すためのもの
  67:{fx:{t:'S_SUN',n:0,ban:'幻影'},p:[1,10],v:3},
  68:{fx:{t:'P_STEAL_LE',n:6},p:[1,6],v:6},
  69:{fx:{t:'S_GRAVE',n:2},p:[1,8],v:2}
@@ -176,14 +176,10 @@ function rndScore(p,ks,f){ return Math.min(p,6)+Math.max(0,p-6)*0.25+ks.reduce((
 // 癖あり＝欠点つきか、小さいのにキーワードが2つ
 const rndOdd=(p,ks,f)=>!!RFX[f].bad||(p<=2&&ks.length>=2);
 
-// 印：無限夜行を100戦越えた人が、札1枚に刻める（js/yakoplus.js）。id の最後に .印の番号 がつく（例 shuten~1.17.13.9.18）
-//   番号＝字の番号×16＋色の番号＋1。呪文に入るので、並びは変えない（足すときは最後に足す。字は63個、色は16個まで）
-//   字・名前・演出の動き（fall=舞い落ちる rise=立ちのぼる burst=はじける swirl=うずを巻く）
-const MARKS=[['覇','天下の覇者','burst'],['極','道を極めし者','burst'],['鬼','百鬼の主','rise'],['龍','天翔ける龍','swirl'],['月','月夜の主','swirl'],['桜','千本桜','fall'],['雷','雷鳴の主','burst'],['炎','消えぬ炎','rise'],
- ['雪','雪夜の旅人','fall'],['風','疾き風','swirl'],['闇','常闇の主','rise'],['光','暁の光','burst'],['星','流れる星','fall'],['夢','夢まぼろし','swirl'],['魂','不滅の魂','rise'],['王','夜の王','burst']];
-const MARK_COL=[['金','#ffd45e'],['紅','#ff5a48'],['蒼','#5ab4ff'],['翠','#5fe0a0'],['紫','#b987ff'],['白','#f4f1ff'],['桃','#ff9ecb'],['橙','#ffa04a']];
-const markNo=(g,c)=>g*16+c+1;
-function markOf(m){ const g=Math.floor((m-1)/16),c=(m-1)%16; return m>0&&MARKS[g]&&MARK_COL[c]?{g:MARKS[g][0],n:MARKS[g][1],fx:MARKS[g][2],c:MARK_COL[c][1]}:null; }
+// 百戦のオーラ：無限夜行を100戦越えた人が、札1枚にまとわせる（js/yakoplus.js）。id の最後に .オーラの番号 がつく（例 shuten~1.17.13.9.1）
+//   番号＝並びの順＋1。呪文に入るので、並びは変えない（足すときは最後に足す。1023個まで）。色は css/board.css の .cd.au-◯
+const AURAS=[{id:'aka',n:'暁'}];
+const auraOf=m=>m>0&&AURAS[m-1]||null;
 
 // id から札のデータを作って C に登録する。おかしな id なら false
 function regCard(id){
@@ -192,11 +188,11 @@ function regCard(id){
  const m=/^([a-z]+)~(\d+)\.(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$/.exec(id);
  if(!m||!Object.hasOwn(RND,m[1])) return false;
  const [v,k,f,p]=m.slice(2,6).map(Number),mk=m[6]===undefined?0:+m[6];
- if(m[6]!==undefined&&!markOf(mk)) return false;
+ if(m[6]!==undefined&&!auraOf(mk)) return false;
  if(v!==RND_VER||k>31||!RFX[f]||p<1||p>10||id!==`${m[1]}~${v}.${k}.${f}.${p}${mk?'.'+mk:''}`) return false;
  const b=C[m[1]],d={n:b.n,g:b.g,p,k:Object.keys(KW_BIT).filter(x=>k&KW_BIT[x]),rnd:true};
  if(b.r) d.r=b.r;
- if(mk) d.mark=markOf(mk);
+ if(mk) d.aura=auraOf(mk);
  if(RFX[f].fx) d.fx=RFX[f].fx;
  // 数え上げ（報酬の候補など）には出てこないように登録する
  Object.defineProperty(C,id,{value:d,enumerable:false});

@@ -73,8 +73,8 @@ STEP_JS = """
       if (!ok) { q('[data-go=ev-leave]').click(); return 'ev-shrine'; }
       return q('.rare') ? 'ev-shrine-ok' : 'ev-shrine-bad!';
     }
-    // 無限夜行：祟り・刻み・印
-    if (q('[data-go=mark-try]')) { const bs=[...scr.querySelectorAll('.mkg button')]; bs[Math.floor(Math.random()*bs.length)].click(); if (Math.random() < 0.5) return 'mark-sel'; q('[data-go=shirushi-ok]').click(); return 'mark'; }
+    // 無限夜行：祟り・刻み・オーラ
+    if (q('[data-go=aura-ok]')) { q('[data-go=aura-ok]').click(); return 'aura'; }
     if (q('[data-go=kizami-ok]')) { const os=[...scr.querySelectorAll('[data-step]')]; if (!os.length) { q('[data-go=step-back]').click(); return 'kizami-back'; } os[Math.floor(Math.random()*os.length)].click(); q('[data-go=kizami-ok]').click(); return 'kizami'; }
     if (q('[data-go=gift-ok]')) { q('[data-go=gift-ok]').click(); return 'gift'; }
     if (q('[data-go=tatari-ok]')) { const sk=q('[data-go=step-skip]'); if (sk && Math.random() < 0.3) { sk.click(); return 'tatari-skip'; } const os=[...scr.querySelectorAll('[data-step]')]; os[Math.floor(Math.random()*os.length)].click(); q('[data-go=tatari-ok]').click(); return sk ? 'tatari' : 'tatari-force'; }
@@ -197,7 +197,7 @@ with sync_playwright() as pw:
     pg.goto('file://' + PATH)
     # YAKO=easy：さらに、敵をとても弱くする（奥のマップ・ヌシのごほうび・お守りの入れ替えまで通す用）
     if os.environ.get('YAKO') == 'easy':
-        pg.evaluate('() => { const f = setupBattle; setupBattle = s => { const b = f(s); G.p.up = 9; G.e.up = 0; G.e.life = 1; G.e.bugs = 0; return b; }; Object.assign(YK, {forceFrom: 8, jackEvery: 5, kizami: 3, shirushi: 4, pastFrom: 0, pastGap: 1, pastRate: 1}); localStorage.setItem(PAST_KEY, JSON.stringify([{d: STARTERS[1].deck, n: 12}])); }')
+        pg.evaluate('() => { const f = setupBattle; setupBattle = s => { const b = f(s); G.p.up = 9; G.e.up = 0; G.e.life = 1; G.e.bugs = 0; return b; }; Object.assign(YK, {forceFrom: 8, jackEvery: 5, kizami: 3, aura: 4}); }')
     # YAKO=1：最初の戦いからあとを飛ばして、無限夜行の入り口から始める（負けたら、もう一度入り口へ）
     if os.environ.get('YAKO'):
         pg.evaluate(YAKO_JS)

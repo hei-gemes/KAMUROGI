@@ -67,14 +67,13 @@ function battleDeck(){
 // 今の敵の名前と、短い物語の文。ザコは「面の肩書き」（肩書きのない古いセーブは、旅人にする）
 function foeWho(){
  const f=FOES[RUN.foe],j=JOBS[RUN.job]||JOBS.tabibito;
- if(RUN.foe==='past'){ const n=RUN.yako.past.n; return {name:f.name,tale:`${f.desc}。${n?`（前の旅で、無限夜行の${n}戦目まで進んだときの山札）`:'（前の旅で、3階を越えたときの山札）'}`}; }
  return f.mask?{name:`${f.mask}の${j.n}`,tale:j.t}:{name:f.name,tale:f.desc+'。'};
 }
 // 戦いの始まりの状態（G）を作って、セーブする
 function setupBattle(saved){
- const st=FOES[RUN.foe],past=RUN.foe==='past',who=foeWho(),y=RUN.yako&&yakoPower(RUN.kind,RUN.yako.n);
+ const st=FOES[RUN.foe],who=foeWho(),y=RUN.yako&&yakoPower(RUN.kind,RUN.yako.n);
  uid=0;
- const b=saved||{turn:tatariN('first')?'e':charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(past?RUN.yako.past.d.slice():y?yakoDeck(st.deck,y):st.deck.slice())};
+ const b=saved||{turn:tatariN('first')?'e':charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(y?yakoDeck(st.deck,y):st.deck.slice())};
  // carry＝前の戦いで残した憑依（人魂の瓢箪）。手放していたら引き継がない
  const carry=!!RUN.carry&&charmOn('hyotan'),pl=3-tatariN('mylife')+(RUN.warm?1:0)+(charmOn('uroko')?2:0),pb=2-tatariN('mybug')+(carry?1:0)+(charmOn('koro')?1:0);
  const el=y?y.life:st.life,eb=Math.max(0,(y?y.bugs:st.bugs)-(charmOn('kagami')?1:0));
@@ -84,12 +83,12 @@ function setupBattle(saved){
  for(const id of b.pDeck){ const i=rest.indexOf(id); if(i>=0) rest.splice(i,1); }
  // warm＝茶屋のぬくもりでライフが1多い。ライフが減ったら消える（core.js の hurt）
  G={rest,turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
-  p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,up:charmOn('chochin')?2:0,warm:RUN.warm,carry,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
+  p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,up:charmOn('chochin')?1:0,warm:RUN.warm,carry,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
   e:{key:'e',name:who.name,tale:who.tale,life:el,max:el,bugs:eb,bmax:eb,up:y?y.up:0,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
  refill(G.p); refill(G.e);
  if(charmOn('uchiwa')){
   // 山札は混ざっているので、手札の後ろから捨ててもランダムと同じ（続きから始めても、同じ札が捨てられる）
-  const out=G.e.hand.splice(-3);
+  const out=G.e.hand.splice(-2);
   out.forEach(c=>toDisc('e',c)); refill(G.e);
   say(`お守り「天狗の団扇」：相手は${out.map(c=>`「${C[c.id].n}」`).join('')}を捨てた`);
  }
@@ -139,7 +138,7 @@ function drawReward(){
   rewardSel=rewardOpts[0];
   return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RUN.yako&&RUN.yako.sure?`${RUN.yako.j*YK.jackEvery}戦を越えたしるしに、ヌシがとっておきの札を残した！`:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div>${reviewHTML()}</div>`,'win');
  }
- showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">${RUN.foe==='past'?'過去の自分が、使っていた札をさしだした。':'勝利のごほうび。'}選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`,'win');
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`,'win');
 }
 // 変わり札を1枚、大きく見せる（ごほうび・「？」マス・祠で共通）
 function rareHTML(id,lead){
@@ -187,6 +186,5 @@ function showEnd(win,list){
  const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${foeWho().name}に敗れた…`,bg=win?'pic clr':'pic los';
  if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div>${win?'<div class="gate"><p>日が落ちて、道の先に、もうひとつの道があらわれた。負けるまで続く<b>無限夜行</b>。今の山札とお守りのまま挑める。</p><button class="btn yk" data-go="yako">無限夜行へ進む</button></div>':''}<div class="btns"><button class="btn${win?' ghost':''}" data-go="end-list">${win?'旅を終える':'旅をふりかえる'}</button></div></div>`,bg+' first');
  clearRun();
- if(win) keepPast(0);
  showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
 }

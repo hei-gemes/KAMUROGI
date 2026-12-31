@@ -5,10 +5,11 @@
 // 札の絵・共通の枠・文字は js/card.js の cardFace で重ねる。ここでは状態の印（回生を使った印など）を足す
 // 'big' の札だけ名前や効果の文字まで出す。それ以外（手札・場・一覧）は小さい表示
 // st＝札に直接つける style（手札の扇の位置）
+const auraCls=d=>d.aura?` haura au-${d.aura.id}`:''; // 百戦のオーラ（色は css/board.css）
 function cardHTML(c,x,noTap,st){
  const b=C[c.id],inF=ctrlOf(c),v=inF?pw(c):b.p,d=inF?{...b,k:kwOf(c),fx:c.nul||spent(c,b.fx)?undefined:b.fx,off:!c.nul&&!!b.fx&&b.fx.t[0]==='S'&&!fxOf(c)}:spent(c,b.fx)?{...b,fx:undefined}:b;
  const fresh=c.t&&Date.now()-c.t<300?' fresh':'';
- return `<div class="cd ${x||''}${d.rnd?' rnd':''}${isJack(c.id)?' jack':''}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">復活済</u>':''}</div>`;
+ return `<div class="cd ${x||''}${d.rnd?' rnd':''}${isJack(c.id)?' jack':''}${auraCls(d)}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">復活済</u>':''}</div>`;
 }
 // くわしく見る札：右下に虫眼鏡。押すと札を画面いっぱいに表示（鑑賞用）
 const ZOOM_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
@@ -22,7 +23,7 @@ function renderZoom(){
  z.dataset.k=k;
  if(!UI.zoom){ z.innerHTML=''; z.classList.remove('on'); return; }
  const {id,v}=UI.zoom,d=C[id];
- z.innerHTML=`<div class="cd big zoomed${d.rnd?' rnd':''}${isJack(id)?' jack':''}" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
+ z.innerHTML=`<div class="cd big zoomed${d.rnd?' rnd':''}${isJack(id)?' jack':''}${auraCls(d)}" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
  z.classList.add('on');
 }
 function cls(c){
@@ -83,8 +84,8 @@ function findU(u){
 // 変わり札のとき：もとの札とくらべられるように、ふだんの姿を添える
 function rndNote(id){
  if(!isRnd(id)) return '';
- const b=C[baseId(id)],m=C[id].mark;
- return `${m?`<p class="rk mkd" style="--mk:${m.c}"><b>${m.g}</b>印「${m.n}」</p>`:''}<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
+ const b=C[baseId(id)],a=C[id].aura;
+ return `${a?'<p class="rk au"><b>百戦</b>無限夜行を100戦越えた証のオーラ</p>':''}<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
 // plain＝呪文を出さない（まだもらっていない札）
 function infoHTML(c,plain){
