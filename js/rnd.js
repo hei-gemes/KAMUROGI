@@ -177,8 +177,8 @@ function rndScore(p,ks,f){ return Math.min(p,6)+Math.max(0,p-6)*0.25+ks.reduce((
 const rndOdd=(p,ks,f)=>!!RFX[f].bad||(p<=2&&ks.length>=2);
 
 // 百戦のオーラ：無限夜行を100戦越えた人が、札1枚にまとわせる（js/yakoplus.js）。id の最後に .オーラの番号 がつく（例 shuten~1.17.13.9.1）
-//   番号＝並びの順＋1。呪文に入るので、並びは変えない（足すときは最後に足す。1023個まで）。色は css/board.css の .cd.au-◯
-const AURAS=[{id:'aka',n:'暁'}];
+//   番号＝並びの順＋1。呪文に入るので、並びは変えない（足すときは最後に足す。1023個まで）。色は絵で、img/fx/aura-◯.webp
+const AURAS=[{id:'niji',n:'虹'}];
 const auraOf=m=>m>0&&AURAS[m-1]||null;
 
 // id から札のデータを作って C に登録する。おかしな id なら false

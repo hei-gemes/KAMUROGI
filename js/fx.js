@@ -195,25 +195,53 @@ function thunder(c,land){
  return hit2+560;
 }
 
-// 百戦のオーラ：夜明け。場が夜に沈み、札のうしろから日がのぼって、光の筋がひろがる（百の夜を越えた証）
+// 百戦のオーラ：一瞬の静けさのあと、札から黒い雷（赤いふち）が四方八方へほとばしり、場がふるえる
+//   大当たりの雷（空から落ちる紫と白）と見分けがつくように、札から外へ走らせる
+// 先の細い稲妻の形（中を黒、まわりを赤で塗る）。(x,y) から角度 a へ、長さ len。w＝根もとの太さ
+function boltShape(x,y,a,len,w){
+ // 真ん中をずらすのをくり返して、ふぞろいに折れ曲がった線にする（すすんだ割合 k と、横へのずれ j の並び）
+ let m=[[0,0],[1,0]];
+ for(let amp=len*.17;len/m.length>13;amp*=.56) m=m.flatMap((p,i)=>{ const q=m[i+1]; if(!q) return [p]; const t=.35+Math.random()*.3; return [p,[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t+(Math.random()<.5?-1:1)*amp*(.35+Math.random()*.65)]]; });
+ const L=[],R=[],dx=Math.cos(a),dy=Math.sin(a),at=[];
+ for(const [k,j] of m){
+  const px=x+dx*len*k-dy*j,py=y+dy*len*k+dx*j,h=w/2*(1-k*.93)*(.7+Math.random()*.6);
+  L.push([px-dy*h,py+dx*h]); R.unshift([px+dy*h,py-dx*h]); at.push([px,py]);
+ }
+ return {d:'M'+[...L,...R].map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z',at};
+}
 // g＝札の場所と写し a＝オーラ land＝札が場に着くまでの時間。返すのは、終わるまでの時間
 function auraFx(g,a,land){
- const W=$('#app').clientWidth,box=document.createElement('div'),ms=1750;
- box.className=`aufx au-${a.id}`; fxo.append(box);
- const add=(cls,s,x=g.x,y=g.y)=>{ const e=document.createElement('i'); e.className=cls; if(s) e.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px`; box.append(e); return e; };
- const o={delay:land,fill:'both'},far=Math.max(W*1.5,g.w*6);
- play(add('nt'),[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.6},{opacity:0}],{duration:land+ms,fill:'both'},()=>box.remove());
- play(add('ry',far),[{transform:'rotate(-14deg) scale(.2)',opacity:0},{transform:'rotate(-6deg) scale(.35)',opacity:0,offset:.3},{transform:'rotate(4deg) scale(1)',opacity:1,offset:.6,easing:'ease-out'},{transform:'rotate(16deg) scale(1.1)',opacity:0}],{...o,duration:ms});
- play(add('sn',g.w*2.7),[{transform:`translateY(${g.h*1.1}px) scale(.55)`,opacity:0},{transform:`translateY(${g.h*.7}px) scale(.7)`,opacity:.9,offset:.2,easing:'cubic-bezier(.3,0,.2,1)'},{transform:'none',opacity:1,offset:.58},{transform:'scale(1.12)',opacity:1,offset:.78},{transform:'scale(1.7)',opacity:0}],{...o,duration:ms});
- // 札は、日の手前に浮かびあがる
+ const W=$('#app').clientWidth,H=$('#app').clientHeight,box=document.createElement('div'),hit=land+330,end=hit+1350;
+ box.className='aufx'; fxo.append(box);
+ const add=(cls,s)=>{ const e=document.createElement('i'); e.className=cls; if(s) e.style.cssText=`left:${g.x-s/2}px;top:${g.y-s/2}px;width:${s}px;height:${s}px`; box.append(e); return e; };
+ // 黒い雷が見えるように、場は真っ暗にせず、赤黒くそめる
+ const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#5c0a18b0 0,#22040dd0 ${W*.7}px,#0a0206e6 ${H*.8}px)`;
+ play(nt,[{opacity:0},{opacity:1,offset:.2},{opacity:.95,offset:.68},{opacity:0}],{duration:end,fill:'both'},()=>box.remove());
+ play(add('gl',g.w*5.4),[{transform:'scale(.15)',opacity:0},{transform:'scale(1)',opacity:1,offset:.12,easing:'ease-out'},{transform:'scale(1.06)',opacity:.75,offset:.6},{transform:'scale(1.25)',opacity:0}],{duration:1150,delay:hit,fill:'both'});
+ for(let i=0;i<2;i++) play(add('rg',g.w*2),[{transform:'scale(.3)',opacity:0},{transform:'scale(.7)',opacity:1,offset:.12},{transform:`scale(${4.6+i})`,opacity:0}],{duration:620,delay:hit+i*190,fill:'both',easing:'ease-out'});
+ // 1回ごとに形のちがう雷が、4回走る（1回目が一番大きい）
+ const wave=(n,len,w,at,ms)=>{
+  const turn=Math.random()*6.283,s=document.createElement('div');
+  let g1='',r1='',k1='';
+  const put=b=>{ g1+=`<path class="g" d="${b.d}"/>`; r1+=`<path class="r" d="${b.d}"/>`; k1+=`<path class="k" d="${b.d}"/>`; };
+  for(let i=0;i<n;i++){
+   const an=turn+(i+(Math.random()-.5)*.6)/n*6.283,l=len*(.65+Math.random()*.5),b=boltShape(g.x+Math.cos(an)*g.w*.3,g.y+Math.sin(an)*g.h*.3,an,l,w*(.75+Math.random()*.5));
+   put(b);
+   for(const f of [.25,.55]){ const p=b.at[Math.floor(b.at.length*(f+Math.random()*.15))]; put(boltShape(p[0],p[1],an+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),l*(.5-f*.4),w*.45)); }
+  }
+  s.innerHTML=`<svg aria-hidden="true">${g1}${r1}${k1}</svg>`; // 重なったところの赤いふちが、黒の上に出ないように、色ごとにまとめる
+  const e=s.firstChild; e.style.transformOrigin=`${g.x}px ${g.y}px`; box.append(e);
+  play(e,[{transform:'scale(.25)',opacity:0},{transform:'scale(1)',opacity:1,offset:.22,easing:'ease-out'},{transform:'scale(1.02)',opacity:1,offset:.62},{transform:'scale(1.05)',opacity:0}],{duration:ms,delay:at,fill:'both'});
+ };
+ wave(11,Math.max(W*.62,H*.36),g.w*.17,hit,430);
+ wave(9,W*.5,g.w*.12,hit+270,360);
+ wave(9,W*.42,g.w*.1,hit+500,340);
+ wave(7,W*.3,g.w*.08,hit+740,330);
+ // 札は雷の手前。沈んで力をため、雷といっしょに浮かびあがる
  const c=ghost({...g,el:g.el.cloneNode(true)},'risen'); box.append(c);
- play(c,[{transform:'none',filter:'brightness(.35)'},{transform:'none',filter:'brightness(.35)',offset:.2},{transform:'scale(1.22)',filter:'brightness(1.15)',offset:.6,easing:'ease-out'},{transform:'scale(1.22)',filter:'none',offset:.8},{transform:'none',filter:'none'}],{...o,duration:ms});
- for(let i=0;i<14;i++){
-  const x=(Math.random()-.5)*g.w*3.6,e=add('pt',4+Math.random()*6,g.x+x,g.y+g.h*.6);
-  play(e,[{transform:'none',opacity:0},{transform:`translate(${x*.1}px,${-g.h*.5}px)`,opacity:1,offset:.4},{transform:`translate(${x*.3}px,${-g.h*(1.1+Math.random()*.8)}px)`,opacity:0}],{duration:800+Math.random()*350,delay:land+500+Math.random()*350,fill:'both',easing:'ease-out'});
- }
- shake(6,land+880);
- return land+ms-150;
+ play(c,[{transform:'none',filter:'none'},{transform:'scale(.9)',filter:'brightness(.45)',offset:.22,easing:'cubic-bezier(.2,.9,.3,1.3)'},{transform:'scale(1.2)',filter:'brightness(1.15)',offset:.32},{transform:'scale(1.16)',filter:'none',offset:.75},{transform:'none',filter:'none'}],{duration:end-land,delay:land,fill:'both'});
+ shake(12,hit); shake(7,hit+270); shake(5,hit+500);
+ return end-150;
 }
 
 /* ---------- 6. ライフが減る：勾玉がふくらんで割れ、「-1」が浮かぶ。画面のふちが光る ---------- */

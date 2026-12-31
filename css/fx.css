@@ -92,10 +92,15 @@
 .kwball{position:absolute;display:grid;place-items:center;border-radius:50%;background:#f3e6cb;border:3px solid #922d29;color:#382d26;font:700 19px/1 "Noto Serif JP","Hiragino Mincho ProN",serif}
 .pillar{position:absolute;background:linear-gradient(90deg,#a5f0b800,#d6ffe0cc 30%,#fff 50%,#d6ffe0cc 70%,#a5f0b800);-webkit-mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000);mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000)}
 .ofuda{position:absolute;display:grid;place-items:center;background:#f3ebd9;border:2px solid var(--shu);color:var(--shu);font:400 24px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;box-shadow:0 3px 8px #000a}
-/* 百戦のオーラの演出（js/fx.js の auraFx）。色は board.css の --ha・--ha2 */
+/* 百戦のオーラの演出（js/fx.js の auraFx）：黒い芯に赤いふちの雷 */
 .aufx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.aufx i{position:absolute;border-radius:50%;opacity:0}
-.aufx .nt{inset:0;border-radius:0;background:linear-gradient(#04050ef0,#0a0a1ceb)}
-.aufx .ry{background:repeating-conic-gradient(var(--ha2) 0 5deg,#0000 9deg 20deg);-webkit-mask-image:radial-gradient(circle,#000b 12%,#0000 68%);mask-image:radial-gradient(circle,#000b 12%,#0000 68%)}
-.aufx .sn{background:radial-gradient(circle,#fff 0 18%,var(--ha2) 40%,var(--ha) 58%,#0000 71%)}
-.aufx .pt{background:radial-gradient(circle,#fff,var(--ha2) 50%,#0000 72%)}
+.aufx>i,.aufx>svg{position:absolute;opacity:0}
+.aufx>i{border-radius:50%}
+.aufx .nt{inset:0;border-radius:0}
+.aufx .gl{background:radial-gradient(circle,#ff2a3a 0 8%,#b80d1fb0 30%,#5a051060 52%,#0000 70%)}
+.aufx .rg{border:5px solid #12020a;box-shadow:0 0 0 3px #ff2436,inset 0 0 0 3px #ff2436}
+.aufx>svg{inset:0;width:100%;height:100%;overflow:visible}
+.aufx>svg path{stroke-miterlimit:3;stroke-linejoin:miter}
+.aufx .g{fill:#ff1f3355;stroke:#ff1f3355;stroke-width:12}
+.aufx .r{fill:#ff2c3e;stroke:#ff2c3e;stroke-width:4}
+.aufx .k{fill:#0a0106}

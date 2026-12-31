@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,'js',f),'utf8').replace("'use strict';",'');
 const intro=read('map.js').match(/const EV_INTRO=\{[\s\S]*?\n\};/)[0];
-const list=vm.runInNewContext(`${read('data.js')};${intro};${read('assets.js')};imgList()`);
+const list=vm.runInNewContext(`${read('data.js')};${read('rnd.js')};${intro};${read('assets.js')};imgList()`);
 const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):e.name.startsWith('.')?[]:[d+'/'+e.name]);
 const files=walk('img');
 const bad=[...files.filter(f=>!list.includes(f)).map(f=>`先読みの一覧にない：${f}`),...list.filter(f=>!files.includes(f)).map(f=>`ファイルがない：${f}`)];

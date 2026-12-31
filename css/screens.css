@@ -258,5 +258,5 @@
 .tt{padding:8px 0;border-bottom:1px solid #ffffff14;text-align:left}
 .tt p{margin:2px 0 0;font-size:14px}
 .nowp{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#15110ed9;font-size:14px;color:var(--dim)}
-.rk.au b{background:#2a0d10;color:#ff8a70;border:1px solid #ff5a48}
+.rk.au b{background:linear-gradient(90deg,#ff8a90,#ffd27a,#8fe8a4,#8fd4ff,#d3a6ff);color:#1a1020}
 .spl.big.ten{font-size:clamp(19px,6.2vw,26px)}
