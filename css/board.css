@@ -79,10 +79,10 @@
 /* 大当たり（キーワード3個）：紫のふちとオーラ */
 .cd.jack{outline-color:#b06bff;box-shadow:0 0 0 3px #e3c8ff,0 0 14px 4px #8a4fe0}
 .cd.big.jack{box-shadow:0 0 0 5px #e3c8ff,0 0 30px 10px #8a4fe0}
-/* 百戦のオーラ（無限夜行を100戦越えた札）：1辺に4色ずつの虹のふちと光。絵 img/fx/aura-◯.webp を、札より外へはみ出して重ねる（札360×504に、まわり100ずつ） */
+/* 百戦のオーラ（無限夜行を100戦越えた札）：「百戦」のラベルと同じ、淡い虹色のふちと光。絵 img/fx/aura-◯.webp を、札より外へはみ出して重ねる（札360×504に、まわり100ずつ） */
 .cd.haura{outline:0;box-shadow:0 2px 0 #00000080,0 6px 12px #0007}
 .cd.haura::after{content:"";position:absolute;inset:-19.84% -27.78%;pointer-events:none;background:center/100% 100% no-repeat}
-.cd.au-niji::after{background-image:url(../img/fx/aura-niji.webp)}
+.cd.au-awa::after{background-image:url(../img/fx/aura-awa.webp)}
 .cd.ex{transform:rotate(-7deg);filter:saturate(.45) brightness(.88)}
 .exs{position:absolute;left:50%;bottom:22%;transform:translateX(-50%) rotate(-12deg);font:700 11px/1.3 "Zen Maru Gothic",sans-serif;text-decoration:none;color:var(--shu);border:1.5px solid var(--shu);border-radius:4px;padding:0 3px;background:#f3ebd9ee;white-space:nowrap}
 .cd.sel{transform:translateY(-9px);box-shadow:0 0 0 3px var(--wa),0 12px 18px #000a}

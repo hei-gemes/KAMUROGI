@@ -98,7 +98,6 @@
 .aufx>i{border-radius:50%}
 .aufx .nt{inset:0;border-radius:0}
 .aufx .gl{background:radial-gradient(circle,#ff2a3a 0 8%,#b80d1fb0 30%,#5a051060 52%,#0000 70%)}
-.aufx .rg{border:5px solid #12020a;box-shadow:0 0 0 3px #ff2436,inset 0 0 0 3px #ff2436}
 .aufx>svg{inset:0;width:100%;height:100%;overflow:visible}
 .aufx>svg path{stroke-miterlimit:3;stroke-linejoin:miter}
 .aufx .g{fill:#ff1f3355;stroke:#ff1f3355;stroke-width:12}

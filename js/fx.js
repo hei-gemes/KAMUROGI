@@ -195,8 +195,8 @@ function thunder(c,land){
  return hit2+560;
 }
 
-// 百戦のオーラ：一瞬の静けさのあと、札から黒い雷（赤いふち）が四方八方へほとばしり、場がふるえる
-//   大当たりの雷（空から落ちる紫と白）と見分けがつくように、札から外へ走らせる
+// 百戦のオーラ：場が赤黒くそまり、札から黒い雷（赤いふち）が、パッパッと2回、四方八方へ走って場がふるえる
+//   光り方の間合いは大当たりの雷と同じ。向こうは空から落ちる紫、こちらは札から外へ走る黒で見分ける
 // 先の細い稲妻の形（中を黒、まわりを赤で塗る）。(x,y) から角度 a へ、長さ len。w＝根もとの太さ
 function boltShape(x,y,a,len,w){
  // 真ん中をずらすのをくり返して、ふぞろいに折れ曲がった線にする（すすんだ割合 k と、横へのずれ j の並び）
@@ -211,16 +211,17 @@ function boltShape(x,y,a,len,w){
 }
 // g＝札の場所と写し a＝オーラ land＝札が場に着くまでの時間。返すのは、終わるまでの時間
 function auraFx(g,a,land){
- const W=$('#app').clientWidth,H=$('#app').clientHeight,box=document.createElement('div'),hit=land+330,end=hit+1350;
+ const W=$('#app').clientWidth,H=$('#app').clientHeight,box=document.createElement('div'),hit=land+200,hit2=hit+300,end=hit2+800;
  box.className='aufx'; fxo.append(box);
  const add=(cls,s)=>{ const e=document.createElement('i'); e.className=cls; if(s) e.style.cssText=`left:${g.x-s/2}px;top:${g.y-s/2}px;width:${s}px;height:${s}px`; box.append(e); return e; };
  // 黒い雷が見えるように、場は真っ暗にせず、赤黒くそめる
  const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#5c0a18b0 0,#22040dd0 ${W*.7}px,#0a0206e6 ${H*.8}px)`;
- play(nt,[{opacity:0},{opacity:1,offset:.2},{opacity:.95,offset:.68},{opacity:0}],{duration:end,fill:'both'},()=>box.remove());
- play(add('gl',g.w*5.4),[{transform:'scale(.15)',opacity:0},{transform:'scale(1)',opacity:1,offset:.12,easing:'ease-out'},{transform:'scale(1.06)',opacity:.75,offset:.6},{transform:'scale(1.25)',opacity:0}],{duration:1150,delay:hit,fill:'both'});
- for(let i=0;i<2;i++) play(add('rg',g.w*2),[{transform:'scale(.3)',opacity:0},{transform:'scale(.7)',opacity:1,offset:.12},{transform:`scale(${4.6+i})`,opacity:0}],{duration:620,delay:hit+i*190,fill:'both',easing:'ease-out'});
- // 1回ごとに形のちがう雷が、4回走る（1回目が一番大きい）
- const wave=(n,len,w,at,ms)=>{
+ play(nt,[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:end,fill:'both'},()=>box.remove());
+ // 雷が走る瞬間だけ、札のうしろが赤く光る
+ const burst=[{opacity:1},{opacity:1,offset:.3},{opacity:.35,offset:.42},{opacity:.9,offset:.55},{opacity:0}];
+ for(const at of [hit,hit2]) play(add('gl',g.w*5.4),burst,{duration:420,delay:at});
+ // 雷は伸び縮みさせず、いきなり現れて、ちらっと弱まって消える（形は毎回ちがう）
+ const wave=(n,len,w,at)=>{
   const turn=Math.random()*6.283,s=document.createElement('div');
   let g1='',r1='',k1='';
   const put=b=>{ g1+=`<path class="g" d="${b.d}"/>`; r1+=`<path class="r" d="${b.d}"/>`; k1+=`<path class="k" d="${b.d}"/>`; };
@@ -230,17 +231,16 @@ function auraFx(g,a,land){
    for(const f of [.25,.55]){ const p=b.at[Math.floor(b.at.length*(f+Math.random()*.15))]; put(boltShape(p[0],p[1],an+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),l*(.5-f*.4),w*.45)); }
   }
   s.innerHTML=`<svg aria-hidden="true">${g1}${r1}${k1}</svg>`; // 重なったところの赤いふちが、黒の上に出ないように、色ごとにまとめる
-  const e=s.firstChild; e.style.transformOrigin=`${g.x}px ${g.y}px`; box.append(e);
-  play(e,[{transform:'scale(.25)',opacity:0},{transform:'scale(1)',opacity:1,offset:.22,easing:'ease-out'},{transform:'scale(1.02)',opacity:1,offset:.62},{transform:'scale(1.05)',opacity:0}],{duration:ms,delay:at,fill:'both'});
+  const e=s.firstChild; box.append(e);
+  play(e,burst,{duration:380,delay:at});
  };
- wave(11,Math.max(W*.62,H*.36),g.w*.17,hit,430);
- wave(9,W*.5,g.w*.12,hit+270,360);
- wave(9,W*.42,g.w*.1,hit+500,340);
- wave(7,W*.3,g.w*.08,hit+740,330);
+ const far=Math.max(W*.66,H*.38);
+ wave(11,far,g.w*.17,hit); wave(12,far*.95,g.w*.15,hit2);
  // 札は雷の手前。沈んで力をため、雷といっしょに浮かびあがる
  const c=ghost({...g,el:g.el.cloneNode(true)},'risen'); box.append(c);
- play(c,[{transform:'none',filter:'none'},{transform:'scale(.9)',filter:'brightness(.45)',offset:.22,easing:'cubic-bezier(.2,.9,.3,1.3)'},{transform:'scale(1.2)',filter:'brightness(1.15)',offset:.32},{transform:'scale(1.16)',filter:'none',offset:.75},{transform:'none',filter:'none'}],{duration:end-land,delay:land,fill:'both'});
- shake(12,hit); shake(7,hit+270); shake(5,hit+500);
+ const T=end-land,o=t=>(t-land)/T;
+ play(c,[{transform:'none',filter:'none'},{transform:'scale(.9)',filter:'brightness(.45)',offset:o(hit-10)},{transform:'scale(1.2)',filter:'brightness(1.2)',offset:o(hit+50)},{transform:'scale(1.1)',filter:'none',offset:o(hit2-10)},{transform:'scale(1.22)',filter:'brightness(1.2)',offset:o(hit2+50)},{transform:'scale(1.15)',filter:'none',offset:o(hit2+380)},{transform:'none',filter:'none'}],{duration:T,delay:land,fill:'both'});
+ shake(12,hit); shake(10,hit2);
  return end-150;
 }
 
