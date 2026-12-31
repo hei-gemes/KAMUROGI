@@ -67,15 +67,16 @@ function battleDeck(){
 // 今の敵の名前と、短い物語の文。ザコは「面の肩書き」（肩書きのない古いセーブは、旅人にする）
 function foeWho(){
  const f=FOES[RUN.foe],j=JOBS[RUN.job]||JOBS.tabibito;
+ if(RUN.foe==='past'){ const n=RUN.yako.past.n; return {name:f.name,tale:`${f.desc}。${n?`（前の旅で、無限夜行の${n}戦目まで進んだときの山札）`:'（前の旅で、3階を越えたときの山札）'}`}; }
  return f.mask?{name:`${f.mask}の${j.n}`,tale:j.t}:{name:f.name,tale:f.desc+'。'};
 }
 // 戦いの始まりの状態（G）を作って、セーブする
 function setupBattle(saved){
- const st=FOES[RUN.foe],who=foeWho(),y=RUN.yako&&yakoPower(RUN.kind,RUN.yako.n);
+ const st=FOES[RUN.foe],past=RUN.foe==='past',who=foeWho(),y=RUN.yako&&yakoPower(RUN.kind,RUN.yako.n);
  uid=0;
- const b=saved||{turn:charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(y?yakoDeck(st.deck,y):st.deck.slice())};
+ const b=saved||{turn:tatariN('first')?'e':charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(past?RUN.yako.past.d.slice():y?yakoDeck(st.deck,y):st.deck.slice())};
  // carry＝前の戦いで残した憑依（人魂の瓢箪）。手放していたら引き継がない
- const carry=!!RUN.carry&&charmOn('hyotan'),pl=3+(RUN.warm?1:0)+(charmOn('uroko')?2:0),pb=2+(carry?1:0)+(charmOn('koro')?1:0);
+ const carry=!!RUN.carry&&charmOn('hyotan'),pl=3-tatariN('mylife')+(RUN.warm?1:0)+(charmOn('uroko')?2:0),pb=2-tatariN('mybug')+(carry?1:0)+(charmOn('koro')?1:0);
  const el=y?y.life:st.life,eb=Math.max(0,(y?y.bugs:st.bugs)-(charmOn('kagami')?1:0));
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  // rest＝デッキのうち、この戦いでは使わない札
@@ -124,7 +125,7 @@ function showReward(opts){
  rewardOpts=opts||makeReward(RUN.kind); rewardSel=null;
  saveRun('reward');
  drawReward();
- if(isJack(rewardOpts[0])) jackpot();
+ if(rewardOpts.length===1&&isJack(rewardOpts[0])) jackpot();
 }
 // 勝ったときの場を見るボタン（報酬の画面の下）。古いセーブから再開したときは写しがないので出さない
 const reviewHTML=()=>lastG?`<div class="rvw"><p>決着：${endWhy(lastG)}</p><button class="btn ghost" data-go="review">勝ったときの場と記録を見る</button></div>`:'';
@@ -134,11 +135,11 @@ function openReview(){ if(!lastG) return; G=lastG; hideScreen(); UI.mode='review
 function closeReview(){ if(G.res==='win'){ G=null; drawReward(); } else showEnd(false,true); }
 function drawReward(){
  // 変わり札は1枚だけなので、選ばせずにそのまま見せる
- if(isRnd(rewardOpts[0])){
+ if(rewardOpts.length===1){
   rewardSel=rewardOpts[0];
-  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div>${reviewHTML()}</div>`,'win');
+  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RUN.yako&&RUN.yako.sure?`${RUN.yako.j*YK.jackEvery}戦を越えたしるしに、ヌシがとっておきの札を残した！`:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div>${reviewHTML()}</div>`,'win');
  }
- showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`,'win');
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">${RUN.foe==='past'?'過去の自分が、使っていた札をさしだした。':'勝利のごほうび。'}選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`,'win');
 }
 // 変わり札を1枚、大きく見せる（ごほうび・「？」マス・祠で共通）
 function rareHTML(id,lead){
@@ -151,7 +152,7 @@ function rareBackHTML(lead,go){
 // 最後のボスのあとは、これで旅がおわり（結果の画面へ）
 function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.includes(RUN.kind)) startChant(); else afterChant(); }
 // 呪文を唱えおわったら（唱えない戦いのあとは、すぐに）、お守りかマップへ
-function afterChant(){ if(RUN.charmOpts){ charmSel=charmDrop=null; saveRun('charm'); drawCharm(); } else showMap(); }
+function afterChant(){ if(RUN.charmOpts){ charmSel=charmDrop=null; saveRun('charm'); drawCharm(); } else goMap(); }
 // お守りの候補：まだ持っていないものから CHARM_PICKS 個（全部持っていれば null）
 // 無限夜行のお守りは、夜行のあいだだけ候補に入る。strong＝それを先に出す（夜行の入り口とヌシのあと）
 function rollCharms(strong){
@@ -177,7 +178,7 @@ function takeCharm(){
  RUN.charmOpts=null; RUN.ev={k:'jinja',from:'charm',way:'pin',seen:true};
  saveRun('event'); drawEvent();
 }
-function endCharm(){ RUN.charmOpts=null; showMap(); }
+function endCharm(){ RUN.charmOpts=null; goMap(); }
 
 function showEnd(win,list){
  if(RUN.yako) return showYakoEnd(list);
@@ -186,5 +187,6 @@ function showEnd(win,list){
  const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${foeWho().name}に敗れた…`,bg=win?'pic clr':'pic los';
  if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div>${win?'<div class="gate"><p>日が落ちて、道の先に、もうひとつの道があらわれた。負けるまで続く<b>無限夜行</b>。今の山札とお守りのまま挑める。</p><button class="btn yk" data-go="yako">無限夜行へ進む</button></div>':''}<div class="btns"><button class="btn${win?' ghost':''}" data-go="end-list">${win?'旅を終える':'旅をふりかえる'}</button></div></div>`,bg+' first');
  clearRun();
+ if(win) keepPast(0);
  showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
 }

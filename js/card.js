@@ -128,8 +128,14 @@ function cardFace(id,d,value,up,mini){
  const art=ART.includes(baseId(id))
   ?`<img class="card-art" src="img/cards/${baseId(id)}${mini?'-s':''}.webp" alt="" draggable="false" decoding="async">`
   :`<svg class="card-art ph" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true"><text x="180" y="${mini?236:262}" text-anchor="middle" dominant-baseline="central" font-size="150">${esc(d.g)}</text></svg>`;
- if(mini) return art+miniSVG(id,d,value,up);
- return art+`<img class="card-frame" src="img/card_frame.svg" alt="" draggable="false">`+cardTextSVG(id,d,value,up);
+ if(mini) return art+miniSVG(id,d,value,up)+markSVG(d,mini);
+ return art+`<img class="card-frame" src="img/card_frame.svg" alt="" draggable="false">`+cardTextSVG(id,d,value,up)+markSVG(d,mini);
+}
+// 無限夜行で刻んだ印（小さい札は右上）
+function markSVG(d,mini){
+ if(!d.mark) return '';
+ const r=mini?56:30,x=mini?CARD_W-r-14:47,y=mini?r+14:112; // 大きい札の右上には名前があるので、左のパワーの下に置く
+ return `<svg class="card-mark" viewBox="0 0 ${CARD_W} ${CARD_H}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="${r}" fill="#120c1ee6" stroke="${d.mark.c}" stroke-width="${mini?8:4}"/><text x="${x}" y="${y}" font-size="${r*1.3}" fill="${d.mark.c}" text-anchor="middle" dominant-baseline="central">${d.mark.g}</text></svg>`;
 }
 // 小さい札の配置（360×504基準）。朱印は共通の枠と同じ色・形で、2.4倍の大きさ
 const MINI={seal:{x:10,y:10,w:120,c:70},icon:{r:46,y:448}};

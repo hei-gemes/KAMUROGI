@@ -264,3 +264,4 @@
 #nav:has(.chi:nth-child(4)) .chn{gap:1px;padding:0 2px;margin-left:0}
 #nav:has(.chi:nth-child(4)) .chi{width:24px;height:24px}
 #nav:has(.chi:nth-child(4)) .here{font-size:15px;gap:3px}
+.card-mark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font-family:"Yuji Syuku",serif}

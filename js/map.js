@@ -161,7 +161,7 @@ function enterNode(i){
  RUN.pos=i; RUN.path.push(i); RUN.kind=n.t;
  if(n.t==='event') return startEvent();
  if(n.t==='jinja') return startJinja();
- RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?freshFoe(RUN.yako?ENC_YAKO.elite:ENC.elite[RUN.floor]):zakoFoe(n);
+ RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'&&RUN.yako&&meetPast()?'past':n.t==='elite'?freshFoe(RUN.yako?ENC_YAKO.elite:ENC.elite[RUN.floor]):zakoFoe(n);
  RUN.job=n.t==='zako'?freshOf('jobs',Object.keys(JOBS)):null;
  startBattle();
 }

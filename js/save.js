@@ -6,8 +6,8 @@
 const SAVE_KEY='kamurogi-run';
 // 2＝分岐マップになった形。1（3連戦のころ）のセーブは読み込まない
 const SAVE_VER=3;
-// phase：map=マップ reward=札を選ぶ画面 charm=お守りを選ぶ画面 battle=戦い event=「？」マスと神社
-const PHASES=['map','reward','charm','battle','event'];
+// phase：map=マップ reward=札を選ぶ画面 charm=お守りを選ぶ画面 battle=戦い event=「？」マスと神社 yako=無限夜行の祟り・刻み・印
+const PHASES=['map','reward','charm','battle','event','yako'];
 const EV_KINDS=Object.keys(EVENTS);
 const EV_CARDS=['rare']; // 札がもらえるできごと（opts に札が入る）
 
@@ -30,6 +30,12 @@ function okLast(g){
  return !!g&&Array.isArray(g.log)&&ids(g.rest)&&[g.p,g.e].every(s=>s&&cs(s.hand)&&cs(s.field)&&ids(s.deck)&&ids(s.disc)&&ids(s.gone));
 }
 const okYako=y=>!!y&&okInt(y.s,1e6)&&okInt(y.n,1e6);
+function loadYako(y){
+ const n=(x,d=0)=>okInt(x,1e6)?x:d,t={};
+ for(const x of TATARI) if(y.t&&okInt(y.t[x.id],1000)) t[x.id]=Math.min(x.max,y.t[x.id]);
+ const okStep=s=>s&&({tatari:()=>Array.isArray(s.o)&&s.o.length>0&&s.o.every(id=>TATARI.some(x=>x.id===id)),gift:()=>regCard(s.id),kizami:()=>true,shirushi:()=>true}[s.k]||(()=>false))();
+ return {s:y.s,n:y.n,best:n(y.best),j:n(y.j),sure:y.sure===true,q:Array.isArray(y.q)?y.q.filter(okStep):[],t,past:okPast(y.past)?y.past:null,met:n(y.met,-99)};
+}
 const okPins=(p,deck,max)=>(Array.isArray(p)?p:[]).filter((i,k,a)=>okInt(i,deck.length)&&a.indexOf(i)===k).slice(0,max);
 function okMap(m){
  if(!m||!FOES[m.boss]||!Array.isArray(m.nodes)||m.nodes.length<2) return false;
@@ -49,7 +55,7 @@ function loadRun(){
  const L=r.map.nodes.length;
  const path=Array.isArray(r.path)?r.path.filter(i=>okInt(i,L)):[];
  const pos=okInt(r.pos,L)?r.pos:null;
- const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:(Array.isArray(r.charms)?r.charms:[]).filter((id,i,a)=>CHARMS.some(x=>x.id===id)&&a.indexOf(id)===i).slice(0,CHARM_MAX+(r.slot===true?1:0)+(okYako(r.yako)?1:0)),yako:okYako(r.yako)?{s:r.yako.s,n:r.yako.n,best:okInt(r.yako.best,1e6)?r.yako.best:0}:null,slot:r.slot===true,carry:r.carry===true,
+ const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:(Array.isArray(r.charms)?r.charms:[]).filter((id,i,a)=>CHARMS.some(x=>x.id===id)&&a.indexOf(id)===i).slice(0,CHARM_MAX+(r.slot===true?1:0)+(okYako(r.yako)?1:0)),yako:okYako(r.yako)?loadYako(r.yako):null,slot:r.slot===true,carry:r.carry===true,
   foe:FOES[r.foe]?r.foe:null,met:Array.isArray(r.met)?r.met.filter(id=>FOES[id]):[],job:JOBS[r.job]?r.job:null,jobs:Array.isArray(r.jobs)?r.jobs.filter(id=>JOBS[id]):[],kind:NODE[r.kind]?r.kind:null,ev:null,warm:!!r.warm,lastEv:EV_KINDS.includes(r.lastEv)?r.lastEv:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
  const pmax=PIN_MAX+(run.charms.includes('enmusubi')?1:0);
  run.pins=okPins(r.pins,r.deck,pmax);
@@ -58,7 +64,7 @@ function loadRun(){
  if(d.phase==='battle'){
   const b=d.battle;
   out.battle=b&&okIds(b.pDeck)&&okIds(b.eDeck)&&(b.turn==='p'||b.turn==='e')?{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()}:null;
-  if(!run.foe||!run.kind||pos==null) out.phase='map';
+  if(!run.foe||!run.kind||pos==null||run.foe==='past'&&!(run.yako&&run.yako.past)) out.phase='map';
  }
  if(d.phase==='event'){
   const e=r.ev;
@@ -75,6 +81,7 @@ function loadRun(){
  }
  const co=CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charmOpts)&&r.charmOpts.includes(x)&&!run.charms.includes(x));
  run.charmOpts=co.length?co:null;
+ if(out.phase==='yako'&&!(run.yako&&run.yako.q.length)) out.phase='map';
  // お守りの候補がなければ、お守りの画面はマップに読み替える
  if(out.phase==='charm'&&!run.charmOpts) out.phase='map';
  return out;
@@ -82,7 +89,7 @@ function loadRun(){
 
 // タイトルに出す「前回の続き」の説明
 function saveLabel(s){
- const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?(r.ev.from?'固定する札を選ぶところ':'神社'):r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
+ const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',yako:r.yako&&r.yako.q.length?{tatari:'祟りを選ぶところ',gift:'札をもらうところ',kizami:'力を刻むところ',shirushi:'印を刻むところ'}[r.yako.q[0].k]:'',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?(r.ev.from?'固定する札を選ぶところ':'神社'):r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
  const at=r.pos==null?'入口':r.map.nodes[r.pos].t==='boss'?'ヌシ':`${r.map.nodes[r.pos].r+1}マス目`;
  return `${r.yako?`無限夜行 ${r.yako.n+1}戦目`:`${r.floor+1}階・${at}`}・${where}（デッキ${r.deck.length}枚）`;
 }
@@ -93,6 +100,7 @@ function resumeRun(){
  RUN=s.run; mapSel=null; lastG=s.last;
  if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=makeReward(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
  else if(s.phase==='charm'){ charmSel=charmDrop=null; saveRun('charm'); drawCharm(); }
+ else if(s.phase==='yako') goMap();
  else if(s.phase==='battle') startBattle(s.battle);
  else if(s.phase==='event'){ evSel=null; evMsg=''; saveRun('event'); drawEvent(); }
  else showMap();

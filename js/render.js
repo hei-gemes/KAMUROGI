@@ -83,8 +83,8 @@ function findU(u){
 // 変わり札のとき：もとの札とくらべられるように、ふだんの姿を添える
 function rndNote(id){
  if(!isRnd(id)) return '';
- const b=C[baseId(id)];
- return `<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
+ const b=C[baseId(id)],m=C[id].mark;
+ return `${m?`<p class="rk mkd" style="--mk:${m.c}"><b>${m.g}</b>印「${m.n}」</p>`:''}<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
 // plain＝呪文を出さない（まだもらっていない札）
 function infoHTML(c,plain){
@@ -239,7 +239,7 @@ function foeTab(){
 // お守りと、茶屋のぬくもり
 function charmTab(){
  const l=myCharms();
- return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}${RUN.yako?'（無限夜行で枠が1つ増えた）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のヌシに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}${!G&&RUN.carry&&charmOn('hyotan')?'<p class="note">人魂の瓢箪：次の戦いは、憑依が1回多い</p>':''}`;
+ return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}${RUN.yako?'（無限夜行で枠が1つ増えた）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のヌシに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}${!G&&RUN.carry&&charmOn('hyotan')?'<p class="note">人魂の瓢箪：次の戦いは、憑依が1回多い</p>':''}${RUN.yako&&tatariList()?`<h3>かかっている祟り</h3>${tatariList()}`:''}`;
 }
 function logTab(){
  // 手番ごとのかたまりに分ける。古いセーブの記録は、ただの文字の並び

@@ -500,7 +500,7 @@ async function finishBattle(){
  G.by=null;
  say(`決着：${endWhy(G)}`,true);
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
- if(win&&RUN.yako) RUN.yako.n++;
+ if(win&&RUN.yako){ RUN.yako.n++; queueYako(); }
  // 人魂の瓢箪：残した憑依を、1回分だけ次の戦いへ引き継ぐ
  RUN.carry=win&&charmOn('hyotan')&&G.p.bugs>0;
  if(RUN.carry) say('お守り「人魂の瓢箪」：残した憑依を、次の戦いに1回だけ引き継ぐ');
@@ -518,7 +518,7 @@ async function finishBattle(){
    else { RUN.floor++; newFloor(); }
   }
   if(RUN.kind==='elite'||RUN.kind==='boss'&&!RUN.cleared) RUN.charmOpts=rollCharms(!!RUN.yako&&RUN.kind==='boss');
-  rewardOpts=opts=makeReward(RUN.kind); saveRun('reward');
+  rewardOpts=opts=RUN.yako?yakoReward():makeReward(RUN.kind); saveRun('reward');
  }
  else clearRun();
  await wait(1800);

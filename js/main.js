@@ -25,6 +25,7 @@ function onTap(t){
  if(ds.way) return pickWay(ds.way);
  if(ds.pin!==undefined) return togglePin(+ds.pin);
  if(ds.dsel!==undefined){ if(UI.mode==='disc') UI.data.at=+ds.dsel; return render(); }
+ if(ds.step) return pickStep(ds.step);
  if(ds.look){ UI.look=ds.look; return renderModal(); }
  if(ds.copy) return copySpell(t,ds.copy);
  if(ds.zoom){ UI.zoom={id:ds.zoom,v:+ds.zv}; return renderZoom(); }
@@ -54,6 +55,13 @@ function onTap(t){
   else if(go==='charm-ok') takeCharm();
   else if(go==='charm-no') endCharm();
   else if(go==='yako') startYako();
+  else if(go==='tatari-ok') takeTatari();
+  else if(go==='gift-ok') gainCard(RUN.yako.q[0].id,nextStep);
+  else if(go==='step-skip') confirmThen('受け取らずに進む？','ここでは何も起きません',nextStep,'進む');
+  else if(go==='step-back'){ stepSel={}; scr.scrollTop=0; drawStep(); }
+  else if(go==='kizami-ok') takeKizami();
+  else if(go==='shirushi-ok') confirmThen('この印を刻む？','印は、呪文といっしょにずっと残ります',takeShirushi,'刻む');
+  else if(go==='mark-try') tryMark();
   else if(go==='end-list'){ if(RUN.cleared) confirmThen('旅を終える？','この山札では、もう無限夜行に進めません',()=>showEnd(true,true),'終える'); else showEnd(false,true); }
   else if(go==='title') showTitle();
   else if(go==='suspend') suspendRun();
@@ -98,7 +106,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-pg],[data-pace],[data-mi],[data-pin],[data-way],[data-starter],[data-node],[data-burn],[data-look],[data-dsel],[data-zoom],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-pg],[data-pace],[data-mi],[data-pin],[data-way],[data-starter],[data-node],[data-burn],[data-look],[data-step],[data-dsel],[data-zoom],[data-copy]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }

@@ -250,3 +250,16 @@
 .map.yako .mn.done::before{opacity:.2}
 .map.yako .mn.boss::before{background:radial-gradient(circle,#d9a0ff 0 30%,#8a4ad099 55%,#8a4ad000 72%)}
 .mapw:has(.yako) .mbar{background:#e6e2f2f2}
+
+/* 祟り・刻み・印（js/yakoplus.js） */
+.rel.tat .tw{flex:none;width:62px;text-align:center;font:400 22px/1.1 "Yuji Syuku",serif;color:#d79bff;letter-spacing:-.06em}
+.rel .gf{display:block;margin-top:3px;color:#ffd45e}
+.tt{padding:8px 0;border-bottom:1px solid #ffffff14;text-align:left}
+.tt p{margin:2px 0 0;font-size:14px}
+.mkn{margin:0 0 10px;text-align:center;font:400 26px/1.2 "Yuji Syuku",serif;color:var(--mk)}
+.mkg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.mkg button{min-height:44px;padding:0;border:1px solid var(--edge);border-radius:10px;background:#15110ed9;color:var(--mk);font:400 24px/1 "Yuji Syuku",serif;cursor:pointer}
+.mkg.col button{background:radial-gradient(circle,var(--mk) 0 38%,#15110ed9 42%)}
+.mkg [aria-checked=true]{border-color:#fff;box-shadow:0 0 0 2px #fff}
+.rk.mkd b{background:#120c1e;color:var(--mk);border:1px solid var(--mk);font-size:14px}
+.spl.big.ten{font-size:clamp(19px,6.2vw,26px)}

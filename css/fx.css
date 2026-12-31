@@ -92,3 +92,9 @@
 .kwball{position:absolute;display:grid;place-items:center;border-radius:50%;background:#f3e6cb;border:3px solid #922d29;color:#382d26;font:700 19px/1 "Noto Serif JP","Hiragino Mincho ProN",serif}
 .pillar{position:absolute;background:linear-gradient(90deg,#a5f0b800,#d6ffe0cc 30%,#fff 50%,#d6ffe0cc 70%,#a5f0b800);-webkit-mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000);mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000)}
 .ofuda{position:absolute;display:grid;place-items:center;background:#f3ebd9;border:2px solid var(--shu);color:var(--shu);font:400 24px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;box-shadow:0 3px 8px #000a}
+/* 印の演出（js/fx.js の markFx） */
+.mkfx{position:absolute;pointer-events:none;opacity:0;font-style:normal}
+.mkfx.kj{display:grid;place-items:center;font-family:"Yuji Syuku",serif;line-height:1;color:var(--mk);text-shadow:0 0 14px var(--mk),0 0 3px #000}
+.mkfx.rg{border:3px solid var(--mk);border-radius:50%}
+.mkfx.pt{border-radius:50%;background:radial-gradient(circle,#fff,var(--mk) 45%,#0000 72%)}
+.mkfx.pt.fall{border-radius:80% 0 80% 0;background:var(--mk)}
