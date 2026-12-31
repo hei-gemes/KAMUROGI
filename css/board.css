@@ -258,3 +258,9 @@
 @media (max-height:620px){#app.run .fld.two{gap:4px 5px}#app.run .fld.two .cd{width:40px}#app.run .mid{min-height:60px;padding:4px 12px}}
 /* 札の一覧は1段に5枚 */
 .mrow .mc .cd{width:56px;margin:0}
+/* 無限夜行の、ライフが多い相手（勾玉1つと「×8」） */
+.dots b{align-self:center;font-size:17px;color:var(--txt)}
+/* 無限夜行ではお守りを4つまで持てるので、上の帯に収まるように小さくする */
+#nav:has(.chi:nth-child(4)) .chn{gap:1px;padding:0 2px;margin-left:0}
+#nav:has(.chi:nth-child(4)) .chi{width:24px;height:24px}
+#nav:has(.chi:nth-child(4)) .here{font-size:15px;gap:3px}

@@ -18,7 +18,7 @@ function showTitle(){
  const s=loadRun();
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
- const info=s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'';
+ const best=yakoBest(),info=(s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'')+(best?`<p class="sv">無限夜行 最高記録：${best}戦目</p>`:'');
  showScreen(`<div class="ttl"><div class="hd"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p></div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`,'pic top');
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
@@ -28,7 +28,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,carry:false,pins:[],foe:null,met:[],job:null,jobs:[],kind:null,ev:null,lastEv:null,warm:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,carry:false,pins:[],foe:null,met:[],job:null,jobs:[],kind:null,yako:null,ev:null,lastEv:null,warm:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -42,7 +42,11 @@ function suspendRun(){
  UI.confirm={title:'中断してタイトルへ？',sub,fn:()=>leaveRun(true),ok:'中断する'}; render();
 }
 // あきらめる：セーブを消してタイトルへ（設定で確認をオフにしていても、必ず確認する）
-function quitRun(){ UI.confirm={title:'このランをやめる？',sub:'今の進み具合は消えて、タイトルに戻ります',fn:()=>leaveRun(false),ok:'やめる'}; render(); }
+function quitRun(){
+ // 無限夜行では、ここまでの成果（呪文の一覧）を見てから終わる
+ if(RUN.yako){ UI.confirm={title:'無限夜行を終える？',sub:'ここで旅は終わりになり、手に入れた呪文の一覧が出ます',fn:()=>{ BID++; UI.res=null; UI.data=null; clearFx(); showYakoEnd(true,true); },ok:'終える'}; return render(); }
+ UI.confirm={title:'このランをやめる？',sub:'今の進み具合は消えて、タイトルに戻ります',fn:()=>leaveRun(false),ok:'やめる'}; render();
+}
 function leaveRun(keep){
  BID++; UI.res=null; UI.data=null; clearFx();
  if(!keep) clearRun();
@@ -65,30 +69,46 @@ function foeWho(){
  const f=FOES[RUN.foe],j=JOBS[RUN.job]||JOBS.tabibito;
  return f.mask?{name:`${f.mask}の${j.n}`,tale:j.t}:{name:f.name,tale:f.desc+'。'};
 }
-// saved＝セーブから再開するときの、戦いの始まりの状態（山札の順番と先攻）
-// 戦いの途中はセーブできないので、閉じたらその戦いを同じ配り方で最初からやり直す
-function startBattle(saved){
- const st=FOES[RUN.foe],who=foeWho();
- uid=0; UI.menu=null;
- const b=saved||{turn:charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(st.deck.slice())};
+// 戦いの始まりの状態（G）を作って、セーブする
+function setupBattle(saved){
+ const st=FOES[RUN.foe],who=foeWho(),y=RUN.yako&&yakoPower(RUN.kind,RUN.yako.n);
+ uid=0;
+ const b=saved||{turn:charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(y?yakoDeck(st.deck,y):st.deck.slice())};
  // carry＝前の戦いで残した憑依（人魂の瓢箪）。手放していたら引き継がない
- const carry=!!RUN.carry&&charmOn('hyotan'),pl=3+(RUN.warm?1:0),pb=2+(carry?1:0);
+ const carry=!!RUN.carry&&charmOn('hyotan'),pl=3+(RUN.warm?1:0)+(charmOn('uroko')?2:0),pb=2+(carry?1:0)+(charmOn('koro')?1:0);
+ const el=y?y.life:st.life,eb=Math.max(0,(y?y.bugs:st.bugs)-(charmOn('kagami')?1:0));
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  // rest＝デッキのうち、この戦いでは使わない札
  const rest=RUN.deck.slice();
  for(const id of b.pDeck){ const i=rest.indexOf(id); if(i>=0) rest.splice(i,1); }
  // warm＝茶屋のぬくもりでライフが1多い。ライフが減ったら消える（core.js の hurt）
  G={rest,turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
-  p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,warm:RUN.warm,carry,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
-  e:{key:'e',name:who.name,tale:who.tale,life:st.life,max:st.life,bugs:st.bugs,bmax:st.bugs,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
+  p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,up:charmOn('chochin')?2:0,warm:RUN.warm,carry,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
+  e:{key:'e',name:who.name,tale:who.tale,life:el,max:el,bugs:eb,bmax:eb,up:y?y.up:0,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
  refill(G.p); refill(G.e);
+ if(charmOn('uchiwa')){
+  // 山札は混ざっているので、手札の後ろから捨ててもランダムと同じ（続きから始めても、同じ札が捨てられる）
+  const out=G.e.hand.splice(-3);
+  out.forEach(c=>toDisc('e',c)); refill(G.e);
+  say(`お守り「天狗の団扇」：相手は${out.map(c=>`「${C[c.id].n}」`).join('')}を捨てた`);
+ }
+ if(y) yakoRecord(yakoNo());
+ return b;
+}
+// saved＝セーブから再開するときの、戦いの始まりの状態（山札の順番と先攻）
+// 戦いの途中はセーブできないので、閉じたらその戦いを同じ配り方で最初からやり直す
+function startBattle(saved){
+ const who=foeWho();
+ UI.menu=null;
+ const b=setupBattle(saved),carry=G.p.carry;
  hideScreen();
  UI.mode='wait';
  if(carry) say('お守り「人魂の瓢箪」：この戦いは、憑依が1回多い');
- say(`${saved?'（続きから）':''}${who.name}との勝負！先攻は${nm(G.turn)}`);
+ if(G.e.up) say(`夜が深まり、相手の札はすべてパワー+${G.e.up}`);
+ say(`${saved?'（続きから）':''}${RUN.yako?`${yakoNo()}戦目、`:''}${who.name}との勝負！先攻は${nm(G.turn)}`);
  render();
  // ボス戦は、名前が大きく出おわってから始める
- const ms=RUN.kind==='boss'?bossIntro(who.name,`${RUN.floor+1}階のヌシ`):0;
+ const ms=RUN.kind==='boss'?bossIntro(who.name,RUN.yako?`${yakoNo()}戦目のヌシ`:`${RUN.floor+1}階のヌシ`):0;
  wait(Math.max(1300,ms)).then(battleLoop);
 }
 
@@ -133,12 +153,18 @@ function afterReward(){ if(RUN.cleared) showEnd(true); else if(CHANT_AFTER.inclu
 // 呪文を唱えおわったら（唱えない戦いのあとは、すぐに）、お守りかマップへ
 function afterChant(){ if(RUN.charmOpts){ charmSel=charmDrop=null; saveRun('charm'); drawCharm(); } else showMap(); }
 // お守りの候補：まだ持っていないものから CHARM_PICKS 個（全部持っていれば null）
-function rollCharms(){ const l=shuffle(CHARMS.map(x=>x.id).filter(id=>!charmOn(id))).slice(0,CHARM_PICKS); return l.length?l:null; }
+// 無限夜行のお守りは、夜行のあいだだけ候補に入る。strong＝それを先に出す（夜行の入り口とヌシのあと）
+function rollCharms(strong){
+ const l=shuffle(CHARMS.filter(x=>!charmOn(x.id)&&(RUN.yako||!x.yako)));
+ if(strong) l.sort((a,b)=>(b.yako?1:0)-(a.yako?1:0));
+ const ids=l.slice(0,CHARM_PICKS).map(x=>x.id);
+ return ids.length?ids:null;
+}
 const charmRow=(id,key,on)=>{ const r=CHARMS.find(x=>x.id===id); return `<button class="rel${on?' on':''}" data-${key}="${id}" aria-pressed="${on}">${charmIcon(id)}<span><b>${r.n}</b><span>${r.d}</span></span></button>`; };
 // お守りを選ぶ画面。もう charmMax() 個持っていたら、手放すものも選んで入れ替える
 function drawCharm(){
- const full=RUN.charms.length>=charmMax(),ok=charmSel&&(!full||charmDrop),y=scr.scrollTop;
- showScreen(`<div class="wrap"><h2>お守りをひとつ</h2><p class="lead">強い札使いに勝ったしるしに、お守りを1つ選べます。持てるのは${charmMax()}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${charmMax()}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`,'win');
+ const full=RUN.charms.length>=charmMax(),ok=charmSel&&(!full||charmDrop),y=scr.scrollTop,gate=!!RUN.yako&&!RUN.yako.n;
+ showScreen(`<div class="wrap"><h2>${gate?'夜行のお守り':'お守りをひとつ'}</h2><p class="lead">${gate?'果てのない夜の道へ踏み出すあなたに、強い力を宿したお守りを1つ。無限夜行のあいだは、お守りの枠も1つ増えます。':'強い札使いに勝ったしるしに、お守りを1つ選べます。'}持てるのは${charmMax()}つまで。旅が終わるまで、戦いのたびに効きます。</p>${RUN.charmOpts.map(id=>charmRow(id,'charm',charmSel===id)).join('')}${full?`<h3>手放すお守り</h3><p class="lead">もう${charmMax()}つ持っています。入れ替えるなら、手放すほうを選んでください。</p>${RUN.charms.map(id=>charmRow(id,'drop',charmDrop===id)).join('')}`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-go="charm-ok" ${ok?'':'disabled'}>${full?'入れ替える':'このお守りを持っていく'}</button><button class="btn ghost" data-go="charm-no">もらわない</button></div></div>`,'win');
  scr.scrollTop=y;
 }
 function takeCharm(){
@@ -154,10 +180,11 @@ function takeCharm(){
 function endCharm(){ RUN.charmOpts=null; showMap(); }
 
 function showEnd(win,list){
+ if(RUN.yako) return showYakoEnd(list);
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）
  // 先に、絵と「百鬼踏破」「敗北」だけを見せる。全クリアは、ここで閉じても呪文をなくさないように、セーブは一覧を出すときに消す（敗北は、決着したときにもう消してある）
  const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${foeWho().name}に敗れた…`,bg=win?'pic clr':'pic los';
- if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div><div class="btns"><button class="btn" data-go="end-list">${win?'旅の成果を見る':'旅をふりかえる'}</button></div></div>`,bg+' first');
+ if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div>${win?'<div class="gate"><p>日が落ちて、道の先に、もうひとつの道があらわれた。負けるまで続く<b>無限夜行</b>。今の山札とお守りのまま挑める。</p><button class="btn yk" data-go="yako">無限夜行へ進む</button></div>':''}<div class="btns"><button class="btn${win?' ghost':''}" data-go="end-list">${win?'旅を終える':'旅をふりかえる'}</button></div></div>`,bg+' first');
  clearRun();
  showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
 }

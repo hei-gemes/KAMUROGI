@@ -74,9 +74,10 @@ STEP_JS = """
     }
     if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
     if (q('[data-charm]')) { const rs = scr.querySelectorAll('[data-charm]'); rs[Math.floor(Math.random()*rs.length)].click(); const dr = scr.querySelectorAll('[data-drop]'); if (dr.length) dr[Math.floor(Math.random()*dr.length)].click(); scr.querySelector(Math.random() < 0.1 ? '[data-go=charm-no]' : '[data-go=charm-ok]').click(); return dr.length ? 'charm-swap' : 'charm'; }
+    if (q('[data-go=yako]') && (window.__yako || Math.random() < 0.7)) { q('[data-go=yako]').click(); return 'yako'; }
     if (q('[data-go=end-list]')) { q('[data-go=end-list]').click(); return 'end-list'; }
     const big = q('.big-r');
-    if (big) { const r = big.textContent; const R = d.RUN; const st = R ? R.floor : '?'; const foe = R ? R.foe : '?'; q('[data-go=new]').click(); return 'end:' + r + ':' + st + ':' + foe; }
+    if (big) { const r = big.textContent; const R = d.RUN; const st = R ? R.floor : '?'; const foe = R ? R.foe : '?'; let r2; if (window.__toYako) { r2 = R.yako ? 'yako' + (R.yako.n + 1) : st; window.__toYako(); return 'end:' + r + ':' + r2 + ':' + foe; } q('[data-go=new]').click(); return 'end:' + r + ':' + st + ':' + foe; }
     if (q('[data-go=cont]')) { q('[data-go=cont]').click(); return 'cont'; }
     if (q('[data-go=new]')) { q('[data-go=new]').click(); return 'title'; }
     return 'screen?';
@@ -154,11 +155,19 @@ STEP_JS = """
 
 # セーブの確認用：今の進み具合（RUN）と、保存されている中身
 RUN_JS = """
-() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, carry:R.carry, pins:R.pins}) : null; }
+() => { const R = window.__dbg.RUN; return R ? JSON.stringify({floor:R.floor, yako:R.yako, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, carry:R.carry, pins:R.pins}) : null; }
 """
 SAVED_JS = """
 () => { const s = localStorage.getItem('kamurogi-run'); if (!s) return null; const d = JSON.parse(s); const R = d.run;
-  return JSON.stringify({floor:R.floor, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, carry:R.carry, pins:R.pins}); }
+  return JSON.stringify({floor:R.floor, yako:R.yako, pos:R.pos, deck:R.deck, charms:R.charms, slot:R.slot, carry:R.carry, pins:R.pins}); }
+"""
+
+YAKO_JS = """
+() => { window.__toYako = () => { starterSel = STARTERS[rnd(3)].id; startRun(); RUN.floor = 2;
+  for (let i = 0; i < 14; i++) RUN.deck.push(pickOf(Object.keys(C)));
+  for (let i = 0; i < 3; i++) RUN.deck.push(rollTier('jack'));
+  RUN.found = RUN.deck.filter(isRnd); RUN.charms = ['suzu', 'ningyo']; RUN.cleared = true; showEnd(true); };
+  window.__toYako(); }
 """
 
 SNAP_JS = """
@@ -177,8 +186,14 @@ with sync_playwright() as pw:
     pg.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type in ('error',) else None)
     MODE = sys.argv[3] if len(sys.argv) > 3 else 'random'
     STARTER = sys.argv[4] if len(sys.argv) > 4 else ''
-    pg.add_init_script('window.__fast = true; window.__smart = %s; window.__ui = %s; window.__starter = %s; window.__spell = %s;' % ('true' if MODE == 'smart' else 'false', 'true' if MODE == 'ui' else 'false', json.dumps(STARTER), json.dumps(os.environ.get('SPELL', ''))))
+    pg.add_init_script('window.__fast = true; window.__smart = %s; window.__ui = %s; window.__starter = %s; window.__spell = %s; window.__yako = %s;' % ('true' if MODE == 'smart' else 'false', 'true' if MODE == 'ui' else 'false', json.dumps(STARTER), json.dumps(os.environ.get('SPELL', '')), 'true' if os.environ.get('YAKO') else 'false'))
     pg.goto('file://' + PATH)
+    # YAKO=easy：さらに、敵をとても弱くする（奥のマップ・ヌシのごほうび・お守りの入れ替えまで通す用）
+    if os.environ.get('YAKO') == 'easy':
+        pg.evaluate('() => { const f = setupBattle; setupBattle = s => { const b = f(s); G.p.up = 9; G.e.up = 0; G.e.life = 1; G.e.bugs = 0; return b; }; }')
+    # YAKO=1：最初の戦いからあとを飛ばして、無限夜行の入り口から始める（負けたら、もう一度入り口へ）
+    if os.environ.get('YAKO'):
+        pg.evaluate(YAKO_JS)
     pg.wait_for_timeout(300)
     results = []
     counts = {}

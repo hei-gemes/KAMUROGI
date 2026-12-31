@@ -60,13 +60,14 @@ const has=(c,k)=>kwOf(c).includes(k);
 // lastG＝最後の戦いの、決着したときの状態の写し。報酬の画面と敗北の画面から、場と記録を見返すのに使う（run.js の openReview）
 let RUN=null,G=null,lastG=null,uid=0,rewardOpts=[],rewardSel=null,charmSel=null,charmDrop=null,starterSel=null;
 // 持っているお守り（RUN.charms に id が並ぶ）。お守りを使えるのは、あなた（'p'）だけ
-// 持てるお守りの数。RUN.slot＝神社で枠を1つ増やした
-const charmMax=()=>CHARM_MAX+(RUN&&RUN.slot?1:0);
+// 持てるお守りの数。RUN.slot＝神社で枠を1つ増やした。無限夜行（RUN.yako）でも1つ増える
+const charmMax=()=>CHARM_MAX+(RUN&&RUN.slot?1:0)+(RUN&&RUN.yako?1:0);
 // 固定できる札の枚数
 const pinMax=()=>PIN_MAX+(charmOn('enmusubi')?1:0);
 const charmOn=id=>!!RUN&&(RUN.charms||[]).includes(id);
-// お守りの絵（img/charm/<id>.webp）
-const charmIcon=id=>`<img class="chi" src="img/charm/${id}.webp" alt="" draggable="false">`;
+// お守りの絵（img/charm/<id>.webp）。まだ絵がないものは、仮の漢字
+const charmPic=id=>{ const g=CHARMS.find(x=>x.id===id).g; return g?`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#2a1a4a" stroke="#ffd45e" stroke-width="5"/><text x="50" y="69" font-size="54" text-anchor="middle" font-family="serif" fill="#ffe9b0">${g}</text></svg>`)}`:`img/charm/${id}.webp`; };
+const charmIcon=id=>`<img class="chi" src="${charmPic(id)}" alt="" draggable="false">`;
 const myCharms=()=>CHARMS.filter(x=>charmOn(x.id));
 // 戦いで1回だけ効くお守り。sk の側がまだ使えるなら、使ったことにして true を返す
 function charmOnce(sk,id){ if(sk!=='p'||!charmOn(id)||G.used&&G.used[id]) return false; G.used={...G.used,[id]:true}; return true; }
@@ -95,6 +96,7 @@ function atkStop(c){ const sk=ctrlOf(c); return sk?G[opp(sk)].field.find(o=>{ co
 function pw(c){
  const sk=ctrlOf(c),fx=sk&&fxOf(c); let v=C[c.id].p+(c.add||0);
  if(sk){
+  v+=G[sk].up||0; // 百鬼の提灯と、無限夜行の奥の敵
   if(fx&&fx.t==='S_MYTURN'&&G.turn===sk) v+=fx.n;
   if(fx&&fx.t==='S_OPTURN'&&G.turn!==sk) v+=fx.n;
   if(fx&&fx.t==='S_LAST'&&G[sk].life===1) v+=fx.n;

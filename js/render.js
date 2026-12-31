@@ -50,9 +50,11 @@ function burstHTML(b){
 
 /* ---------- 対戦画面 ---------- */
 // g＝対戦の状態（⚙ の説明の図では、見本の状態を渡す）
+const LIFE_DOTS=6;
 function barHTML(sk,g=G){
  const s=g[sk],slots=Math.max(s.max,s.life);
- const dots=Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
+ // ライフが多い相手（無限夜行）は、勾玉1つと数字で出す
+ const dots=slots>LIFE_DOTS?`<i></i><b>×${s.life}</b>`:Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i>=s.bugs?'off':s.carry&&i===s.bmax-1?'warm':''}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${g.eg}</span><b class="aura">${s.name.replace("面の","面の<wbr>")}</b></span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
  const extra=sk==='e'?`<span class="st cnt"><span>手札${s.hand.length}</span><span>山札${s.deck.length}</span></span><button class="nv pile" data-a="menu" data-t="foe" aria-label="相手の捨て札を見る（${s.disc.length}枚）">${navIcon('pile')}<i>${s.disc.length}</i></button>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
@@ -156,6 +158,7 @@ const BAG=['deck','charm','log'];
 // 開いている画面が、どのアイコンのものか
 const navOf=t=>['map','charm','foe'].includes(t)?t:BAG.includes(t)?'bag':'menu';
 function hereLabel(){
+ if(RUN.yako) return `無限夜行・${yakoNo()}戦目`;
  const n=RUN.pos==null?null:RUN.map.nodes[RUN.pos];
  return `${RUN.floor+1}階・${!n?'入口':n.t==='boss'?'ヌシ':`${n.r+1}マス目`}`;
 }
@@ -168,7 +171,7 @@ function renderNav(){
  // 持っているお守り。タップすると効果が見られる
  const ch=on?myCharms():[];
  const chb=ch.length?`<button class="chn${cur==='charm'?' on':''}" data-a="menu" data-t="charm" data-nav="charm" aria-label="お守りを見る（${ch.map(x=>x.n).join('・')}）" aria-expanded="${cur==='charm'}"${UI.confirm?' disabled':''}>${ch.map(x=>charmIcon(x.id)).join('')}</button>`:'';
- const h=on?`<span class="here" role="img" aria-label="今いるところ：${hereLabel()}"><span class="crw"><img src="img/map/crow.webp" alt="" draggable="false"></span>${RUN.floor+1}-${RUN.pos==null?0:RUN.map.nodes[RUN.pos].r+1}</span>${chb}${b('map','map','マップを見る')}${G?'':b('bag','deck',`持ち物を見る（デッキ${RUN.deck.length}枚・お守り）`,RUN.deck.length)}${b('menu','rules','メニュー（あそびかた・設定・中断）')}`:'';
+ const h=on?`<span class="here" role="img" aria-label="今いるところ：${hereLabel()}"><span class="crw"><img src="img/map/crow.webp" alt="" draggable="false"></span>${RUN.yako?`${yakoNo()}戦目`:`${RUN.floor+1}-${RUN.pos==null?0:RUN.map.nodes[RUN.pos].r+1}`}</span>${chb}${b('map','map','マップを見る')}${G?'':b('bag','deck',`持ち物を見る（デッキ${RUN.deck.length}枚・お守り）`,RUN.deck.length)}${b('menu','rules','メニュー（あそびかた・設定・中断）')}`:'';
  if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; }
 }
 const TABS={rules:'あそびかた',kw:'アイコン',set:'設定',deck:'デッキ',charm:'お守り',log:'記録'};
@@ -189,7 +192,7 @@ function menuHTML(){
  if(!tabs.includes(m.tab)) m.tab='rules';
  const help=HELP[m.tab],body=help?helpTab(m):{set:setTab,deck:deckTab}[m.tab]();
  // ランの途中（マップ・戦い）は、中断とやめるボタンを出す
- const ops=RUN?`<div class="runops"><button class="btn ghost" data-go="suspend">中断してタイトルへ</button><button class="btn ghost warn" data-go="quit">このランをやめる</button></div>`:'';
+ const ops=RUN?`<div class="runops"><button class="btn ghost" data-go="suspend">中断してタイトルへ</button><button class="btn ghost warn" data-go="quit">${RUN.yako?'無限夜行を終える':'このランをやめる'}</button></div>`:'';
  return `<div class="box tx menu${help?' hbox':''}" role="dialog" aria-modal="true">${tabBar(tabs,m.tab)}${body}<div class="mfoot">${m.tab==='deck'?pickHTML():''}${help?pagerHTML(m):'<div class="btns"><button class="btn" data-a="x">閉じる</button></div>'}${ops}</div></div>`;
 }
 function setTab(){
@@ -236,7 +239,7 @@ function foeTab(){
 // お守りと、茶屋のぬくもり
 function charmTab(){
  const l=myCharms();
- return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のヌシに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}${!G&&RUN.carry&&charmOn('hyotan')?'<p class="note">人魂の瓢箪：次の戦いは、憑依が1回多い</p>':''}`;
+ return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}${RUN.yako?'（無限夜行で枠が1つ増えた）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のヌシに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}${!G&&RUN.carry&&charmOn('hyotan')?'<p class="note">人魂の瓢箪：次の戦いは、憑依が1回多い</p>':''}`;
 }
 function logTab(){
  // 手番ごとのかたまりに分ける。古いセーブの記録は、ただの文字の並び

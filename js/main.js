@@ -53,7 +53,8 @@ function onTap(t){
   else if(go==='starter-ok') startRun();
   else if(go==='charm-ok') takeCharm();
   else if(go==='charm-no') endCharm();
-  else if(go==='end-list') showEnd(!!RUN.cleared,true);
+  else if(go==='yako') startYako();
+  else if(go==='end-list'){ if(RUN.cleared) confirmThen('旅を終える？','この山札では、もう無限夜行に進めません',()=>showEnd(true,true),'終える'); else showEnd(false,true); }
   else if(go==='title') showTitle();
   else if(go==='suspend') suspendRun();
   else if(go==='quit') quitRun();

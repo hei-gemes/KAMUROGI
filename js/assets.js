@@ -13,7 +13,7 @@ const imgList=()=>{
   ...['crow',...Object.keys(NODE)].map(k=>`img/map/${k}.webp`),
   bg('normal'),
   ...[FXIMG.nail,FXIMG.oni,...Object.values(FXIMG.kw)].map(f=>`img/fx/${f}`),
-  ...CHARMS.map(x=>`img/charm/${x.id}.webp`),
+  ...CHARMS.filter(x=>!x.g).map(x=>`img/charm/${x.id}.webp`),
   ...ART.flatMap(id=>[`img/cards/${id}-s.webp`,`img/cards/${id}.webp`]),
   bg('reward'),
   ...Object.keys(EV_INTRO).map(k=>bg('ev-'+k)),

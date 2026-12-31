@@ -213,7 +213,7 @@ function lifeBreak(hit){
  fxo.append(box);
  let cx=0,cy=0,cnt=0;
  for(let i=hit.from-1;i>=hit.to;i--){
-  const d=dots[i]; if(!d) continue;
+  const d=dots[i]||dots[0]; if(!d) continue;
   const r=d.getBoundingClientRect(),w=r.width,s=r.height*1.25,x=r.left-a.left+w/2,y=r.top-a.top+r.height/2,delay=(hit.from-1-i)*80;
   cx+=x; cy+=y; cnt++;
   const part=c=>{ const e=document.createElement('i'); e.className='shard '+c; e.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px`; box.append(e); return e; };

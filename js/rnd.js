@@ -142,7 +142,7 @@ const BOSS_UP=2;
 const VENOM={omukade:1,orochi:0.6,tsuchigumo:0.6,ushioni:0.6,yato:0.6},VENOM_REST=0.15;
 // 「？」マスで出る強さの割合（重み）
 const RND_EVENT_W={weak:28,mid:30,boss:15,odd:23,jack:4};
-// ボスの札が、大当たりになる割合
+// ボスの札が、大当たりになる割合（無限夜行では、進むほど上がる。js/yako.js の jackRate）
 const JACK_BOSS=0.2;
 // 座敷童子のいたずらで、変わり札に変わる割合。変わるときの中身は、ボスの札と同じ（強いものだけ。JACK_BOSS の割合で大当たり）
 const PRANK_RARE=0.1;
@@ -214,7 +214,7 @@ function rndPool(ch,tier){
 const isJack=id=>isRnd(id)&&C[id].k.length>=3;
 // 1枚つくる：キャラ → 能力 → パワー の順に抽選。where＝boss / event（強さの名前をそのまま渡してもよい）
 function rollCard(where){
- return rollTier(where==='event'?wpick(RND_EVENT_W):where==='boss'&&Math.random()<JACK_BOSS?'jack':where);
+ return rollTier(where==='event'?wpick(RND_EVENT_W):where==='boss'&&Math.random()<jackRate()?'jack':where);
 }
 function rollTier(tier){
  // その強さの組み合わせがほとんどないキャラは外す（同じ札ばかり出ないように。例：弱い酒呑童子）

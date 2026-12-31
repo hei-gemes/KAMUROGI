@@ -1,5 +1,5 @@
 // セーブ：ローグライトの進み具合を、このブラウザ（localStorage）に保存する
-// 保存するのは「何階か・マップと通った道・デッキ・神社で固定した札・お守りとその枠・引き継ぐ憑依」と「今どの画面か」
+// 保存するのは「何階か（無限夜行なら何戦目か）・マップと通った道・デッキ・神社で固定した札・お守りとその枠・引き継ぐ憑依」と「今どの画面か」
 // 設定（確認ダイアログのオン・オフ）は core.js で別に保存している
 'use strict';
 
@@ -29,6 +29,7 @@ function okLast(g){
  const ids=a=>Array.isArray(a)&&a.every(regCard),cs=a=>Array.isArray(a)&&a.every(c=>c&&regCard(c.id)&&(!c.real||regCard(c.real)));
  return !!g&&Array.isArray(g.log)&&ids(g.rest)&&[g.p,g.e].every(s=>s&&cs(s.hand)&&cs(s.field)&&ids(s.deck)&&ids(s.disc)&&ids(s.gone));
 }
+const okYako=y=>!!y&&okInt(y.s,1e6)&&okInt(y.n,1e6);
 const okPins=(p,deck,max)=>(Array.isArray(p)?p:[]).filter((i,k,a)=>okInt(i,deck.length)&&a.indexOf(i)===k).slice(0,max);
 function okMap(m){
  if(!m||!FOES[m.boss]||!Array.isArray(m.nodes)||m.nodes.length<2) return false;
@@ -48,7 +49,7 @@ function loadRun(){
  const L=r.map.nodes.length;
  const path=Array.isArray(r.path)?r.path.filter(i=>okInt(i,L)):[];
  const pos=okInt(r.pos,L)?r.pos:null;
- const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:CHARMS.map(x=>x.id).filter(x=>Array.isArray(r.charms)&&r.charms.includes(x)).slice(0,CHARM_MAX+(r.slot===true?1:0)),slot:r.slot===true,carry:r.carry===true,
+ const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:(Array.isArray(r.charms)?r.charms:[]).filter((id,i,a)=>CHARMS.some(x=>x.id===id)&&a.indexOf(id)===i).slice(0,CHARM_MAX+(r.slot===true?1:0)+(okYako(r.yako)?1:0)),yako:okYako(r.yako)?{s:r.yako.s,n:r.yako.n,best:okInt(r.yako.best,1e6)?r.yako.best:0}:null,slot:r.slot===true,carry:r.carry===true,
   foe:FOES[r.foe]?r.foe:null,met:Array.isArray(r.met)?r.met.filter(id=>FOES[id]):[],job:JOBS[r.job]?r.job:null,jobs:Array.isArray(r.jobs)?r.jobs.filter(id=>JOBS[id]):[],kind:NODE[r.kind]?r.kind:null,ev:null,warm:!!r.warm,lastEv:EV_KINDS.includes(r.lastEv)?r.lastEv:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
  const pmax=PIN_MAX+(run.charms.includes('enmusubi')?1:0);
  run.pins=okPins(r.pins,r.deck,pmax);
@@ -83,7 +84,7 @@ function loadRun(){
 function saveLabel(s){
  const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?(r.ev.from?'固定する札を選ぶところ':'神社'):r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
  const at=r.pos==null?'入口':r.map.nodes[r.pos].t==='boss'?'ヌシ':`${r.map.nodes[r.pos].r+1}マス目`;
- return `${r.floor+1}階・${at}・${where}（デッキ${r.deck.length}枚）`;
+ return `${r.yako?`無限夜行 ${r.yako.n+1}戦目`:`${r.floor+1}階・${at}`}・${where}（デッキ${r.deck.length}枚）`;
 }
 
 function resumeRun(){

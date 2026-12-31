@@ -15,11 +15,12 @@ const pickOf=a=>a[rnd(a.length)];
 /* ---------- マップを作る ---------- */
 // 下の段から上の段へ、道を MAP_PATHS 本ひく。道どうしは交差しない（スレスパと同じ考え方）
 // できあがり：{boss:敵id, nodes:[{r:段, c:列, t:種類, nx:[次のマスの番号]}]}（最後がボス）
-function genMap(floor){
- const R=MAP_ROWS,W=MAP_COLS,edges=[],cells=new Set();
+// yk＝無限夜行の、短い夜のマップ（js/yako.js の YK）
+function genMap(floor,yk){
+ const R=yk?YK.rows:MAP_ROWS,W=MAP_COLS,edges=[],cells=new Set();
  const crosses=(r,a,b)=>edges.some(([er,x,y])=>er===r&&(x-a)*(y-b)<0);
  let first=-1;
- for(let p=0;p<MAP_PATHS;p++){
+ for(let p=0;p<(yk?YK.paths:MAP_PATHS);p++){
   let c=rnd(W);
   if(p===1) while(c===first) c=rnd(W); // 入口は2か所以上
   if(p===0) first=c;
@@ -39,21 +40,22 @@ function genMap(floor){
  nodes.push({r:R,c:-1,t:'boss',nx:[]});
  // マスの種類を決める。1マス目はザコ戦、ボスの1つ手前は神社。エリートと神社は決まった段から、2連続にはしない
  const parents=i=>nodes.filter(n=>n.nx.includes(i));
- const eliteOk=(n,i)=>n.r+1>=ELITE_FROM[floor]&&!parents(i).some(p=>p.t==='elite');
+ const eliteOk=(n,i)=>n.r+1>=(yk?YK.eliteFrom:ELITE_FROM[floor])&&!parents(i).some(p=>p.t==='elite');
  nodes.forEach((n,i)=>{
   if(n.t==='boss'||n.r===0) return;
-  if(n.r===R-1){ n.t='jinja'; return; }
+  if(n.r===R-1){ n.t=yk&&Math.random()<0.5?'event':'jinja'; return; }
+  if(yk){ n.t=wpick({...YK.w,elite:eliteOk(n,i)?YK.w.elite:0}); return; }
   const jinjaOk=n.r+1>=JINJA_FROM&&n.r<R-2&&!parents(i).some(p=>p.t==='jinja');
   n.t=wpick({...NODE_W,elite:eliteOk(n,i)?NODE_W.elite:0,jinja:jinjaOk?NODE_W.jinja:0});
  });
  // エリートが1つもなければ、1つ置く
  if(!nodes.some(n=>n.t==='elite')){
-  const cs=nodes.map((n,i)=>i).filter(i=>!['boss','jinja'].includes(nodes[i].t)&&nodes[i].r>0&&eliteOk(nodes[i],i)&&!nodes[i].nx.some(j=>nodes[j].t==='elite'));
+  const cs=nodes.map((n,i)=>i).filter(i=>!['boss','jinja'].includes(nodes[i].t)&&nodes[i].r>0&&nodes[i].r<R-1&&eliteOk(nodes[i],i)&&!nodes[i].nx.some(j=>nodes[j].t==='elite'));
   if(cs.length) nodes[pickOf(cs)].t='elite';
  }
- return {boss:pickOf(ENC.boss[floor]),nodes};
+ return {boss:yk?freshFoe(ENC_YAKO.boss):pickOf(ENC.boss[floor]),nodes};
 }
-function newFloor(){ RUN.map=genMap(RUN.floor); RUN.pos=null; RUN.path=[]; }
+function newFloor(){ RUN.map=genMap(RUN.floor,!!RUN.yako); RUN.pos=null; RUN.path=[]; }
 // 今進めるマスの番号
 function reachable(){
  const ns=RUN.map.nodes;
@@ -86,7 +88,7 @@ const viewH=()=>{ const a=$('#app'); return a.clientHeight-parseFloat(getCompute
 function mapHTML(view){
  // 段の数は、今のマップから数える（前の版のセーブは段が少ない）。画面が縦に長いときは、段の間を広げて画面いっぱいにする
  const ns=RUN.map.nodes,R=ns[ns.length-1].r+1,reach=reachable();
- const rowH=Math.max(ROW_H,Math.min(ROW_H*1.5,(viewH()-MAP_TOP-MAP_BOTTOM-LEGEND_H)/R)),H=Math.round(MAP_TOP+R*rowH+MAP_BOTTOM);
+ const rowH=Math.max(ROW_H,Math.min(ROW_H*(RUN.yako?2.4:1.5),(viewH()-MAP_TOP-MAP_BOTTOM-LEGEND_H)/R)),H=Math.round(MAP_TOP+R*rowH+MAP_BOTTOM);
  // 少しだけ左右にずらして、手書きの地図っぽくする
  const X=(n,i)=>n.t==='boss'?50:(n.c+0.5)*100/MAP_COLS+((i*37)%7-3)*1.1;
  const Y=n=>H-MAP_BOTTOM-rowH/2-n.r*rowH;
@@ -105,7 +107,7 @@ function mapHTML(view){
   const lab=`${n.t==='boss'?'ヌシ：'+FOES[RUN.map.boss].name:NODE[n.t].n}${st==='reach'?'（進める）':st==='cur'?'（今いるところ）':''}`;
   return `<button class="mn ${n.t} ${st}${!view&&mapSel===i?' on':''}" style="left:${X(n,i)}%;top:${Y(n)}px" ${st==='reach'&&!view?`data-node="${i}"`:'tabindex="-1"'} aria-label="${lab}">${nodeIcon(st==='cur'?'crow':n.t)}</button>`;
  }).join('');
- return `<div class="map${view?' view':''}" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${steps}${btns}</div>`;
+ return `<div class="map${view?' view':''}${RUN.yako?' yako':''}" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${steps}${btns}</div>`;
 }
 const legendHTML=()=>`<ul class="legend">${Object.keys(NODE).map(k=>`<li>${nodeIcon(k)}${NODE[k].m||NODE[k].n}</li>`).join('')}</ul>`;
 // 今いるマス（まだなら進めるマス）が見えるところまで、box の中をスクロール
@@ -138,6 +140,7 @@ function selectNode(i){
 /* ---------- マスに入る ---------- */
 // ザコ戦の敵：1階の1マス目は ENC.first、そこからだんだん強くなる
 function zakoFoe(n){
+ if(RUN.yako) return freshFoe(ENC_YAKO.zako);
  if(RUN.floor===0) return freshFoe(n.r===0?ENC.first:n.r<=2?ENC.zako[0]:ENC.zako[1]);
  return freshFoe(ENC.zako[Math.min(RUN.floor+1,ENC.zako.length-1)]);
 }
@@ -158,7 +161,7 @@ function enterNode(i){
  RUN.pos=i; RUN.path.push(i); RUN.kind=n.t;
  if(n.t==='event') return startEvent();
  if(n.t==='jinja') return startJinja();
- RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?freshFoe(ENC.elite[RUN.floor]):zakoFoe(n);
+ RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?freshFoe(RUN.yako?ENC_YAKO.elite:ENC.elite[RUN.floor]):zakoFoe(n);
  RUN.job=n.t==='zako'?freshOf('jobs',Object.keys(JOBS)):null;
  startBattle();
 }

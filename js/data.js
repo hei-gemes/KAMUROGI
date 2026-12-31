@@ -203,6 +203,7 @@ const EVENTS={rare:20,burn:20,shrine:20,prank:20,tea:20};
 const CHANT_AFTER=['elite','boss'];
 // お守り。エリートか1・2階のボスに勝つと、まだ持っていないものから CHARM_PICKS 個が出て、1つ選べる。
 // 持てるのは CHARM_MAX 個まで（いっぱいなら入れ替え。同じものは持てない）。神社で、1回の旅に1つだけ枠を増やせる（core.js の charmMax）
+// yako のお守りは、無限夜行（js/yako.js）だけで出る
 // 効果の処理は、id を charmOn・charmOnce で見ている場所にある（battle.js と、run.js の startBattle・deckSize・takeCharm、core.js の pinMax）
 const CHARM_PICKS=3,CHARM_MAX=2;
 const YOMI_MAX=5; // 黄泉の手形で出せる札のパワーの上限（変えたら下の説明文も直す）
@@ -218,7 +219,14 @@ const CHARMS=[
  {id:'koban',n:'福の神の小判',d:'戦いで使う札が1枚多い、11枚になる'},
  {id:'yomigaeri',n:'蘇りの勾玉',d:'自分の札が憑依されたら、自分の捨て札からランダムに1枚を場に出す（戦いで1回だけ。召喚の効果は出ない）'},
  {id:'enmusubi',n:'縁結びの糸',d:'必ず使う札として固定できる枚数が1枚増える。もらったとき、その場で固定する札を選べる'},
- {id:'hyotan',n:'人魂の瓢箪',d:'憑依を残して戦いに勝つと、次の戦いだけ、憑依が1回多い'}
+ {id:'hyotan',n:'人魂の瓢箪',d:'憑依を残して戦いに勝つと、次の戦いだけ、憑依が1回多い'},
+ // ここから、無限夜行だけで出る少し強いお守り（yako）。g＝絵（img/charm/<id>.webp）がまだないものの、仮の漢字。絵を置いたら g を消す
+ {id:'chochin',yako:true,g:'灯',n:'百鬼の提灯',d:'自分の場の札は、いつもパワー+2'},
+ {id:'uroko',yako:true,g:'鱗',n:'龍神の鱗',d:'戦いは、ライフが2多い状態で始まる'},
+ {id:'koro',yako:true,g:'炉',n:'狐火の香炉',d:'戦いのたびに、憑依が1回多い'},
+ {id:'kagami',yako:true,g:'鏡',n:'魔封じの鏡',d:'戦いのたびに、相手の憑依が1回少ない'},
+ {id:'uchiwa',yako:true,g:'扇',n:'天狗の団扇',d:'戦いの始まりに、相手は手札をランダムに3枚捨てる'},
+ {id:'kozuchi',yako:true,g:'槌',n:'打ち出の小槌',d:'ヌシの落とす変わり札が、2倍大当たりになりやすい'}
 ];
 const TRG={P:'召',A:'攻',D:'討',S:'常'};
 
