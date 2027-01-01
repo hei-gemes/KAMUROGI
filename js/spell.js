@@ -5,6 +5,10 @@
 //   （tools/test_spell.js に、公開ずみの呪文がずっと同じ札になるかの確認がある）
 'use strict';
 
+// オーラのある札は、10文字の呪文になる：中身28ビット＋オーラ10ビット＋確認用12ビット。8文字の呪文の作り方は変えていない
+const AURA_LEN=10;
+const auraCheck=(body,m)=>spellMix((body^spellMix(m+0x4d41524b))+0x4b414d55)%4096;
+const auraMask=chk=>spellMix(chk+0x53485253)%1024;
 // 使う文字（32文字＝1文字で5ビット）。手書きや見まちがいで困らないように、似た形の字は片方だけにしてある
 const SPELL_KANA='あいうえかきくけさしすせたつてとなにのはひふまみむめもやゆよるわ';
 const SPELL_LEN=8;
@@ -25,11 +29,13 @@ const spellMask=chk=>spellMix(chk+0x52414749)%(2**28);
 // 札の id → 呪文（変わり札でなければ空）
 function spellOf(id){
  if(!isRnd(id)) return '';
- const [ch,rest]=id.split('~'),[v,k,f,p]=rest.split('.').map(Number);
+ const [ch,rest]=id.split('~'),[v,k,f,p,m=0]=rest.split('.').map(Number);
  const body=[v,RND[ch].no,k,f,p].reduce((t,n,i)=>t*2**SPELL_BITS[i]+n,0);
+ const kana=bits=>bits.match(/.{5}/g).map(b=>SPELL_KANA[parseInt(b,2)]).join(''),bin=(x,n)=>x.toString(2).padStart(n,'0');
+ if(m){ const chk=auraCheck(body,m); return kana(bin((body^spellMask(chk))>>>0,28)+bin(m^auraMask(chk),10)+bin(chk,12)); }
  const chk=spellCheck(body);
  const bits=((body^spellMask(chk))>>>0).toString(2).padStart(28,'0')+chk.toString(2).padStart(12,'0');
- return bits.match(/.{5}/g).map(b=>SPELL_KANA[parseInt(b,2)]).join('');
+ return kana(bits);
 }
 // 入力をそろえる：カタカナ→ひらがな、濁点・空白・記号を取る、似た字を直す
 function normSpell(s){
@@ -39,25 +45,25 @@ function normSpell(s){
 // 呪文 → {id} か {err:'理由'}
 function readSpell(text){
  let s=normSpell(text);
- // 「コピー」した文（名前＋呪文）をそのまま貼りつけたときは、最後の8文字だけを読む
- if([...s].length>SPELL_LEN&&readSpell([...s].slice(-SPELL_LEN).join('')).id) s=[...s].slice(-SPELL_LEN).join('');
+ // 「コピー」した文（名前＋呪文）をそのまま貼りつけたときは、最後の10文字か8文字だけを読む
+ for(const l of [AURA_LEN,SPELL_LEN]) if([...s].length>l&&readSpell([...s].slice(-l).join('')).id){ s=[...s].slice(-l).join(''); break; }
  if(!s) return {err:'呪文を入力してください'};
  if(!/^[\u3041-\u3096ー]+$/.test(s)) return {err:'呪文はひらがなで唱えよう'};
  const n=[...s].length;
- if(n!==SPELL_LEN) return {err:`呪文は${SPELL_LEN}文字。今は${n}文字になっている`};
+ if(n!==SPELL_LEN&&n!==AURA_LEN) return {err:`呪文は${SPELL_LEN}文字（オーラのある札は${AURA_LEN}文字）。今は${n}文字になっている`};
  const no={err:'何も起きなかった…。文字に写しまちがいがないか、たしかめよう'};
  const at=[...s].map(c=>SPELL_KANA.indexOf(c));
  if(at.includes(-1)) return no;
  const bits=at.map(i=>i.toString(2).padStart(5,'0')).join('');
- const chk=parseInt(bits.slice(28),2),body=(parseInt(bits.slice(0,28),2)^spellMask(chk))>>>0;
- if(spellCheck(body)!==chk) return no;
+ const big=n===AURA_LEN,chk=parseInt(bits.slice(-12),2),body=(parseInt(bits.slice(0,28),2)^spellMask(chk))>>>0,m=big?parseInt(bits.slice(28,38),2)^auraMask(chk):0;
+ if(big&&!m||(big?auraCheck(body,m):spellCheck(body))!==chk) return no;
  const b=body.toString(2).padStart(28,'0');
  let i=0;
  const [v,c,k,f,p]=SPELL_BITS.map(w=>parseInt(b.slice(i,i+=w),2));
- const ch=Object.keys(RND).find(x=>RND[x].no===c),id=`${ch}~${v}.${k}.${f}.${p}`;
+ const ch=Object.keys(RND).find(x=>RND[x].no===c),id=`${ch}~${v}.${k}.${f}.${p}${m?'.'+m:''}`;
  return ch&&regCard(id)?{id}:no;
 }
-const spellText=s=>s.slice(0,4)+'　'+s.slice(4);
+const spellText=s=>s.slice(0,s.length/2)+'　'+s.slice(s.length/2);
 
 /* ---------- 呪文を見せる・唱える ---------- */
 // 札をデッキに加える。変わり札なら、next（次の画面）のうえに呪文を大きく見せる（known＝呪文で出した札なので、見せなくてよい）
@@ -74,7 +80,7 @@ const spellMemo=id=>`${C[id].n}（パワー${C[id].p}） ${spellText(spellOf(id)
 const copyBtn=ids=>`<button class="btn ghost" data-copy="${ids.join(' ')}">${ids.length>1?'まとめてコピー':'コピー'}</button>`;
 function learnHTML(){
  const id=UI.learn;
- return `<div class="box learn" role="dialog" aria-modal="true"><h2>呪文を授かった</h2>${cardHTML(def(id),'big',true)}<p class="cfs">${C[id].n}</p><p class="spl big">${spellText(spellOf(id))}</p><p class="note">この画面をスクショするか、メモに残しておこう。次からの旅で唱えると、同じ札が手に入ります。友達に教えてもOK！</p><div class="btns" style="margin-top:14px"><button class="btn" data-a="x">進む</button>${copyBtn([id])}</div></div>`;
+ return `<div class="box learn" role="dialog" aria-modal="true"><h2>呪文を授かった</h2>${cardHTML(def(id),'big',true)}<p class="cfs">${C[id].n}</p><p class="spl big${C[id].aura?' ten':''}">${spellText(spellOf(id))}</p><p class="note">この画面をスクショするか、メモに残しておこう。次からの旅で唱えると、同じ札が手に入ります。友達に教えてもOK！</p><div class="btns" style="margin-top:14px"><button class="btn" data-a="x">進む</button>${copyBtn([id])}</div></div>`;
 }
 // この旅で手に入れた呪文の一覧（結果の画面と、メニューの「デッキ」）。1枚のスクショでまとめて残せる
 function spellListHTML(){

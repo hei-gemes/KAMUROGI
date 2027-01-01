@@ -171,7 +171,7 @@ function shoot(from,sk){
 // ライフが増えた：新しい勾玉がともって、「+1」が浮かぶ（描き直したあとに呼ぶ）
 function lifeGain(sk,from){
  if(!fxOn()||!G||G[sk].life<=from) return;
- const ds=[...document.querySelectorAll(`#${sk}bar .dots i`)].slice(from,G[sk].life).map(mid),n=ds.length;
+ const all=[...document.querySelectorAll(`#${sk}bar .dots i`)],ds=(all.length>=G[sk].life?all.slice(from,G[sk].life):all.slice(0,1)).map(mid),n=ds.length&&G[sk].life-from;
  if(!n) return;
  ds.forEach((d,i)=>{
   const e=bit('lamp-on',d.x,d.y,44,44);

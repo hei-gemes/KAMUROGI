@@ -385,7 +385,7 @@ async function kill(list,by){
   }
   if(f&&f.t==='D_HEAL'){
    await last(c,f);
-   const s=G[sk],from=s.life; s.life=Math.min(5,s.life+f.n);
+   const s=G[sk],from=s.life; s.life=Math.max(from,Math.min(5,from+f.n));
    say(healSay(C[c.id].n,sk,from));
    render(); if(s.life>from) lifeGain(sk,from); await beat(700);
   }
@@ -500,6 +500,7 @@ async function finishBattle(){
  G.by=null;
  say(`決着：${endWhy(G)}`,true);
  say(win?`${G.e.name}に勝った！`:`${G.e.name}に負けた…`);
+ if(win&&RUN.yako){ RUN.yako.n++; queueYako(); }
  // 人魂の瓢箪：残した憑依を、1回分だけ次の戦いへ引き継ぐ
  RUN.carry=win&&charmOn('hyotan')&&G.p.bugs>0;
  if(RUN.carry) say('お守り「人魂の瓢箪」：残した憑依を、次の戦いに1回だけ引き継ぐ');
@@ -512,11 +513,12 @@ async function finishBattle(){
  if(win){
   RUN.warm=!!G.p.warm; // 茶屋のぬくもりは、ライフが減っていなければ次の戦いにも続く
   if(RUN.kind==='boss'){
-   if(RUN.floor>=FLOORS-1) RUN.cleared=true;
+   if(RUN.yako){ RUN.yako.s++; newFloor(); }
+   else if(RUN.floor>=FLOORS-1) RUN.cleared=true;
    else { RUN.floor++; newFloor(); }
   }
-  if(RUN.kind==='elite'||RUN.kind==='boss'&&!RUN.cleared) RUN.charmOpts=rollCharms();
-  rewardOpts=opts=makeReward(RUN.kind); saveRun('reward');
+  if(RUN.kind==='elite'||RUN.kind==='boss'&&!RUN.cleared) RUN.charmOpts=rollCharms(!!RUN.yako&&RUN.kind==='boss');
+  rewardOpts=opts=RUN.yako?yakoReward():makeReward(RUN.kind); saveRun('reward');
  }
  else clearRun();
  await wait(1800);

@@ -79,6 +79,10 @@
 /* 大当たり（キーワード3個）：紫のふちとオーラ */
 .cd.jack{outline-color:#b06bff;box-shadow:0 0 0 3px #e3c8ff,0 0 14px 4px #8a4fe0}
 .cd.big.jack{box-shadow:0 0 0 5px #e3c8ff,0 0 30px 10px #8a4fe0}
+/* 覚醒のオーラ（無限夜行で力を刻んだ札）：「覚醒」のラベルと同じ、淡い虹色のふちと光。大きさは大当たりと同じくらい。絵 img/fx/aura-◯.webp を、札より外へはみ出して重ねる（札360×504に、まわり100ずつ） */
+.cd.haura{outline:0;box-shadow:0 2px 0 #00000080,0 6px 12px #0007}
+.cd.haura::after{content:"";position:absolute;inset:-19.84% -27.78%;pointer-events:none;background:center/100% 100% no-repeat}
+.cd.au-awa::after{background-image:url(../img/fx/aura-awa.webp)}
 .cd.ex{transform:rotate(-7deg);filter:saturate(.45) brightness(.88)}
 .exs{position:absolute;left:50%;bottom:22%;transform:translateX(-50%) rotate(-12deg);font:700 11px/1.3 "Zen Maru Gothic",sans-serif;text-decoration:none;color:var(--shu);border:1.5px solid var(--shu);border-radius:4px;padding:0 3px;background:#f3ebd9ee;white-space:nowrap}
 .cd.sel{transform:translateY(-9px);box-shadow:0 0 0 3px var(--wa),0 12px 18px #000a}
@@ -258,3 +262,9 @@
 @media (max-height:620px){#app.run .fld.two{gap:4px 5px}#app.run .fld.two .cd{width:40px}#app.run .mid{min-height:60px;padding:4px 12px}}
 /* 札の一覧は1段に5枚 */
 .mrow .mc .cd{width:56px;margin:0}
+/* 無限夜行の、ライフが多い相手（勾玉1つと「×8」） */
+.dots b{align-self:center;font-size:17px;color:var(--txt)}
+/* 無限夜行ではお守りを4つまで持てるので、上の帯に収まるように小さくする */
+#nav:has(.chi:nth-child(4)) .chn{gap:1px;padding:0 2px;margin-left:0}
+#nav:has(.chi:nth-child(4)) .chi{width:24px;height:24px}
+#nav:has(.chi:nth-child(4)) .here{font-size:15px;gap:3px}

@@ -12,7 +12,7 @@ const dummy=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':dum
 const errors=[];
 const ctx={localStorage:{getItem:()=>null,setItem(){}},window:{__fast:true},document:{querySelector:()=>dummy},
  setTimeout:f=>{ Promise.resolve().then(f); },console:{log:console.log,error:e=>errors.push(e)}};
-const src=[...['data','rnd','core','map'].map(read),stubs,'const grabPend=()=>null,grabCard=()=>null,fieldEl=()=>null;function render(){}',read('run').match(/^const def=.*$/m)[0],read('battle'),read('ai'),
+const src=[...['data','rnd','core','map'].map(read),stubs,'const grabPend=()=>null,grabCard=()=>null,fieldEl=()=>null;function render(){}',read('yako'),read('yakoplus'),read('run').match(/^const def=.*$/m)[0],read('battle'),read('ai'),
  // 入力待ちは、テストが答える
  'ask=async(mode,data)=>T.ask(mode,data||{});finishBattle=async()=>{};',
  'const T={C,KW,RND,G:()=>G,set:g=>{G=g;},setRUN:r=>{RUN=r;},mk,has,pw,atkStop,refill,attack,doAttack,doPlay,kill,charmAfter,CHARMS,battleLoop,aiHunt,atkScore,rollCard,FIELD_MAX,fxOf,ask:null};T'].join('\n');

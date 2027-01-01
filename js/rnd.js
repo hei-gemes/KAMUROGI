@@ -83,7 +83,11 @@ const RFX={
  63:{fx:{t:'S_BAN',ban:'幻影'},p:[2,9],v:1},
  64:{fx:{t:'S_BAN',ban:'回生'},p:[2,9],v:1},
  65:{fx:{t:'P_BLESS'},p:[1,6],v:4.5},
- 66:{fx:{t:'D_HEAL',n:2},p:[1,8],v:2}
+ 66:{fx:{t:'D_HEAL',n:2},p:[1,8],v:2},
+ // 抽選には出ない。通常札に力を刻んだり、オーラをまとわせたりしたとき（js/yakoplus.js）に、もとの効果を番号で表すためのもの
+ 67:{fx:{t:'S_SUN',n:0,ban:'幻影'},p:[1,10],v:3},
+ 68:{fx:{t:'P_STEAL_LE',n:6},p:[1,6],v:6},
+ 69:{fx:{t:'S_GRAVE',n:2},p:[1,8],v:2}
 };
 // 変わり札になるキャラ → no=番号 p=パワーの候補 k=付くかもしれないキーワード f=付くかもしれない効果（RFX の番号） j=大当たりのときのキーワード3個
 //   f から外した番号も RFX には残す（前に配った呪文が使えなくなるため）
@@ -142,7 +146,7 @@ const BOSS_UP=2;
 const VENOM={omukade:1,orochi:0.6,tsuchigumo:0.6,ushioni:0.6,yato:0.6},VENOM_REST=0.15;
 // 「？」マスで出る強さの割合（重み）
 const RND_EVENT_W={weak:28,mid:30,boss:15,odd:23,jack:4};
-// ボスの札が、大当たりになる割合
+// ボスの札が、大当たりになる割合（無限夜行では、進むほど上がる。js/yako.js の jackRate）
 const JACK_BOSS=0.2;
 // 座敷童子のいたずらで、変わり札に変わる割合。変わるときの中身は、ボスの札と同じ（強いものだけ。JACK_BOSS の割合で大当たり）
 const PRANK_RARE=0.1;
@@ -172,16 +176,23 @@ function rndScore(p,ks,f){ return Math.min(p,6)+Math.max(0,p-6)*0.25+ks.reduce((
 // 癖あり＝欠点つきか、小さいのにキーワードが2つ
 const rndOdd=(p,ks,f)=>!!RFX[f].bad||(p<=2&&ks.length>=2);
 
+// 覚醒のオーラ：無限夜行で力を刻んだ札がまとう（js/yakoplus.js）。id の最後に .オーラの番号 がつく（例 shuten~1.17.13.9.1）
+//   番号＝並びの順＋1。呪文に入るので、並びは変えない（足すときは最後に足す。1023個まで）。色は絵で、img/fx/aura-◯.webp
+const AURAS=[{id:'awa',n:'淡い虹'}];
+const auraOf=m=>m>0&&AURAS[m-1]||null;
+
 // id から札のデータを作って C に登録する。おかしな id なら false
 function regCard(id){
  if(!isRnd(id)) return typeof id==='string'&&Object.hasOwn(C,id);
  if(Object.hasOwn(C,id)) return true;
- const m=/^([a-z]+)~(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(id);
+ const m=/^([a-z]+)~(\d+)\.(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$/.exec(id);
  if(!m||!Object.hasOwn(RND,m[1])) return false;
- const [v,k,f,p]=m.slice(2).map(Number);
- if(v!==RND_VER||k>31||!RFX[f]||p<1||p>10||id!==`${m[1]}~${v}.${k}.${f}.${p}`) return false;
+ const [v,k,f,p]=m.slice(2,6).map(Number),mk=m[6]===undefined?0:+m[6];
+ if(m[6]!==undefined&&!auraOf(mk)) return false;
+ if(v!==RND_VER||k>31||!RFX[f]||p<1||p>10||id!==`${m[1]}~${v}.${k}.${f}.${p}${mk?'.'+mk:''}`) return false;
  const b=C[m[1]],d={n:b.n,g:b.g,p,k:Object.keys(KW_BIT).filter(x=>k&KW_BIT[x]),rnd:true};
  if(b.r) d.r=b.r;
+ if(mk) d.aura=auraOf(mk);
  if(RFX[f].fx) d.fx=RFX[f].fx;
  // 数え上げ（報酬の候補など）には出てこないように登録する
  Object.defineProperty(C,id,{value:d,enumerable:false});
@@ -214,7 +225,7 @@ function rndPool(ch,tier){
 const isJack=id=>isRnd(id)&&C[id].k.length>=3;
 // 1枚つくる：キャラ → 能力 → パワー の順に抽選。where＝boss / event（強さの名前をそのまま渡してもよい）
 function rollCard(where){
- return rollTier(where==='event'?wpick(RND_EVENT_W):where==='boss'&&Math.random()<JACK_BOSS?'jack':where);
+ return rollTier(where==='event'?wpick(RND_EVENT_W):where==='boss'&&Math.random()<jackRate()?'jack':where);
 }
 function rollTier(tier){
  // その強さの組み合わせがほとんどないキャラは外す（同じ札ばかり出ないように。例：弱い酒呑童子）
