@@ -9,6 +9,7 @@ function closeTop(){
 }
 const CAND_MODES=['target','hunt','block'];
 function onTap(t){
+ if(scr.inert&&scr.contains(t)) return; // 覚醒の演出のあいだ（js/yakoplus.js）は、うしろの画面を押せない
  const ds=t.dataset,go=ds.go,a=ds.a;
  // メニューのタブと札
  if(ds.tab){ UI.menu.tab=ds.tab; UI.menu.pick=null; UI.menu.pg=0; return render(); }
