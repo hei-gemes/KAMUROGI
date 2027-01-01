@@ -60,7 +60,8 @@ function onTap(t){
   else if(go==='step-skip') confirmThen('受け取らずに進む？','ここでは何も起きません',nextStep,'進む');
   else if(go==='step-back'){ stepSel={}; scr.scrollTop=0; drawStep(); }
   else if(go==='kizami-ok') takeKizami();
-  else if(go==='aura-try') tryAura();
+  else if(go==='pick-ok'){ if(stepSel.id) gainCard(stepSel.id,nextStep); }
+  else if(go==='body-ok') takeBody();
   else if(go==='end-list'){ if(RUN.cleared) confirmThen('旅を終える？','この山札では、もう無限夜行に進めません',()=>showEnd(true,true),'終える'); else showEnd(false,true); }
   else if(go==='title') showTitle();
   else if(go==='suspend') suspendRun();

@@ -11,6 +11,7 @@ const YK={
  eliteFrom:2,               // 強敵が出はじめるマス
  forceFrom:30,              // 何戦目から、祟りを必ず選ぶか
  jackEvery:30,              // 何戦越えるごとに、次のヌシの札が大当たりに決まるか
+ lap:40,pickAt:10,bodyAt:20,  // 40戦でひとまわり：10戦目で札を選ぶ、20戦目で体を強くする（次は50戦目・60戦目…）
  kizami:40,                 // 何戦越えるごとに、力を刻めるか（刻んだ札は、覚醒のオーラをまとう）
  life:{zako:3,elite:4,boss:4},bugs:2, // 敵の、はじめのライフと憑依の回数
  lifeEvery:6,bugEvery:12,bugMax:5,    // 何戦ごとに、敵のライフと憑依が1ふえるか
@@ -51,7 +52,7 @@ function yakoRecord(n){ if(n>yakoBest()) try{ localStorage.setItem(YAKO_KEY,JSON
 // 百鬼踏破の画面から。まず、夜行のお守りを1つ選ぶ
 function startYako(){
  if(!RUN||!RUN.cleared||RUN.yako) return;
- RUN.yako={s:0,n:0,best:yakoBest(),j:0,sure:false,q:[],t:{}};
+ RUN.yako={s:0,n:0,best:yakoBest(),j:0,sure:false,q:[],t:{},b:{life:0,bug:0}};
  RUN.cleared=RUN.done=false; RUN.prize=null; RUN.kind=null;
  newFloor();
  RUN.charmOpts=rollCharms(true);

@@ -209,6 +209,22 @@ function boltShape(x,y,a,len,w){
  }
  return {d:'M'+[...L,...R].map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z',at};
 }
+// 雷の光り方：伸び縮みさせず、いきなり現れて、ちらっと弱まって消える
+const BOLT_ON=[{opacity:1},{opacity:1,offset:.3},{opacity:.35,offset:.42},{opacity:.9,offset:.55},{opacity:0}];
+// 札のまわりへ、黒い雷を n 本いっぺんに走らせる（形は毎回ちがう）。len＝長さ w＝太さ at＝走るまでの時間
+function boltWave(box,g,n,len,w,at){
+ const turn=Math.random()*6.283,s=document.createElement('div');
+ let g1='',r1='',k1='';
+ const put=b=>{ g1+=`<path class="g" d="${b.d}"/>`; r1+=`<path class="r" d="${b.d}"/>`; k1+=`<path class="k" d="${b.d}"/>`; };
+ for(let i=0;i<n;i++){
+  const an=turn+(i+(Math.random()-.5)*.6)/n*6.283,l=len*(.65+Math.random()*.5),b=boltShape(g.x+Math.cos(an)*g.w*.3,g.y+Math.sin(an)*g.h*.3,an,l,w*(.75+Math.random()*.5));
+  put(b);
+  for(const f of [.25,.55]){ const p=b.at[Math.floor(b.at.length*(f+Math.random()*.15))]; put(boltShape(p[0],p[1],an+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),l*(.5-f*.4),w*.45)); }
+ }
+ s.innerHTML=`<svg aria-hidden="true">${g1}${r1}${k1}</svg>`; // 重なったところの赤紫のふちが、黒の上に出ないように、色ごとにまとめる
+ const e=s.firstChild; box.append(e);
+ play(e,BOLT_ON,{duration:380,delay:at});
+}
 // g＝札の場所と写し a＝オーラ land＝札が場に着くまでの時間。返すのは、終わるまでの時間
 function auraFx(g,a,land){
  const W=$('#app').clientWidth,H=$('#app').clientHeight,box=document.createElement('div'),hit=land+200,hit2=hit+300,end=hit2+800;
@@ -217,31 +233,56 @@ function auraFx(g,a,land){
  // 黒い雷が見えるように、場は真っ暗にせず、赤黒くそめる
  const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#5c0a18b0 0,#22040dd0 ${W*.7}px,#0a0206e6 ${H*.8}px)`;
  play(nt,[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:end,fill:'both'},()=>box.remove());
- // 雷が走る瞬間だけ、札のうしろが赤紫に光る
- const burst=[{opacity:1},{opacity:1,offset:.3},{opacity:.35,offset:.42},{opacity:.9,offset:.55},{opacity:0}];
- for(const at of [hit,hit2]) play(add('gl',g.w*5.4),burst,{duration:420,delay:at});
- // 雷は伸び縮みさせず、いきなり現れて、ちらっと弱まって消える（形は毎回ちがう）
- const wave=(n,len,w,at)=>{
-  const turn=Math.random()*6.283,s=document.createElement('div');
-  let g1='',r1='',k1='';
-  const put=b=>{ g1+=`<path class="g" d="${b.d}"/>`; r1+=`<path class="r" d="${b.d}"/>`; k1+=`<path class="k" d="${b.d}"/>`; };
-  for(let i=0;i<n;i++){
-   const an=turn+(i+(Math.random()-.5)*.6)/n*6.283,l=len*(.65+Math.random()*.5),b=boltShape(g.x+Math.cos(an)*g.w*.3,g.y+Math.sin(an)*g.h*.3,an,l,w*(.75+Math.random()*.5));
-   put(b);
-   for(const f of [.25,.55]){ const p=b.at[Math.floor(b.at.length*(f+Math.random()*.15))]; put(boltShape(p[0],p[1],an+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),l*(.5-f*.4),w*.45)); }
-  }
-  s.innerHTML=`<svg aria-hidden="true">${g1}${r1}${k1}</svg>`; // 重なったところの赤紫のふちが、黒の上に出ないように、色ごとにまとめる
-  const e=s.firstChild; box.append(e);
-  play(e,burst,{duration:380,delay:at});
- };
+ for(const at of [hit,hit2]) play(add('gl',g.w*5.4),BOLT_ON,{duration:420,delay:at}); // 雷が走る瞬間だけ、札のうしろが赤紫に光る
  const far=Math.max(W*.66,H*.38);
- wave(11,far,g.w*.17,hit); wave(12,far*.95,g.w*.15,hit2);
+ boltWave(box,g,11,far,g.w*.17,hit); boltWave(box,g,12,far*.95,g.w*.15,hit2);
  // 札は雷の手前。沈んで力をため、雷といっしょに浮かびあがる
  const c=ghost({...g,el:g.el.cloneNode(true)},'risen'); box.append(c);
  const T=end-land,o=t=>(t-land)/T;
  play(c,[{transform:'none',filter:'none'},{transform:'scale(.9)',filter:'brightness(.45)',offset:o(hit-10)},{transform:'scale(1.2)',filter:'brightness(1.2)',offset:o(hit+50)},{transform:'scale(1.1)',filter:'none',offset:o(hit2-10)},{transform:'scale(1.22)',filter:'brightness(1.2)',offset:o(hit2+50)},{transform:'scale(1.15)',filter:'none',offset:o(hit2+380)},{transform:'none',filter:'none'}],{duration:T,delay:land,fill:'both'});
  shake(12,hit); shake(10,hit2);
  return end-150;
+}
+
+// 覚醒する瞬間（無限夜行で力を刻んだとき）：札がお札で封じられ、ふるえ、封印がやぶれて、黒い雷とともにオーラが目を覚ます
+// g＝今の札の場所と写し el＝覚醒した札（画面にはまだ出していない要素）。返すのは、終わるまでの時間
+function awakenFx(g,el){
+ const W=$('#app').clientWidth,H=$('#app').clientHeight,box=document.createElement('div'),hit=1750,hit2=hit+300,end=hit+1500,k=g.w/190;
+ box.className='aufx'; fxo.append(box);
+ const add=(cls,w,h,x=g.x,y=g.y,t='')=>{ const e=document.createElement('i'); e.className=cls; e.textContent=t; if(w) e.style.cssText=`left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px`; box.append(e); return e; };
+ const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#3a0a22e6 0,#14030cf5 ${W*.7}px,#070104fa ${H*.8}px)`;
+ play(nt,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.84},{opacity:0}],{duration:end,fill:'both'},()=>box.remove());
+ for(const at of [hit,hit2]) play(add('gl',g.w*3.4,g.w*3.4),BOLT_ON,{duration:420,delay:at});
+ // 封印の下で、力が脈うつ（だんだん強く）
+ play(add('gl',g.w*2.3,g.w*2.3),[{opacity:0,transform:'scale(.7)'},{opacity:.35,transform:'scale(.9)',offset:.25},{opacity:.1,transform:'scale(.8)',offset:.45},{opacity:.6,transform:'scale(1)',offset:.65},{opacity:.25,transform:'scale(.9)',offset:.8},{opacity:.9,transform:'scale(1.1)'}],{duration:1050,delay:hit-1050});
+ const far=Math.max(W*.66,H*.4);
+ boltWave(box,g,12,far,g.w*.085,hit); boltWave(box,g,13,far,g.w*.075,hit2);
+ // ふるえは、はじけるまで少しずつ大きく
+ const jit=Array.from({length:22},(_,i)=>{ const a=i/21*6*k*(i%2?1:-1); return {transform:`translate(${a}px,${a*(i%3-1)*.5}px) rotate(${a*.25}deg)`}; });
+ const old=ghost({...g,el:g.el.cloneNode(true)},'risen'); box.append(old);
+ play(old,[{opacity:1,filter:'none'},{opacity:1,filter:'brightness(.4)',offset:.3},{opacity:1,filter:'brightness(.3)',offset:.99},{opacity:0}],{duration:hit,fill:'forwards'});
+ play(old,jit,{duration:900,delay:hit-900});
+ // お札が3枚、ぴしゃりと貼りつく。やぶれるときは、左右2つに裂けて飛ぶ
+ [[-24,-.2],[27,.02],[-8,.24]].forEach(([deg,dy],i)=>{
+  const at=260+i*190,w=g.w*1.36,h=40*k,y=g.y+g.h*dy,T=(x,yy,r,s)=>`translate(${x}px,${yy}px) rotate(${r}deg) scale(${s})`;
+  for(const sd of [-1,1]){
+   const e=add('seal-s',w,h,g.x,y,'封封封封'); e.style.fontSize=`${20*k}px`; e.style.clipPath=sd<0?'polygon(0 0,53.5% 0,48.5% 35%,54.5% 62%,49.5% 100%,0 100%)':'polygon(52% 0,100% 0,100% 100%,48% 100%,53% 62%,47% 35%)';
+   play(e,[{transform:T(0,-40*k,deg+12,2.1),opacity:0},{transform:T(0,0,deg,.96),opacity:1,offset:.75},{transform:T(0,0,deg,1),opacity:1}],{duration:190,delay:at,easing:'ease-in',fill:'forwards'});
+   play(e,jit.map(f=>({transform:f.transform+` rotate(${deg}deg)`,opacity:1})),{duration:900,delay:hit-900});
+   const a=sd*(70+Math.random()*60)*k,fly=(.5+Math.random()*.5)*g.h*(i-1||-.4);
+   play(e,[{transform:T(0,0,deg,1),opacity:1},{transform:T(a*1.5,fly*.6,deg+sd*50,1.05),opacity:1,offset:.4,easing:'ease-in'},{transform:T(a*2.4,fly+g.h*.7,deg+sd*190,.8),opacity:0}],{duration:800,delay:hit,easing:'cubic-bezier(.1,.8,.5,1)',fill:'forwards'});
+  }
+  shake(4,at+140);
+ });
+ // はじけた瞬間に、オーラをまとった札に入れかわる
+ const neu=ghost({...g,el},'risen'); neu.style.opacity=0; box.append(neu);
+ const T=end-hit,o=t=>t/T;
+ play(neu,[{opacity:1,transform:'scale(.92)',filter:'brightness(2.2)'},{opacity:1,transform:'scale(1.16)',filter:'brightness(1.3)',offset:o(90)},{opacity:1,transform:'scale(1.08)',filter:'none',offset:o(290)},{opacity:1,transform:'scale(1.18)',filter:'brightness(1.3)',offset:o(360)},{opacity:1,transform:'scale(1.1)',filter:'none',offset:o(900)},{opacity:1,transform:'none',filter:'none'}],{duration:T,delay:hit,fill:'forwards'});
+ // 光るのは1回だけ、弱めに（ちかちかさせない）
+ play(add('wl'),[{opacity:.4},{opacity:0}],{duration:260,delay:hit,easing:'ease-out'});
+ shake(14,hit); shake(10,hit2);
+ spark('wake',g,hit/1000); spark('wake',g,hit2/1000);
+ return end;
 }
 
 /* ---------- 6. ライフが減る：勾玉がふくらんで割れ、「-1」が浮かぶ。画面のふちが光る ---------- */

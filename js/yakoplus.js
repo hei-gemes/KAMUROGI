@@ -1,6 +1,6 @@
 // 無限夜行のやり込み要素：祟り（ヌシのあと）、刻み（40戦ごとに札を強くする）。刻んだ札は、覚醒のオーラをまとう
 //   戦いのあとにやることは RUN.yako.q に並べておき、報酬・呪文・お守りが終わったら順番に見せる（goMap → drawStep）
-//   q の中身：{k:'tatari',o:[祟りのid],f:必ず選ぶか} {k:'gift',id:祟りの褒美の札} {k:'kizami'}
+//   q の中身：{k:'tatari',o:[祟りのid],f:必ず選ぶか} {k:'gift',id:祟りの褒美の札} {k:'pick',o:[10戦目の札3枚]} {k:'body'} {k:'kizami'}
 'use strict';
 
 /* ---------- 祟り ---------- */
@@ -28,10 +28,12 @@ function rollTatari(){
 const tatariList=()=>TATARI.filter(x=>tatariN(x.id)).map(x=>`<div class="tt"><b>${x.n}${tatariN(x.id)>1?` ×${tatariN(x.id)}`:''}</b><p>${x.d}${tatariN(x.id)>1?'（重なっている）':''}</p></div>`).join('');
 
 /* ---------- 戦いのあとにやること ---------- */
-// 勝った直後に呼ぶ（n はもう増えている）。ヌシなら祟り、節目なら刻み
+// 勝った直後に呼ぶ（n はもう増えている）。ヌシなら祟り、節目なら褒美
 function queueYako(){
  const y=RUN.yako;
  if(RUN.kind==='boss') y.q.push({k:'tatari',o:rollTatari(),f:y.n+1>=YK.forceFrom});
+ if(y.n%YK.lap===YK.pickAt){ const o=new Set(); while(o.size<3) o.add(rollTier('boss')); y.q.push({k:'pick',o:[...o]}); }
+ if(y.n%YK.lap===YK.bodyAt) y.q.push({k:'body'});
  if(y.n%YK.kizami===0) y.q.push({k:'kizami'});
 }
 // 刻みの画面で選んでいる途中のもの。at=デッキの何番目か id=変わったあとの札
@@ -45,7 +47,7 @@ function goMap(){
 function nextStep(){ RUN.yako.q.shift(); goMap(); }
 function drawStep(){
  const s=RUN.yako.q[0],y=scr.scrollTop;
- ({tatari:drawTatari,gift:drawGift,kizami:drawKizami})[s.k](s);
+ ({tatari:drawTatari,gift:drawGift,pick:drawPick,body:drawBody,kizami:drawKizami})[s.k](s);
  scr.scrollTop=y;
 }
 // 祟りの重さを、髑髏の数で見せる（絵が届くまでの仮の形）
@@ -96,25 +98,39 @@ const deckPick=()=>`<ul class="dl">${RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>
 const showCard=id=>`<div class="rare plain">${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3></div></div>`;
 function drawKizami(){
  const at=stepSel.at;
- if(at==null) return showScreen(`<div class="wrap"><h2>力を刻む</h2><p class="lead">${RUN.yako.n}戦を越えたしるしに、札1枚へ、キーワードか効果を刻める。刻んだ札は「覚醒」して特別なオーラをまとい、場に出るたび、黒い雷が走る。選べる力は、札ごとにちがう。</p>${deckPick()}<div class="btns"><button class="btn ghost" data-go="step-skip">刻まずに進む</button></div></div>`,'win');
+ if(at==null) return showScreen(`<div class="wrap"><h2>力を刻む</h2><p class="lead">${RUN.yako.n}戦を越えたしるしに、札1枚へ、キーワードか効果を刻める。刻んだ札は「覚醒」して特別なオーラを纏う。</p>${deckPick()}<div class="btns"><button class="btn ghost" data-go="step-skip">刻まずに進む</button></div></div>`,'win');
  const now=RUN.deck[at],l=kizamiOpts(now);
- showScreen(`<div class="wrap"><h2>力を刻む</h2>${showCard(stepSel.id||now)}<p class="nowp">今の力：${[C[now].k.join('・'),C[now].fx?fxText(C[now].fx):''].filter(Boolean).join('／')||'なし'}</p>${l.map(x=>`<button class="rel kz${stepSel.id===x.id?' on':''}" data-step="id:${x.id}" aria-pressed="${stepSel.id===x.id}"><span><b>${x.t}</b><span>${x.d}</span></span></button>`).join('')||'<p class="hint">この札には、もう刻める力がない。</p>'}<div class="btns mapbar"><button class="btn" data-go="kizami-ok" ${stepSel.id?'':'disabled'}>この力を刻む</button>${stepSel.id?'<button class="btn ghost" data-go="aura-try">演出を見る</button>':''}<button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
+ showScreen(`<div class="wrap"><h2>力を刻む</h2>${showCard(stepSel.id?buildCard({...partsOf(stepSel.id),m:partsOf(now).m}):now)}<p class="nowp">今の力：${[C[now].k.join('・'),C[now].fx?fxText(C[now].fx):''].filter(Boolean).join('／')||'なし'}</p>${l.map(x=>`<button class="rel kz${stepSel.id===x.id?' on':''}" data-step="id:${x.id}" aria-pressed="${stepSel.id===x.id}"><span><b>${x.t}</b><span>${x.d}</span></span></button>`).join('')||'<p class="hint">この札には、もう刻める力がない。</p>'}<div class="btns mapbar"><button class="btn" data-go="kizami-ok" ${stepSel.id?'':'disabled'}>この力を刻む</button><button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
 }
-// デッキの札を入れかえて、新しい呪文を見せる
-function swapCard(at,id){
- RUN.deck[at]=id; addFound(id); nextStep(); showSpell(id);
-}
+// 決まったらすぐセーブしてから、覚醒の演出を見せ、終わったら新しい呪文を見せる（途中で閉じても、札は変わっている）
 function takeKizami(){
- const s=RUN.yako.q[0],{at,id}=stepSel;
- if(!s||s.k!=='kizami'||!RUN.deck[at]||!kizamiOpts(RUN.deck[at]).some(x=>x.id===id)) return;
- swapCard(at,id);
+ const R=RUN,s=R.yako.q[0],{at,id}=stepSel;
+ if(!s||s.k!=='kizami'||!R.deck[at]||!kizamiOpts(R.deck[at]).some(x=>x.id===id)) return;
+ const was=scr.querySelector('.rare .cd');
+ R.deck[at]=id; addFound(id); R.yako.q.shift(); saveRun('yako');
+ const next=()=>{ if(RUN===R&&!R.done){ goMap(); showSpell(id); } };
+ if(!was||!fxOn()) return next();
+ scr.scrollTop=0;
+ const t=document.createElement('div'); t.innerHTML=cardHTML(def(id),'big',true);
+ const lay=[fxo,sparkCv],g=grab(was); lay.forEach(e=>e.classList.add('over')); scr.inert=true;
+ const ms=awakenFx(g,t.firstElementChild);
+ setTimeout(()=>{ scr.inert=false; lay.forEach(e=>e.classList.remove('over')); next(); },ms-120);
 }
-// 決める前に、場に出たときの演出を見てみる
-function tryAura(){
- const el=scr.querySelector('.rare .cd'); if(!el||!fxOn()) return;
- scr.scrollTop=0; fxo.classList.add('over');
- const ms=auraFx(grab(el),C[stepSel.id].aura,120);
- setTimeout(()=>fxo.classList.remove('over'),ms+700);
+
+/* ---------- 10戦目と20戦目の褒美 ---------- */
+function drawPick(s){
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">${RUN.yako.n}戦を越えたしるしに、強い力を宿した変わり札が3枚あらわれた。1枚をデッキに加えられる。</p><div class="picks">${s.o.map(id=>{ const d=C[id],on=stepSel.id===id; return `<button class="pick${on?' on':''}" data-step="id:${id}" aria-pressed="${on}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`; }).join('')}</div><div class="btns"><button class="btn" data-go="pick-ok" ${stepSel.id?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="step-skip">加えない</button></div></div>`,'win');
+}
+// 体を強くする：無限夜行が終わるまで続く。祟りの「自分のライフが1少ない」などと足し引きする
+const BODY={life:{n:'命をのばす',d:'戦いを、ライフが1多い状態で始める',i:'life-p'},bug:{n:'魂をふやす',d:'戦いのたびに、憑依が1回多い',i:'possess'}};
+const bodyN=k=>(RUN&&RUN.yako&&RUN.yako.b&&RUN.yako.b[k])||0;
+const bodyList=()=>Object.keys(BODY).filter(bodyN).map(k=>`<div class="tt"><b>${BODY[k].n}${bodyN(k)>1?` ×${bodyN(k)}`:''}</b><p>${BODY[k].d}${bodyN(k)>1?'（重なっている）':''}</p></div>`).join('');
+function drawBody(){
+ showScreen(`<div class="wrap"><h2>力をひとつ選ぶ</h2><p class="lead">${RUN.yako.n}戦を越えた体に、夜の力が満ちてくる。選んだ力は、無限夜行が終わるまで続く。</p>${Object.keys(BODY).map(k=>{ const on=stepSel.t===k; return `<button class="rel bd${on?' on':''}" data-step="t:${k}" aria-pressed="${on}"><img src="img/bar/${BODY[k].i}.webp" alt="" draggable="false"><span><b>${BODY[k].n}</b><span>${BODY[k].d}</span></span></button>`; }).join('')}<div class="btns"><button class="btn" data-go="body-ok" ${stepSel.t?'':'disabled'}>この力をもらう</button></div></div>`,'win');
+}
+function takeBody(){
+ const y=RUN.yako,s=y.q[0]; if(!s||s.k!=='body'||!BODY[stepSel.t]) return;
+ y.b[stepSel.t]=bodyN(stepSel.t)+1; nextStep();
 }
 function pickStep(v){
  const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);
