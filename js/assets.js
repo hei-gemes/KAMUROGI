@@ -12,7 +12,7 @@ const imgList=()=>{
   ...['life-p','life-e','possess'].map(k=>`img/bar/${k}.webp`),
   ...['crow',...Object.keys(NODE)].map(k=>`img/map/${k}.webp`),
   bg('normal'),
-  ...[FXIMG.nail,FXIMG.oni,...Object.values(FXIMG.kw)].map(f=>`img/fx/${f}`),
+  ...[FXIMG.nail,FXIMG.oni,FXIMG.skull,FXIMG.seal,...Object.values(FXIMG.kw)].map(f=>`img/fx/${f}`),
   ...AURAS.map(a=>`img/fx/aura-${a.id}.webp`),
   ...CHARMS.filter(x=>!x.g).map(x=>`img/charm/${x.id}.webp`),
   ...ART.flatMap(id=>[`img/cards/${id}-s.webp`,`img/cards/${id}.webp`]),

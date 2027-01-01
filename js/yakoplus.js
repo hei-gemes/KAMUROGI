@@ -1,6 +1,6 @@
 // 無限夜行のやり込み要素：祟り（ヌシのあと）、刻み（40戦ごとに札を強くする）。刻んだ札は、覚醒のオーラをまとう
 //   戦いのあとにやることは RUN.yako.q に並べておき、報酬・呪文・お守りが終わったら順番に見せる（goMap → drawStep）
-//   q の中身：{k:'tatari',o:[祟りのid],f:必ず選ぶか} {k:'gift',id:祟りの褒美の札} {k:'pick',o:[10戦目の札3枚]} {k:'body'} {k:'kizami'}
+//   q の中身：{k:'tatari',o:[祟りのid],f:必ず選ぶか} {k:'gift',id:祟りの褒美の札} {k:'pick',o:[10戦目の札3枚]} {k:'kizami'}
 'use strict';
 
 /* ---------- 祟り ---------- */
@@ -33,7 +33,6 @@ function queueYako(){
  const y=RUN.yako;
  if(RUN.kind==='boss') y.q.push({k:'tatari',o:rollTatari(),f:y.n+1>=YK.forceFrom});
  if(y.n%YK.lap===YK.pickAt){ const o=new Set(); while(o.size<3) o.add(rollTier('boss')); y.q.push({k:'pick',o:[...o]}); }
- if(y.n%YK.lap===YK.bodyAt) y.q.push({k:'body'});
  if(y.n%YK.kizami===0) y.q.push({k:'kizami'});
 }
 // 刻みの画面で選んでいる途中のもの。at=デッキの何番目か id=変わったあとの札
@@ -47,11 +46,11 @@ function goMap(){
 function nextStep(){ RUN.yako.q.shift(); goMap(); }
 function drawStep(){
  const s=RUN.yako.q[0],y=scr.scrollTop;
- ({tatari:drawTatari,gift:drawGift,pick:drawPick,body:drawBody,kizami:drawKizami})[s.k](s);
+ ({tatari:drawTatari,gift:drawGift,pick:drawPick,kizami:drawKizami})[s.k](s);
  scr.scrollTop=y;
 }
-// 祟りの重さを、髑髏の数で見せる（絵が届くまでの仮の形）
-const SKULL='<svg class="sk" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.6 3 4 8 4 14.4c0 3.9 1.7 6.6 4.4 8.3V27c0 1 .8 1.8 1.8 1.8h11.6c1 0 1.8-.8 1.8-1.8v-4.3c2.700-1.700 4.400-4.400 4.400-8.300C28 8 23.400 3 16 3z"/><g fill="#1a1020"><ellipse cx="11" cy="15" rx="3.500" ry="3.900"/><ellipse cx="21" cy="15" rx="3.500" ry="3.900"/><path d="M16 18.500l-1.800 3.400h3.600zM12.400 24.500h1.300v4.300h-1.300zM15.350 24.500h1.300v4.300h-1.300zM18.300 24.500h1.300v4.300h-1.300z"/></g></svg>';
+// 祟りの重さを、髑髏の数で見せる
+const SKULL=`<img class="sk" src="img/fx/${FXIMG.skull}" alt="" draggable="false">`;
 function drawTatari(s){
  const rows=s.o.map(id=>{ const x=TATARI.find(x=>x.id===id),w=TATARI_W[x.w],on=stepSel.t===id; return `<button class="rel tat${on?' on':''}" data-step="t:${id}" aria-pressed="${on}"><span class="tw" aria-label="${w.n}">${SKULL.repeat(x.w)}</span><span><b>${x.n}${tatariN(id)?`（${tatariN(id)+1}つ目）`:''}</b><span>${x.d}</span><span class="gf">褒美：${w.r}</span></span></button>`; }).join('');
  showScreen(`<div class="wrap"><h2>祟りを選ぶ</h2><p class="lead">${s.f?'夜は深い。もう、祟りなしでは進めない。1つを引き受けよう。':'ヌシの面から、黒い影がのびてきた。引き受ければ、褒美がもらえる。'}祟りは、無限夜行が終わるまで続く。</p>${rows}<div class="btns"><button class="btn" data-go="tatari-ok" ${stepSel.t?'':'disabled'}>この祟りを引き受ける</button>${s.f?'':'<button class="btn ghost" data-go="step-skip">選ばずに進む</button>'}</div></div>`,'win');
@@ -117,21 +116,11 @@ function takeKizami(){
  setTimeout(()=>{ scr.inert=false; lay.forEach(e=>e.classList.remove('over')); next(); },ms-120);
 }
 
-/* ---------- 10戦目と20戦目の褒美 ---------- */
+/* ---------- 10戦目の褒美 ---------- */
 function drawPick(s){
  showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">${RUN.yako.n}戦を越えたしるしに、強い力を宿した変わり札が3枚あらわれた。1枚をデッキに加えられる。</p><div class="picks">${s.o.map(id=>{ const d=C[id],on=stepSel.id===id; return `<button class="pick${on?' on':''}" data-step="id:${id}" aria-pressed="${on}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`; }).join('')}</div><div class="btns"><button class="btn" data-go="pick-ok" ${stepSel.id?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="step-skip">加えない</button></div></div>`,'win');
 }
-// 体を強くする：無限夜行が終わるまで続く。祟りの「自分のライフが1少ない」などと足し引きする
-const BODY={life:{n:'命をのばす',d:'戦いを、ライフが1多い状態で始める',i:'life-p'},bug:{n:'魂をふやす',d:'戦いのたびに、憑依が1回多い',i:'possess'}};
-const bodyN=k=>(RUN&&RUN.yako&&RUN.yako.b&&RUN.yako.b[k])||0;
-const bodyList=()=>Object.keys(BODY).filter(bodyN).map(k=>`<div class="tt"><b>${BODY[k].n}${bodyN(k)>1?` ×${bodyN(k)}`:''}</b><p>${BODY[k].d}${bodyN(k)>1?'（重なっている）':''}</p></div>`).join('');
-function drawBody(){
- showScreen(`<div class="wrap"><h2>力をひとつ選ぶ</h2><p class="lead">${RUN.yako.n}戦を越えた体に、夜の力が満ちてくる。選んだ力は、無限夜行が終わるまで続く。</p>${Object.keys(BODY).map(k=>{ const on=stepSel.t===k; return `<button class="rel bd${on?' on':''}" data-step="t:${k}" aria-pressed="${on}"><img src="img/bar/${BODY[k].i}.webp" alt="" draggable="false"><span><b>${BODY[k].n}</b><span>${BODY[k].d}</span></span></button>`; }).join('')}<div class="btns"><button class="btn" data-go="body-ok" ${stepSel.t?'':'disabled'}>この力をもらう</button></div></div>`,'win');
-}
-function takeBody(){
- const y=RUN.yako,s=y.q[0]; if(!s||s.k!=='body'||!BODY[stepSel.t]) return;
- y.b[stepSel.t]=bodyN(stepSel.t)+1; nextStep();
-}
+
 function pickStep(v){
  const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);
  stepSel[k]=['t','id'].includes(k)?x:+x;

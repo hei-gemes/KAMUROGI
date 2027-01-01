@@ -75,7 +75,7 @@ function setupBattle(saved){
  uid=0;
  const b=saved||{turn:tatariN('first')?'e':charmOn('taiko')||Math.random()<0.5?'p':'e',pDeck:battleDeck(),eDeck:shuffle(y?yakoDeck(st.deck,y):st.deck.slice())};
  // carry＝前の戦いで残した憑依（人魂の瓢箪）。手放していたら引き継がない
- const carry=!!RUN.carry&&charmOn('hyotan'),pl=3+bodyN('life')-tatariN('mylife')+(RUN.warm?1:0)+(charmOn('uroko')?2:0),pb=2+bodyN('bug')-tatariN('mybug')+(carry?1:0)+(charmOn('koro')?1:0);
+ const carry=!!RUN.carry&&charmOn('hyotan'),pl=3-tatariN('mylife')+(RUN.warm?1:0)+(charmOn('uroko')?2:0),pb=2-tatariN('mybug')+(carry?1:0)+(charmOn('koro')?1:0);
  const el=y?y.life:st.life,eb=Math.max(0,(y?y.bugs:st.bugs)-(charmOn('kagami')?1:0));
  saveRun('battle',{turn:b.turn,pDeck:b.pDeck.slice(),eDeck:b.eDeck.slice()});
  // rest＝デッキのうち、この戦いでは使わない札

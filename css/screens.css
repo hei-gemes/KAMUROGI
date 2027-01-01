@@ -255,11 +255,10 @@
 
 /* 祟り・刻み（js/yakoplus.js） */
 .rel.tat .tw{flex:none;width:62px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
-.tw .sk{width:28px;height:28px;fill:#d79bff}
+.tw .sk{height:31px}
 .rel .gf{display:block;margin-top:3px;color:#ffd45e}
 .tt{padding:8px 0;border-bottom:1px solid #ffffff14;text-align:left}
 .tt p{margin:2px 0 0;font-size:14px}
 .nowp{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#15110ed9;font-size:14px;color:var(--dim)}
 .rk.au b{position:relative;z-index:1;background:linear-gradient(90deg,#c8bcbe,#dccf9c,#a2e8a8,#a0d4fb,#d0a8f8);color:#1a1020}
 .spl.big.ten{font-size:clamp(19px,6.2vw,26px)}
-.rel.bd img{flex:none;width:40px;height:44px;object-fit:contain}

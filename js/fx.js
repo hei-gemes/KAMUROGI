@@ -262,15 +262,16 @@ function awakenFx(g,el){
  const old=ghost({...g,el:g.el.cloneNode(true)},'risen'); box.append(old);
  play(old,[{opacity:1,filter:'none'},{opacity:1,filter:'brightness(.4)',offset:.3},{opacity:1,filter:'brightness(.3)',offset:.99},{opacity:0}],{duration:hit,fill:'forwards'});
  play(old,jit,{duration:900,delay:hit-900});
- // お札が3枚、ぴしゃりと貼りつく。やぶれるときは、左右2つに裂けて飛ぶ
- [[-24,-.2],[27,.02],[-8,.24]].forEach(([deg,dy],i)=>{
-  const at=260+i*190,w=g.w*1.36,h=40*k,y=g.y+g.h*dy,T=(x,yy,r,s)=>`translate(${x}px,${yy}px) rotate(${r}deg) scale(${s})`;
+ // 御札が3枚、ぴしゃりと貼りつく。やぶれるときは、上下2つに裂けて飛ぶ（x・y は札の幅と高さに対する割合）
+ [[-.27,-.25,-24,.94],[.28,.24,19,.94],[0,0,-3,1.16]].forEach(([fx,fy,deg,z],i)=>{
+  const at=260+i*200,h=150*k*z,w=h*.506,T=(x,yy,r,s)=>`translate(${x}px,${yy}px) rotate(${r}deg) scale(${s})`;
   for(const sd of [-1,1]){
-   const e=add('seal-s',w,h,g.x,y,'封封封封'); e.style.fontSize=`${20*k}px`; e.style.clipPath=sd<0?'polygon(0 0,53.5% 0,48.5% 35%,54.5% 62%,49.5% 100%,0 100%)':'polygon(52% 0,100% 0,100% 100%,48% 100%,53% 62%,47% 35%)';
+   const e=add('seal-s',w,h,g.x+g.w*fx,g.y+g.h*fy); e.style.backgroundImage=`url(img/fx/${FXIMG.seal})`;
+   e.style.clipPath=sd<0?'polygon(-20% -20%,120% -20%,120% 46%,78% 53%,55% 45%,30% 55%,-20% 48%)':'polygon(-20% 47%,30% 54%,55% 44%,78% 52%,120% 45%,120% 120%,-20% 120%)';
    play(e,[{transform:T(0,-40*k,deg+12,2.1),opacity:0},{transform:T(0,0,deg,.96),opacity:1,offset:.75},{transform:T(0,0,deg,1),opacity:1}],{duration:190,delay:at,easing:'ease-in',fill:'forwards'});
    play(e,jit.map(f=>({transform:f.transform+` rotate(${deg}deg)`,opacity:1})),{duration:900,delay:hit-900});
-   const a=sd*(70+Math.random()*60)*k,fly=(.5+Math.random()*.5)*g.h*(i-1||-.4);
-   play(e,[{transform:T(0,0,deg,1),opacity:1},{transform:T(a*1.5,fly*.6,deg+sd*50,1.05),opacity:1,offset:.4,easing:'ease-in'},{transform:T(a*2.4,fly+g.h*.7,deg+sd*190,.8),opacity:0}],{duration:800,delay:hit,easing:'cubic-bezier(.1,.8,.5,1)',fill:'forwards'});
+   const a=((fx||.12*sd)*3+(Math.random()-.5)*.5)*g.w,b=sd*g.h*(.45+Math.random()*.3);
+   play(e,[{transform:T(0,0,deg,1),opacity:1},{transform:T(a*.8,b,deg+sd*45,1.05),opacity:1,offset:.4,easing:'ease-in'},{transform:T(a*1.5,b+g.h*.8,deg+sd*170,.8),opacity:0}],{duration:850,delay:hit,easing:'cubic-bezier(.1,.8,.5,1)',fill:'forwards'});
   }
   shake(4,at+140);
  });

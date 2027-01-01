@@ -104,6 +104,6 @@
 .aufx .r{fill:#de1f90;stroke:#de1f90;stroke-width:4}
 .aufx .k{fill:#0a0108}
 /* 覚醒する瞬間（js/fx.js の awakenFx）：お札の封印がやぶれて、黒い雷がほとばしる */
-.aufx .seal-s{border-radius:2px;display:grid;place-items:center;background:linear-gradient(90deg,#d9ccab,#f6eeda 18% 82%,#d3c5a2);border:2px solid #a3231b;box-shadow:0 4px 10px #000b;color:#a3231b;font:400 20px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;font-style:normal;letter-spacing:.5em;text-indent:.5em;white-space:nowrap}
+.aufx .seal-s{border-radius:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 5px #000a)}
 .aufx .wl{inset:0;border-radius:0;background:#ffe3f4}
 .aufx .gl.back{z-index:-1}
