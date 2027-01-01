@@ -5,7 +5,7 @@
 // 札の絵・共通の枠・文字は js/card.js の cardFace で重ねる。ここでは状態の印（回生を使った印など）を足す
 // 'big' の札だけ名前や効果の文字まで出す。それ以外（手札・場・一覧）は小さい表示
 // st＝札に直接つける style（手札の扇の位置）
-const auraCls=d=>d.aura?` haura au-${d.aura.id}`:''; // 百戦のオーラ（css/board.css の .haura）
+const auraCls=d=>d.aura?` haura au-${d.aura.id}`:''; // 覚醒のオーラ（css/board.css の .haura）
 function cardHTML(c,x,noTap,st){
  const b=C[c.id],inF=ctrlOf(c),v=inF?pw(c):b.p,d=inF?{...b,k:kwOf(c),fx:c.nul||spent(c,b.fx)?undefined:b.fx,off:!c.nul&&!!b.fx&&b.fx.t[0]==='S'&&!fxOf(c)}:spent(c,b.fx)?{...b,fx:undefined}:b;
  const fresh=c.t&&Date.now()-c.t<300?' fresh':'';
@@ -85,7 +85,7 @@ function findU(u){
 function rndNote(id){
  if(!isRnd(id)) return '';
  const b=C[baseId(id)],a=C[id].aura;
- return `${a?'<p class="rk au"><b>百戦</b>無限夜行を100戦越えた証のオーラ</p>':''}<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
+ return `${a?'<p class="rk au"><b>覚醒</b>無限夜行で、新しい力に目覚めた札</p>':''}<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
 // plain＝呪文を出さない（まだもらっていない札）
 function infoHTML(c,plain){

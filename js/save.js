@@ -6,7 +6,7 @@
 const SAVE_KEY='kamurogi-run';
 // 2＝分岐マップになった形。1（3連戦のころ）のセーブは読み込まない
 const SAVE_VER=3;
-// phase：map=マップ reward=札を選ぶ画面 charm=お守りを選ぶ画面 battle=戦い event=「？」マスと神社 yako=無限夜行の祟り・刻み・オーラ
+// phase：map=マップ reward=札を選ぶ画面 charm=お守りを選ぶ画面 battle=戦い event=「？」マスと神社 yako=無限夜行の祟り・刻み
 const PHASES=['map','reward','charm','battle','event','yako'];
 const EV_KINDS=Object.keys(EVENTS);
 const EV_CARDS=['rare']; // 札がもらえるできごと（opts に札が入る）
@@ -33,7 +33,7 @@ const okYako=y=>!!y&&okInt(y.s,1e6)&&okInt(y.n,1e6);
 function loadYako(y){
  const n=(x,d=0)=>okInt(x,1e6)?x:d,t={};
  for(const x of TATARI) if(y.t&&okInt(y.t[x.id],1000)) t[x.id]=Math.min(x.max,y.t[x.id]);
- const okStep=s=>s&&({tatari:()=>Array.isArray(s.o)&&s.o.length>0&&s.o.every(id=>TATARI.some(x=>x.id===id)),gift:()=>regCard(s.id),kizami:()=>true,aura:()=>true}[s.k]||(()=>false))();
+ const okStep=s=>s&&({tatari:()=>Array.isArray(s.o)&&s.o.length>0&&s.o.every(id=>TATARI.some(x=>x.id===id)),gift:()=>regCard(s.id),kizami:()=>true}[s.k]||(()=>false))();
  return {s:y.s,n:y.n,best:n(y.best),j:n(y.j),sure:y.sure===true,q:Array.isArray(y.q)?y.q.filter(okStep):[],t};
 }
 const okPins=(p,deck,max)=>(Array.isArray(p)?p:[]).filter((i,k,a)=>okInt(i,deck.length)&&a.indexOf(i)===k).slice(0,max);
@@ -89,7 +89,7 @@ function loadRun(){
 
 // タイトルに出す「前回の続き」の説明
 function saveLabel(s){
- const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',yako:r.yako&&r.yako.q.length?{tatari:'祟りを選ぶところ',gift:'札をもらうところ',kizami:'力を刻むところ',aura:'オーラをまとわせるところ'}[r.yako.q[0].k]:'',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?(r.ev.from?'固定する札を選ぶところ':'神社'):r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
+ const r=s.run,where={map:'マップ',reward:'札を選ぶところ',charm:'お守りを選ぶところ',yako:r.yako&&r.yako.q.length?{tatari:'祟りを選ぶところ',gift:'札をもらうところ',kizami:'力を刻むところ'}[r.yako.q[0].k]:'',battle:'戦いの最初から',event:r.ev&&r.ev.k==='jinja'?(r.ev.from?'固定する札を選ぶところ':'神社'):r.ev&&r.ev.from?'呪文を唱えるところ':'「？」のマス'}[s.phase];
  const at=r.pos==null?'入口':r.map.nodes[r.pos].t==='boss'?'ヌシ':`${r.map.nodes[r.pos].r+1}マス目`;
  return `${r.yako?`無限夜行 ${r.yako.n+1}戦目`:`${r.floor+1}階・${at}`}・${where}（デッキ${r.deck.length}枚）`;
 }

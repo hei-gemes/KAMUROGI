@@ -41,7 +41,7 @@ function slam(u){
  const el=fxOn()&&fieldEl(u);
  if(!el) return;
  play(el,[{transform:'scale(2.1) rotate(-5deg)',opacity:0},{transform:'scale(1.75) rotate(-4deg)',opacity:1,offset:.35,easing:'cubic-bezier(.7,0,1,.6)'},{transform:'scale(.93)',opacity:1,offset:.8},{transform:'none',opacity:1}],{duration:300});
- sparkCard('play',u,.23);
+ sparkCard(el.classList.contains('haura')?'aura':'play',u,.23);
  shake(5,230);
 }
 function shake(px,delay){
@@ -164,7 +164,7 @@ function jackpot(delay=0){
 
 /* ---------- 5c. 大当たりの札が場に出る：場が暗くなり、札が着いた瞬間に紫の雷が2回落ちて、札のまわりに電気が走る ---------- */
 // c＝場に出た札 land＝札が場に着くまでの時間（ミリ秒）。返すのは、見せ終わるまでの時間（大当たりでないとき・演出オフのときは 0）
-// 百戦のオーラの札なら、雷の代わりに専用の演出（auraFx）
+// 覚醒のオーラの札なら、雷の代わりに専用の演出（auraFx）
 function thunder(c,land){
  if(C[c.id].aura&&fxOn()){ const g=grab(fieldEl(c.u)); return g?auraFx(g,C[c.id].aura,land):0; }
  const g=isJack(c.id)&&fxOn()&&grab(fieldEl(c.u));
@@ -195,9 +195,9 @@ function thunder(c,land){
  return hit2+560;
 }
 
-// 百戦のオーラ：場が赤黒くそまり、札から黒い雷（赤いふち）が、パッパッと2回、四方八方へ走って場がふるえる
+// 覚醒のオーラ：場が赤黒くそまり、札から黒い雷（赤紫のふち）が、パッパッと2回、四方八方へ走って場がふるえる
 //   光り方の間合いは大当たりの雷と同じ。向こうは空から落ちる紫、こちらは札から外へ走る黒で見分ける
-// 先の細い稲妻の形（中を黒、まわりを赤で塗る）。(x,y) から角度 a へ、長さ len。w＝根もとの太さ
+// 先の細い稲妻の形（中を黒、まわりを赤紫で塗る）。(x,y) から角度 a へ、長さ len。w＝根もとの太さ
 function boltShape(x,y,a,len,w){
  // 真ん中をずらすのをくり返して、ふぞろいに折れ曲がった線にする（すすんだ割合 k と、横へのずれ j の並び）
  let m=[[0,0],[1,0]];
@@ -217,7 +217,7 @@ function auraFx(g,a,land){
  // 黒い雷が見えるように、場は真っ暗にせず、赤黒くそめる
  const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#5c0a18b0 0,#22040dd0 ${W*.7}px,#0a0206e6 ${H*.8}px)`;
  play(nt,[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:end,fill:'both'},()=>box.remove());
- // 雷が走る瞬間だけ、札のうしろが赤く光る
+ // 雷が走る瞬間だけ、札のうしろが赤紫に光る
  const burst=[{opacity:1},{opacity:1,offset:.3},{opacity:.35,offset:.42},{opacity:.9,offset:.55},{opacity:0}];
  for(const at of [hit,hit2]) play(add('gl',g.w*5.4),burst,{duration:420,delay:at});
  // 雷は伸び縮みさせず、いきなり現れて、ちらっと弱まって消える（形は毎回ちがう）
@@ -230,7 +230,7 @@ function auraFx(g,a,land){
    put(b);
    for(const f of [.25,.55]){ const p=b.at[Math.floor(b.at.length*(f+Math.random()*.15))]; put(boltShape(p[0],p[1],an+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),l*(.5-f*.4),w*.45)); }
   }
-  s.innerHTML=`<svg aria-hidden="true">${g1}${r1}${k1}</svg>`; // 重なったところの赤いふちが、黒の上に出ないように、色ごとにまとめる
+  s.innerHTML=`<svg aria-hidden="true">${g1}${r1}${k1}</svg>`; // 重なったところの赤紫のふちが、黒の上に出ないように、色ごとにまとめる
   const e=s.firstChild; box.append(e);
   play(e,burst,{duration:380,delay:at});
  };

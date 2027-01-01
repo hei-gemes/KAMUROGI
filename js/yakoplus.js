@@ -1,6 +1,6 @@
-// 無限夜行のやり込み要素：祟り（ヌシのあと）、刻み（40戦ごとに札を強くする）、百戦のオーラ（100戦ごとに、札1枚にまとわせる）
+// 無限夜行のやり込み要素：祟り（ヌシのあと）、刻み（40戦ごとに札を強くする）。刻んだ札は、覚醒のオーラをまとう
 //   戦いのあとにやることは RUN.yako.q に並べておき、報酬・呪文・お守りが終わったら順番に見せる（goMap → drawStep）
-//   q の中身：{k:'tatari',o:[祟りのid],f:必ず選ぶか} {k:'gift',id:祟りの褒美の札} {k:'kizami'} {k:'aura'}
+//   q の中身：{k:'tatari',o:[祟りのid],f:必ず選ぶか} {k:'gift',id:祟りの褒美の札} {k:'kizami'}
 'use strict';
 
 /* ---------- 祟り ---------- */
@@ -28,14 +28,13 @@ function rollTatari(){
 const tatariList=()=>TATARI.filter(x=>tatariN(x.id)).map(x=>`<div class="tt"><b>${x.n}${tatariN(x.id)>1?` ×${tatariN(x.id)}`:''}</b><p>${x.d}${tatariN(x.id)>1?'（重なっている）':''}</p></div>`).join('');
 
 /* ---------- 戦いのあとにやること ---------- */
-// 勝った直後に呼ぶ（n はもう増えている）。ヌシなら祟り、節目なら刻みとオーラ
+// 勝った直後に呼ぶ（n はもう増えている）。ヌシなら祟り、節目なら刻み
 function queueYako(){
  const y=RUN.yako;
  if(RUN.kind==='boss') y.q.push({k:'tatari',o:rollTatari(),f:y.n+1>=YK.forceFrom});
  if(y.n%YK.kizami===0) y.q.push({k:'kizami'});
- if(y.n%YK.aura===0) y.q.push({k:'aura'});
 }
-// 刻み・オーラの画面で選んでいる途中のもの。at=デッキの何番目か id=変わったあとの札
+// 刻みの画面で選んでいる途中のもの。at=デッキの何番目か id=変わったあとの札
 let stepSel={};
 // マップへ。先にやることが残っていれば、そちらを見せる
 function goMap(){
@@ -46,7 +45,7 @@ function goMap(){
 function nextStep(){ RUN.yako.q.shift(); goMap(); }
 function drawStep(){
  const s=RUN.yako.q[0],y=scr.scrollTop;
- ({tatari:drawTatari,gift:drawGift,kizami:drawKizami,aura:drawAura})[s.k](s);
+ ({tatari:drawTatari,gift:drawGift,kizami:drawKizami})[s.k](s);
  scr.scrollTop=y;
 }
 // 祟りの重さを、髑髏の数で見せる（絵が届くまでの仮の形）
@@ -67,7 +66,7 @@ function drawGift(s){
  showScreen(`<div class="wrap">${rareHTML(s.id,'祟りと引きかえに、札がひとりでに浮かびあがった。')}<div class="btns"><button class="btn" data-go="gift-ok">この札をもらう</button><button class="btn ghost" data-go="step-skip">もらわない</button></div></div>`,'win');
 }
 
-/* ---------- 刻みとオーラ：札を1枚選んで変える ---------- */
+/* ---------- 刻み：札を1枚選んで変える ---------- */
 // 札の中身を {ch,k,f,p,m} に分ける（通常札も、番号に直す）
 function partsOf(id){
  if(isRnd(id)){ const [ch,r]=id.split('~'),[,k,f,p,m]=r.split('.').map(Number); return {ch,k,f,p,m:m||0}; }
@@ -88,7 +87,7 @@ function isWeaker(now,f){
  return (f.n||0)*up<=(now.n||0)*up&&(f.sac||0)>=(now.sac||0);
 }
 function kizamiOpts(id){
- const o=partsOf(id),ks=C[id].k,r=RND[o.ch],bad=(f,l)=>(RFX[f].ng||[]).some(k=>l.includes(k));
+ const o={...partsOf(id),m:1},ks=C[id].k,r=RND[o.ch],bad=(f,l)=>(RFX[f].ng||[]).some(k=>l.includes(k));
  const kw=ks.length>=3?[]:[...new Set([...r.k,...r.j].flatMap(kwList))].filter(k=>!ks.includes(k)&&!bad(o.f,[...ks,k])).map(k=>({t:`${k}をつける`,d:KWD[k],id:buildCard({...o,k:o.k|KW_BIT[k]})}));
  const fx=r.f.filter(f=>f!==o.f&&!RFX[f].bad&&!isWeaker(RFX[o.f].fx,RFX[f].fx)&&!bad(f,ks)&&o.p<=RFX[f].p[1]+BOSS_UP).map(f=>({t:!o.f?'効果をつける':isWeaker(RFX[f].fx,RFX[o.f].fx)?'今の効果を強める':'効果を入れかえる',d:fxText(RFX[f].fx),id:buildCard({...o,f})}));
  return [...kw,...fx].filter(x=>x.id);
@@ -97,9 +96,9 @@ const deckPick=()=>`<ul class="dl">${RUN.deck.map((id,i)=>({id,i})).sort((x,y)=>
 const showCard=id=>`<div class="rare plain">${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3></div></div>`;
 function drawKizami(){
  const at=stepSel.at;
- if(at==null) return showScreen(`<div class="wrap"><h2>力を刻む</h2><p class="lead">${RUN.yako.n}戦を越えたしるしに、札1枚へ、キーワードか効果を刻める。選べる力は、札ごとにちがう。</p>${deckPick()}<div class="btns"><button class="btn ghost" data-go="step-skip">刻まずに進む</button></div></div>`,'win');
+ if(at==null) return showScreen(`<div class="wrap"><h2>力を刻む</h2><p class="lead">${RUN.yako.n}戦を越えたしるしに、札1枚へ、キーワードか効果を刻める。刻んだ札は「覚醒」して特別なオーラをまとい、場に出るたび、黒い雷が走る。選べる力は、札ごとにちがう。</p>${deckPick()}<div class="btns"><button class="btn ghost" data-go="step-skip">刻まずに進む</button></div></div>`,'win');
  const now=RUN.deck[at],l=kizamiOpts(now);
- showScreen(`<div class="wrap"><h2>力を刻む</h2>${showCard(stepSel.id||now)}<p class="nowp">今の力：${[C[now].k.join('・'),C[now].fx?fxText(C[now].fx):''].filter(Boolean).join('／')||'なし'}</p>${l.map(x=>`<button class="rel kz${stepSel.id===x.id?' on':''}" data-step="id:${x.id}" aria-pressed="${stepSel.id===x.id}"><span><b>${x.t}</b><span>${x.d}</span></span></button>`).join('')||'<p class="hint">この札には、もう刻める力がない。</p>'}<div class="btns mapbar"><button class="btn" data-go="kizami-ok" ${stepSel.id?'':'disabled'}>この力を刻む</button><button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
+ showScreen(`<div class="wrap"><h2>力を刻む</h2>${showCard(stepSel.id||now)}<p class="nowp">今の力：${[C[now].k.join('・'),C[now].fx?fxText(C[now].fx):''].filter(Boolean).join('／')||'なし'}</p>${l.map(x=>`<button class="rel kz${stepSel.id===x.id?' on':''}" data-step="id:${x.id}" aria-pressed="${stepSel.id===x.id}"><span><b>${x.t}</b><span>${x.d}</span></span></button>`).join('')||'<p class="hint">この札には、もう刻める力がない。</p>'}<div class="btns mapbar"><button class="btn" data-go="kizami-ok" ${stepSel.id?'':'disabled'}>この力を刻む</button>${stepSel.id?'<button class="btn ghost" data-go="aura-try">演出を見る</button>':''}<button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
 }
 // デッキの札を入れかえて、新しい呪文を見せる
 function swapCard(at,id){
@@ -109,16 +108,6 @@ function takeKizami(){
  const s=RUN.yako.q[0],{at,id}=stepSel;
  if(!s||s.k!=='kizami'||!RUN.deck[at]||!kizamiOpts(RUN.deck[at]).some(x=>x.id===id)) return;
  swapCard(at,id);
-}
-function drawAura(){
- const at=stepSel.at;
- if(at==null) return showScreen(`<div class="wrap"><h2>百戦のオーラ</h2><p class="lead">${RUN.yako.n}戦を越えた者だけが、札1枚に特別なオーラをまとわせられる。オーラは呪文にも宿り、この札が場に出るたび、特別な演出が流れる。</p>${deckPick()}<div class="btns"><button class="btn ghost" data-go="step-skip">まとわせずに進む</button></div></div>`,'win');
- stepSel.id=buildCard({...partsOf(RUN.deck[at]),m:1});
- showScreen(`<div class="wrap"><h2>百戦のオーラ</h2>${showCard(stepSel.id)}<div class="btns mapbar"><button class="btn" data-go="aura-ok">この札にまとわせる</button><button class="btn ghost" data-go="aura-try">演出を見る</button><button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
-}
-function takeAura(){
- const s=RUN.yako.q[0]; if(!s||s.k!=='aura'||!stepSel.id) return;
- swapCard(stepSel.at,stepSel.id);
 }
 // 決める前に、場に出たときの演出を見てみる
 function tryAura(){

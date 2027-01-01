@@ -251,7 +251,7 @@
 .map.yako .mn.boss::before{background:radial-gradient(circle,#d9a0ff 0 30%,#8a4ad099 55%,#8a4ad000 72%)}
 .mapw:has(.yako) .mbar{background:#e6e2f2f2}
 
-/* 祟り・刻み・オーラ（js/yakoplus.js） */
+/* 祟り・刻み（js/yakoplus.js） */
 .rel.tat .tw{flex:none;width:62px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
 .tw .sk{width:28px;height:28px;fill:#d79bff}
 .rel .gf{display:block;margin-top:3px;color:#ffd45e}

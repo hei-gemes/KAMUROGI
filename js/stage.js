@@ -42,6 +42,7 @@ const SPARKS={
  kill:{n:30,life:0.8,sp:260,rgb:[255,110,70]},
  boss:{n:40,life:0.9,sp:300,rgb:[190,120,255]},
  jack:{n:54,life:1.2,sp:380,rgb:[190,120,255]},
+ aura:{n:16,life:0.6,sp:150,rgb:[235,40,150]}, // 覚醒の札を置いたとき。黒い雷のふちとそろえる
  win:{n:44,life:1.2,sp:330,rgb:[255,212,94]}
 };
 const sparkCv=$('#mote'),sparkCx=sparkCv.getContext('2d');
