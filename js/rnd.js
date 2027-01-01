@@ -223,6 +223,16 @@ function rndPool(ch,tier){
 }
 // 大当たりの変わり札か（呪文で手に入れたものもふくむ）
 const isJack=id=>isRnd(id)&&C[id].k.length>=3;
+// 変わり札の段階：''＝普通（黄色） tsuyo＝強い（青。点数がボスの札の範囲から上で、癖ありでない） jack＝大当たり（紫）。札の中身だけで決まる
+function rankOf(id){
+ if(!isRnd(id)) return '';
+ if(isJack(id)) return 'jack';
+ const [ch,r]=id.split('~'),[,,f,p]=r.split('.').map(Number),ks=C[id].k;
+ return !rndOdd(p,ks,f)&&rndScore(p,ks,f)+kwCombo(ch,ks)>=RND_TIER.boss[0]?'tsuyo':'';
+}
+// 段階の呼び名（画面に出る言葉は、ここを変える）
+const RANK_N={'':'変わり札',tsuyo:'強い変わり札',jack:'大当たり'};
+const rankTag=k=>`<span class="rn ${k}">${RANK_N[k]}</span>`; // ふちと同じ色の、小さな札の名前
 // 1枚つくる：キャラ → 能力 → パワー の順に抽選。where＝boss / event（強さの名前をそのまま渡してもよい）
 function rollCard(where){
  return rollTier(where==='event'?wpick(RND_EVENT_W):where==='boss'&&Math.random()<jackRate()?'jack':where);

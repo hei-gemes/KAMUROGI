@@ -16,7 +16,7 @@ const TATARI=[
  {id:'mybug',w:3,max:1,n:'細る灯火',d:'自分の憑依が1回少ない'},
  {id:'mylife',w:3,max:1,n:'削れる命',d:'自分のライフが1少ない'}
 ];
-const TATARI_W={1:{n:'軽い祟り',r:'変わり札を1枚',tier:'mid'},2:{n:'重い祟り',r:'強い変わり札を1枚',tier:'boss'},3:{n:'とても重い祟り',r:'大当たりの変わり札を1枚',tier:'jack'}};
+const TATARI_W={1:{n:'軽い祟り',r:`${rankTag('')}を1枚`,tier:'mid'},2:{n:'重い祟り',r:`${rankTag('tsuyo')}を1枚`,tier:'boss'},3:{n:'とても重い祟り',r:`${rankTag('jack')}の変わり札を1枚`,tier:'jack'}};
 const tatariN=id=>(RUN&&RUN.yako&&RUN.yako.t&&RUN.yako.t[id])||0;
 // 3つの候補。なるべく、軽い・重い・とても重いを1つずつ
 function rollTatari(){
@@ -97,12 +97,12 @@ function kizamiOpts(id){
  return [...kw,...fx].filter(x=>x.id);
 }
 const deckPick=(ok=()=>true)=>`<ul class="dl">${RUN.deck.map((id,i)=>({id,i})).filter(x=>ok(x.id)).sort((x,y)=>C[y.id].p-C[x.id].p||x.i-y.i).map(({id,i})=>{ const d=C[id]; return `<li>${cardHTML(def(id),RUN.pins.includes(i)?'pin':'',true)}<div class="dt"><b>${d.n}</b><p>パワー${d.p}${d.k.length?'・'+d.k.join('・'):''}</p>${d.fx?`<p>${fxText(d.fx)}</p>`:''}</div><button class="btn pinb ghost" data-step="at:${i}">選ぶ</button></li>`; }).join('')}</ul>`;
-const showCard=id=>`<div class="rare plain">${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3></div></div>`;
+const showCard=(id,as)=>`<div class="rare plain">${zoomCardHTML({...def(id),as})}<div class="pn"><h3>${C[id].n}</h3></div></div>`;
 function drawKizami(){
  const at=stepSel.at;
  if(at==null) return showScreen(`<div class="wrap"><h2>力を刻む</h2><p class="lead">${RUN.yako.n}戦を越えたしるしに、札1枚へ、キーワードか効果を刻める。刻んだ札は「覚醒」して特別なオーラを纏う。</p>${deckPick()}<div class="btns"><button class="btn ghost" data-go="step-skip">刻まずに進む</button></div></div>`,'win');
  const now=RUN.deck[at],l=kizamiOpts(now);
- showScreen(`<div class="wrap"><h2>力を刻む</h2>${showCard(stepSel.id?buildCard({...partsOf(stepSel.id),m:partsOf(now).m}):now)}<p class="nowp">今の力：${[C[now].k.join('・'),C[now].fx?fxText(C[now].fx):''].filter(Boolean).join('／')||'なし'}</p>${l.map(x=>`<button class="rel kz${stepSel.id===x.id?' on':''}" data-step="id:${x.id}" aria-pressed="${stepSel.id===x.id}"><span><b>${x.t}</b><span>${x.d}</span></span></button>`).join('')||'<p class="hint">この札には、もう刻める力がない。</p>'}<div class="btns mapbar"><button class="btn" data-go="kizami-ok" ${stepSel.id?'':'disabled'}>この力を刻む</button><button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
+ showScreen(`<div class="wrap"><h2>力を刻む</h2>${showCard(stepSel.id?buildCard({...partsOf(stepSel.id),m:partsOf(now).m}):now,now)}<p class="nowp">今の力：${[C[now].k.join('・'),C[now].fx?fxText(C[now].fx):''].filter(Boolean).join('／')||'なし'}</p>${l.map(x=>`<button class="rel kz${stepSel.id===x.id?' on':''}" data-step="id:${x.id}" aria-pressed="${stepSel.id===x.id}"><span><b>${x.t}</b><span>${x.d}</span></span></button>`).join('')||'<p class="hint">この札には、もう刻める力がない。</p>'}<div class="btns mapbar"><button class="btn" data-go="kizami-ok" ${stepSel.id?'':'disabled'}>この力を刻む</button><button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
 }
 // 決まったらすぐセーブしてから、覚醒の演出を見せ、終わったら新しい呪文を見せる（途中で閉じても、札は変わっている）
 function takeKizami(){
@@ -129,8 +129,8 @@ function drawPick(s){
 //   そのキャラらしい候補だけから、今と同じもの・なくなるだけのもの・欠点つきの効果は外す。パワーとオーラは変わらない
 function rerollOpts(id,w){
  const o=partsOf(id),ks=C[id].k,r=RND[o.ch],ok=(f,l)=>!(RFX[f].ng||[]).some(k=>l.includes(k));
- const l=w==='k'?[...new Set([...r.k,...r.j])].map(kwList).filter(l=>l.length&&kwNo(l)!==o.k&&ok(o.f,l)).map(l=>({t:l.join('・'),j:l.length>2,id:buildCard({...o,k:kwNo(l)})}))
-  :r.f.filter(f=>f!==o.f&&!RFX[f].bad&&ok(f,ks)&&o.p<=RFX[f].p[1]+BOSS_UP).map(f=>({t:fxText(RFX[f].fx),j:ks.length>2,id:buildCard({...o,f})}));
+ const l=w==='k'?[...new Set([...r.k,...r.j])].map(kwList).filter(l=>l.length&&kwNo(l)!==o.k&&ok(o.f,l)).map(l=>({j:l.length>2,id:buildCard({...o,k:kwNo(l)})}))
+  :r.f.filter(f=>f!==o.f&&!RFX[f].bad&&ok(f,ks)&&o.p<=RFX[f].p[1]+BOSS_UP).map(f=>({j:ks.length>2,id:buildCard({...o,f})}));
  return l.filter(x=>x.id);
 }
 // キーワードの引き直しは、ヌシの札と同じ割合（jackRate）で大当たりになる
@@ -147,7 +147,7 @@ function drawReroll(){
  }
  const now=RUN.deck[at],d=C[now],l=w?rerollOpts(now,w):[];
  const way=(k,t,cur)=>{ const ok=rerollOpts(now,k).length>0; return `<button class="rel kz${w===k?' on':''}" data-step="w:${k}" aria-pressed="${w===k}"${ok?'':' disabled'}><span><b>${t}</b><span>${ok?`今：${cur||'なし'}`:'ほかに出るものがない'}</span></span></button>`; };
- showScreen(`<div class="wrap rr"><h2>力を引き直す</h2>${showCard(now)}${way('k','キーワードを引き直す',d.k.join('・'))}${way('f','効果を引き直す',d.fx?fxText(d.fx):'')}${w?`<div class="may"><b>このどれかに変わる</b><ul>${l.slice().sort((a,b)=>b.j-a.j).map(x=>`<li${x.j&&w==='k'?' class="j"':''}>${x.t}${x.j&&w==='k'?'<em>大当たり</em>':''}</li>`).join('')}</ul>${isJack(now)&&w==='k'&&l.some(x=>!x.j)?'<p>大当たりではなくなることもある。</p>':''}<p>引き直したら、もとには戻せない。</p></div>`:''}<div class="btns mapbar"><button class="btn" data-go="reroll-ok" ${w&&l.length?'':'disabled'}>引き直す</button><button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
+ showScreen(`<div class="wrap rr"><h2>力を引き直す</h2>${showCard(now)}${way('k','キーワードを引き直す',d.k.join('・'))}${way('f','効果を引き直す',d.fx?fxText(d.fx):'')}${w?`<div class="may">${w==='k'&&l.some(x=>x.j)&&!isJack(now)?`<p>キーワードが3つそろえば、${RANK_N.jack}！</p>`:''}${isJack(now)&&w==='k'&&l.some(x=>!x.j)?`<p>${RANK_N.jack}ではなくなることもある。</p>`:''}<p>何が出るかは、引いてからのお楽しみ。もとには戻せない。</p></div>`:''}<div class="btns mapbar"><button class="btn" data-go="reroll-ok" ${w&&l.length?'':'disabled'}>引き直す</button><button class="btn ghost" data-go="step-back">札を選び直す</button></div></div>`,'win');
 }
 // 決まったらすぐセーブする（閉じて開き直しても、結果は変わらない）。そのあと、札をうら返してから結果をめくる
 function takeReroll(){
@@ -164,24 +164,24 @@ function takeReroll(){
  setTimeout(()=>{ scr.inert=false; if(RUN===R&&!R.done) show(); },900);
 }
 function drawRolled(s){
- showScreen(`<div class="wrap">${rareHTML(s.id,s.jk?'引き直した力が、大当たりに化けた！':'札に、新しい力が宿った。').replace('<h2>変わり札</h2>','<h2>引き直した札</h2>')}<div class="btns"><button class="btn" data-go="rolled-ok">先へ進む</button></div></div>`,'win');
+ showScreen(`<div class="wrap">${rareHTML(s.id,s.jk?'引き直した力が、大当たりに化けた！':'札に、新しい力が宿った。').replace(/<h2>[^！<]*<\/h2>/,'<h2>引き直した札</h2>')}<div class="btns"><button class="btn" data-go="rolled-ok">先へ進む</button></div></div>`,'win');
 }
 
 /* ---------- 褒美の一覧（あそびかたと、持ち物の「夜行」） ---------- */
 // 次にもらえるのは何戦目か。first＝はじめの回 step＝何戦ごとか
 const nextAt=(first,step)=>{ const n=RUN.yako.n; return n<first?first:first+(Math.floor((n-first)/step)+1)*step; };
-const YAKO_PIC={rare:'amaterasu~1.16.24.8',p:['kushinada~1.24.24.4','amaterasu~1.2.31.8','orochi~1.20.37.8'],was:'orochi~1.17.37.8',jack:'orochi~1.21.37.8',aura:'kushinada~1.24.65.4.1'};
+const YAKO_PIC={rare:'amaterasu~1.2.31.8',p:['kushinada~1.24.24.4','amaterasu~1.16.31.8','orochi~1.20.37.8'],was:'orochi~1.17.37.8',jack:'orochi~1.21.37.8',aura:'kushinada~1.24.65.4.1'};
 function yakoPrizes(){
  [YAKO_PIC.rare,...YAKO_PIC.p,YAKO_PIC.was,YAKO_PIC.jack,YAKO_PIC.aura].forEach(regCard);
  const mini=(id,cl='')=>cardHTML(def(id),cl,true),on=!!(RUN&&RUN.yako);
  const box=(pic,at,t,d,first,step)=>{ const nx=on&&first?nextAt(first,step):0; return `<section class="pz"><div class="pzp" aria-hidden="true">${pic}</div><div><p class="pza">${at}${nx?`<em>${nx===RUN.yako.n+1?'次の戦い！':`あと${nx-RUN.yako.n}戦`}</em>`:''}</p><b>${t}</b><p>${d}</p></div></section>`; };
  return [
-  box(mini(YAKO_PIC.rare),'ヌシに勝つたび','変わり札を1枚',`奥へ進むほど、大当たりが出やすくなる${on?`（今は${Math.round(jackRate()*100)}%）`:''}`),
-  box(`<span class="tw">${SKULL.repeat(3)}</span>`,'祟りを引き受けたら','重さに応じた変わり札','髑髏1つは変わり札、2つは強い変わり札、3つは大当たり'),
-  box(`<span class="fan3">${YAKO_PIC.p.map(x=>mini(x)).join('')}</span>`,`${YK.pickAt}戦を越えたら`,'3枚から1枚選ぶ',`どれも強い変わり札。そのあとも${YK.lap}戦ごとに`,YK.pickAt,YK.lap),
-  box(`${mini(YAKO_PIC.was)}${arw()}${mini(YAKO_PIC.jack)}`,`${YK.rollAt}戦を越えたら`,'変わり札の力を引き直す',`キーワードか効果を選んで引き直す。大当たりに化けることも。そのあとも${YK.lap}戦ごとに`,YK.rollAt,YK.lap),
-  box(mini(YAKO_PIC.jack),`${YK.jackEvery}戦を越えたら`,'次のヌシの札が、必ず大当たり',`そのあとも${YK.jackEvery}戦ごとに`,YK.jackEvery,YK.jackEvery),
-  box(mini(YAKO_PIC.aura),`${YK.kizami}戦を越えたら`,'札が覚醒する',`好きな札に、キーワードか効果を刻む。その札は特別なオーラを纏い、場に出ると黒い雷が走る。そのあとも${YK.kizami}戦ごとに`,YK.kizami,YK.kizami)
+  box(mini(YAKO_PIC.rare),'ヌシに勝つたび',`${rankTag('tsuyo')}を1枚`,`奥へ進むほど、${rankTag('jack')}が出やすくなる${on?`（今は${Math.round(jackRate()*100)}%）`:''}`),
+  box(`<span class="tw">${SKULL.repeat(3)}</span>`,'祟りを引き受けたら','重さに応じた変わり札',`髑髏1つ：${rankTag('')}<br>髑髏2つ：${rankTag('tsuyo')}<br>髑髏3つ：${rankTag('jack')}`),
+  box(`<span class="fan3">${YAKO_PIC.p.map(x=>mini(x)).join('')}</span>`,`${YK.pickAt}戦を越えたら`,'3枚から1枚選ぶ',`どれも${rankTag('tsuyo')}。そのあとも${YK.lap}戦ごとに`,YK.pickAt,YK.lap),
+  box(`${mini(YAKO_PIC.was)}${arw()}${mini(YAKO_PIC.jack)}`,`${YK.rollAt}戦を越えたら`,'変わり札の力を引き直す',`キーワードか効果を選んで引き直す。${rankTag('jack')}に化けることも。そのあとも${YK.lap}戦ごとに`,YK.rollAt,YK.lap),
+  box(mini(YAKO_PIC.jack),`${YK.jackEvery}戦を越えたら`,`次のヌシの札が、必ず${rankTag('jack')}`,`そのあとも${YK.jackEvery}戦ごとに`,YK.jackEvery,YK.jackEvery),
+  box(mini(YAKO_PIC.aura),`${YK.kizami}戦を越えたら`,'札が覚醒する',`好きなキーワードか効果を付与する。その札は特別なオーラを纏い、場に出ると特殊演出が発生する。そのあとも${YK.kizami}戦ごとに`,YK.kizami,YK.kizami)
  ].join('')+`<h3>無限夜行だけのお守り</h3><p class="note">入り口とヌシのあと、強敵のあとに出ます。</p>${CHARMS.filter(x=>x.yako).map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')}`;
 }
 // かかっている祟り（持ち物の「夜行」と、相手の捨て札の画面）

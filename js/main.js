@@ -29,7 +29,7 @@ function onTap(t){
  if(ds.step) return pickStep(ds.step);
  if(ds.look){ UI.look=ds.look; return renderModal(); }
  if(ds.copy) return copySpell(t,ds.copy);
- if(ds.zoom){ UI.zoom={id:ds.zoom,v:+ds.zv}; return renderZoom(); }
+ if(ds.zoom){ UI.zoom={id:ds.zoom,v:+ds.zv,as:ds.zas}; return renderZoom(); }
  if(go){
   if(go==='new') newRun();
   else if(go==='cont') resumeRun();
