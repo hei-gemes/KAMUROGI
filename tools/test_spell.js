@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const src=['data','rnd','core','map','spell','yakoplus'].map(f=>fs.readFileSync(path.join(__dirname,'..','js',f+'.js'),'utf8').replace("'use strict';",'')).join('\n');
-const {partsOf,buildCard,kizamiOpts,AURAS,isWeaker,RFX,C,fxText,spellOf,readSpell,rndPool,RND,RND_TIER,SPELL_KANA}=vm.runInNewContext(src+';({partsOf,buildCard,kizamiOpts,AURAS,isWeaker,RFX,C,fxText,spellOf,readSpell,rndPool,RND,RND_TIER,SPELL_KANA})',{localStorage:{getItem:()=>null}});
+const {rerollOpts,isJack,partsOf,buildCard,kizamiOpts,AURAS,isWeaker,RFX,C,fxText,spellOf,readSpell,rndPool,RND,RND_TIER,SPELL_KANA}=vm.runInNewContext(src+';({rerollOpts,isJack,partsOf,buildCard,kizamiOpts,AURAS,isWeaker,RFX,C,fxText,spellOf,readSpell,rndPool,RND,RND_TIER,SPELL_KANA})',{localStorage:{getItem:()=>null}});
 
 // 公開ずみの呪文。ここが失敗したら、友達やプレイヤーが持っている呪文が使えなくなっている。期待する値を書きかえて通さないこと
 const GOLDEN={
@@ -49,6 +49,13 @@ for(const base of [...Object.keys(C),...[...seen.values()].filter((_,i)=>i%20===
  }
 }
 assert.ok(mbad/mn<1/1000,`オーラのすりぬけ ${mbad}/${mn}`);
+// 20戦目の引き直し：変わり札すべてで、今とちがう正しい札だけが出るか（パワーとオーラはそのまま）
+let rr=0,stuck=0;
+for(const ch of Object.keys(RND)) for(const t of Object.keys(RND_TIER)) for(const id of rndPool(ch,t).flat()) for(const w of ['k','f']){
+ const l=rerollOpts(id,w),a=partsOf(id); if(!l.length) stuck++;
+ for(const x of l){ const b=partsOf(x.id); rr++; assert.notEqual(x.id,id); assert.ok(a.p===b.p&&a.m===b.m&&a.ch===b.ch&&a[w==='k'?'f':'k']===b[w==='k'?'f':'k']); assert.ok(w==='f'||b.k>0); assert.equal(readSpell(spellOf(x.id)).id,x.id); }
+}
+console.log(`OK 引き直し${rr}通り / 出るものがない${stuck}`);
 console.log(`OK オーラのある呪文${marks.size}種類、すりぬけ${mbad}回 / 刻める力${kz}通り`);
 for(const [s,id] of Object.entries(GOLDEN)){ assert.equal(readSpell(s).id,id); assert.equal(spellOf(id),s); }
 console.log(`OK 札${seen.size}種類 / まちがい${n}回のうち、すりぬけ${bad}回 / 公開ずみの呪文${Object.keys(GOLDEN).length}個`);

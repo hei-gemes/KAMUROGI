@@ -312,6 +312,6 @@ function fxNote(f){
 }
 
 // 演出に使う絵（img/fx/）。差し替えるときは、画像を置いて、ここの名前を変える（背景は透明にする）
-// nail＝祟りの五寸釘（縦長、頭が上） oni＝修羅の鬼の面（正面向き） kw＝キーワードの筆文字（1語1枚、横長） skull＝祟りの重さ seal＝覚醒の御札。kw にない言葉は、文字のフォントで出す
+// nail＝祟りの五寸釘（縦長、頭が上） fire＝修羅の赤紫の炎 kw＝キーワードの筆文字（1語1枚、横長） skull＝祟りの重さ seal＝覚醒の御札。kw にない言葉は、文字のフォントで出す
 // 筆文字のまわりの色のにじみは、動かすたびに計算しないよう、絵に焼きこんである
-const FXIMG={nail:'nail.webp',oni:'oni.webp',skull:'dokuro.webp',seal:'fuu.webp',kw:{'祟り':'kw-tatari.webp','回生':'kw-kaisei.webp','幻影':'kw-genei.webp','修羅':'kw-shura.webp','奇襲':'kw-kishu.webp'}};
+const FXIMG={nail:'nail.webp',fire:'honoo.webp',skull:'dokuro.webp',seal:'fuu.webp',kw:{'祟り':'kw-tatari.webp','回生':'kw-kaisei.webp','幻影':'kw-genei.webp','修羅':'kw-shura.webp','奇襲':'kw-kishu.webp'}};

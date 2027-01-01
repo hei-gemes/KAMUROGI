@@ -257,8 +257,32 @@
 .rel.tat .tw{flex:none;width:62px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
 .tw .sk{height:31px}
 .rel .gf{display:block;margin-top:3px;color:#ffd45e}
-.tt{padding:8px 0;border-bottom:1px solid #ffffff14;text-align:left}
+.tt{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14;text-align:left}
 .tt p{margin:2px 0 0;font-size:14px}
 .nowp{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#15110ed9;font-size:14px;color:var(--dim)}
 .rk.au b{position:relative;z-index:1;background:linear-gradient(90deg,#c8bcbe,#dccf9c,#a2e8a8,#a0d4fb,#d0a8f8);color:#1a1020}
 .spl.big.ten{font-size:clamp(19px,6.2vw,26px)}
+.tt .tw{flex:none;width:46px;display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
+.tt .tw .sk{height:22px}
+/* 20戦目の引き直しで、出るかもしれないもの */
+.rr .rare .cd.big{width:132px}.rr .rare{gap:6px}
+.rel.kz:disabled{opacity:.5;cursor:default}
+.may{padding:12px 14px;border-radius:12px;background:#15110ed9;font-size:14px;margin:0 0 12px}
+.may ul{list-style:none;margin:8px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.may li{padding:4px 10px;border-radius:8px;background:#ffffff14;line-height:1.45}
+.may li.j{background:#4b1f86;color:#fff}
+.may li em{margin-left:8px;font-style:normal;font-weight:700;color:#ffd45e}
+.may p{margin:4px 0 0;color:var(--dim)}
+/* 無限夜行の褒美の一覧 */
+.pz{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #ffffff17}
+.pzp{flex:none;width:120px;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.box .pzp .cd{width:52px;margin:0}
+.pzp .ar{width:16px;height:16px;flex:none}
+.pzp .tw{display:flex;gap:3px}.pzp .sk{height:36px}
+.pzp .fan3{display:flex}.box .pzp .fan3 .cd+.cd{margin-left:-15px}
+.pz>div:last-child{flex:1;min-width:0}
+.box.tx .pz p{margin:3px 0 0;font-size:13px;line-height:1.5}
+.box.tx .pz .pza{margin:0 0 2px;color:#ffd45e;font-weight:700}
+.pza em{margin-left:8px;padding:1px 8px;border-radius:8px;background:#4a3aa8;color:#fff;font-style:normal;font-size:12px;white-space:nowrap}
+.hsk{display:flex;justify-content:center;gap:8px;margin:4px 0 8px}.hsk .sk{height:40px}
+.bar .nv.pile u{position:absolute;left:5px;top:-6px;line-height:0}.bar .nv.pile u img{width:auto;height:17px}

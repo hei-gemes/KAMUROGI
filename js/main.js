@@ -61,6 +61,8 @@ function onTap(t){
   else if(go==='step-skip') confirmThen('受け取らずに進む？','ここでは何も起きません',nextStep,'進む');
   else if(go==='step-back'){ stepSel={}; scr.scrollTop=0; drawStep(); }
   else if(go==='kizami-ok') takeKizami();
+  else if(go==='reroll-ok') confirmThen('引き直す？','今のキーワードか効果はなくなり、もとには戻せません',takeReroll,'引き直す');
+  else if(go==='rolled-ok'){ const id=RUN.yako.q[0].id; nextStep(); showSpell(id); }
   else if(go==='pick-ok'){ if(stepSel.id) gainCard(stepSel.id,nextStep); }
   else if(go==='end-list'){ if(RUN.cleared) confirmThen('旅を終える？','この山札では、もう無限夜行に進めません',()=>showEnd(true,true),'終える'); else showEnd(false,true); }
   else if(go==='title') showTitle();
@@ -75,7 +77,7 @@ function onTap(t){
     // 右上のアイコン：同じものをもう一度押したら閉じる。マップの画面では、今いるところへスクロール
     if(ds.nav&&UI.menu&&navOf(UI.menu.tab)===ds.nav) UI.menu=null;
     else if(ds.nav==='map'&&!G&&scr.querySelector('.map')){ UI.menu=null; render(); return scrollToHere(scr); }
-    else UI.menu={tab:ds.t||'rules',pick:null};
+    else UI.menu={tab:ds.t||'rules',pg:ds.p==='last'?HELP.rules.length-1:0,pick:null};
     return render();
    case 'x': closeTop(); return render();
    case 'cf-ok': { const f=UI.confirm&&UI.confirm.fn; UI.confirm=null; if(f) f(); return render(); }
