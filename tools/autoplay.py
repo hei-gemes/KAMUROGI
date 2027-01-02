@@ -201,7 +201,7 @@ with sync_playwright() as pw:
     pg.goto('file://' + PATH)
     # YAKO=easy：さらに、敵をとても弱くする（奥のマップ・ヌシのごほうび・お守りの入れ替えまで通す用）
     if os.environ.get('YAKO') == 'easy':
-        pg.evaluate('() => { const f = setupBattle; setupBattle = s => { const b = f(s); G.p.up = 9; G.e.up = 0; G.e.life = 1; G.e.bugs = 0; return b; }; Object.assign(YK, {forceFrom: 8, jackEvery: 5, kizami: 3, lap: 4, pickAt: 1, rollAt: 2}); }')
+        pg.evaluate('() => { const f = setupBattle; setupBattle = s => { const b = f(s); G.p.up = 9; G.e.up = 0; G.e.life = 1; G.e.bugs = 0; return b; }; Object.assign(YK, {jackEvery: 5, kizami: 3, lap: 4, pickAt: 1, rollAt: 2}); }')
     # YAKO=1：最初の戦いからあとを飛ばして、無限夜行の入り口から始める（負けたら、もう一度入り口へ）
     if os.environ.get('YAKO'):
         pg.evaluate(YAKO_JS)

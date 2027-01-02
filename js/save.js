@@ -30,11 +30,14 @@ function okLast(g){
  return !!g&&Array.isArray(g.log)&&ids(g.rest)&&[g.p,g.e].every(s=>s&&cs(s.hand)&&cs(s.field)&&ids(s.deck)&&ids(s.disc)&&ids(s.gone));
 }
 const okYako=y=>!!y&&okInt(y.s,1e6)&&okInt(y.n,1e6);
+// 祟りは、今もあるものだけを引きつぐ（なくした「敵の憑依が増える」「自分の憑依が減る」は消え、褒美の札は手元に残る）
+//   前の版（v なし）では、深い所の敵の強さは必ず選ぶ祟りの分だった。今はひとりでに強くなるので、二重にならないように、その分だけ祟りを軽くする
 function loadYako(y){
  const n=(x,d=0)=>okInt(x,1e6)?x:d,t={};
  for(const x of TATARI) if(y.t&&okInt(y.t[x.id],1000)) t[x.id]=Math.min(x.max,y.t[x.id]);
- const okStep=s=>s&&({tatari:()=>Array.isArray(s.o)&&s.o.length>0&&s.o.every(id=>TATARI.some(x=>x.id===id)),gift:()=>regCard(s.id),pick:()=>okIds(s.o),kizami:()=>true,reroll:()=>true,rolled:()=>regCard(s.id)}[s.k]||(()=>false))();
- return {s:y.s,n:y.n,best:n(y.best),j:n(y.j),sure:y.sure===true,q:Array.isArray(y.q)?y.q.filter(okStep):[],t};
+ const okStep=s=>s&&({tatari:()=>Array.isArray(s.o)&&s.o.length>0,gift:()=>regCard(s.id),pick:()=>okIds(s.o),kizami:()=>true,reroll:()=>true,rolled:()=>regCard(s.id)}[s.k]||(()=>false))();
+ if(y.v!==YAKO_VER){ const late=yakoLate(y.n); for(const k of ['life','up']) if(t[k]) t[k]=Math.max(0,t[k]-late[k]); }
+ return {s:y.s,n:y.n,best:n(y.best),v:YAKO_VER,j:n(y.j),sure:y.sure===true,q:Array.isArray(y.q)?y.q.filter(okStep):[],t};
 }
 const okPins=(p,deck,max)=>(Array.isArray(p)?p:[]).filter((i,k,a)=>okInt(i,deck.length)&&a.indexOf(i)===k).slice(0,max);
 function okMap(m){
@@ -98,6 +101,8 @@ function resumeRun(){
  const s=loadRun();
  if(!s){ showTitle(); return; }
  RUN=s.run; mapSel=null; lastG=s.last;
+ // 選びかけの祟りに、もうないものがまざっていたら、候補を引き直す
+ if(RUN.yako) for(const q of RUN.yako.q) if(q.k==='tatari'&&!q.o.every(id=>TATARI.some(x=>x.id===id))) q.o=rollTatari();
  if(s.phase==='reward'){ if(s.opts) rewardOpts=s.opts; else rewardOpts=makeReward(RUN.kind); rewardSel=null; saveRun('reward'); drawReward(); }
  else if(s.phase==='charm'){ charmSel=charmDrop=null; saveRun('charm'); drawCharm(); }
  else if(s.phase==='yako') goMap();

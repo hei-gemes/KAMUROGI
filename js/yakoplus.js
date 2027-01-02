@@ -1,6 +1,6 @@
 // 無限夜行のやり込み要素：祟り（ヌシのあと）、刻み（40戦ごとに札を強くする）。刻んだ札は、覚醒のオーラをまとう
 //   戦いのあとにやることは RUN.yako.q に並べておき、報酬・呪文・お守りが終わったら順番に見せる（goMap → drawStep）
-//   q の中身：{k:'tatari',o:[祟りのid],f:必ず選ぶか} {k:'gift',id:祟りの褒美の札} {k:'pick',o:[10戦目の札3枚]} {k:'kizami'}
+//   q の中身：{k:'tatari',o:[祟りのid]} {k:'gift',id:祟りの褒美の札} {k:'pick',o:[10戦目の札3枚]} {k:'kizami'}
 //   {k:'reroll'} 20戦目の引き直し {k:'rolled',id:引き直したあとの札,jk:はじめてエピックになったか}
 'use strict';
 
@@ -10,17 +10,17 @@ const TATARI=[
  {id:'life',w:1,max:99,n:'肥えた影',d:'敵のライフが1多い'},
  {id:'first',w:1,max:1,n:'先走る影',d:'戦いは、必ず相手の先攻で始まる'},
  {id:'rare',w:1,max:3,n:'集まる札',d:'敵の山札の変わり札が2枚多い'},
- {id:'bug',w:2,max:3,n:'群がる人魂',d:'敵の憑依が1回多い'},
  {id:'jack',w:2,max:3,n:'荒ぶる札',d:'敵の変わり札が、エピックになりやすい'},
  {id:'up',w:3,max:99,n:'深まる闇',d:'敵の札は、すべてパワー+1'},
- {id:'mybug',w:3,max:1,n:'細る灯火',d:'自分の憑依が1回少ない'},
  {id:'mylife',w:3,max:1,n:'削れる命',d:'自分のライフが1少ない'}
 ];
 const TATARI_W={1:{n:'軽い祟り',r:`${rankTag('')}を1枚`,tier:'mid'},2:{n:'重い祟り',r:`${rankTag('tsuyo')}の変わり札を1枚`,tier:'boss'},3:{n:'とても重い祟り',r:`${rankTag('jack')}の変わり札を1枚`,tier:'jack'}};
 const tatariN=id=>(RUN&&RUN.yako&&RUN.yako.t&&RUN.yako.t[id])||0;
+// 引き受けても何も変わらない祟りは出さない（敵の山札が、もう変わり札だけになっているとき）
+const tatariOk=x=>tatariN(x.id)<x.max&&(x.id!=='rare'||yakoPower('zako',RUN.yako.n).rare<10);
 // 3つの候補。なるべく、軽い・重い・とても重いを1つずつ
 function rollTatari(){
- const l=shuffle(TATARI.filter(x=>tatariN(x.id)<x.max)),o=[];
+ const l=shuffle(TATARI.filter(tatariOk)),o=[];
  for(const w of [1,2,3]){ const x=l.find(x=>x.w===w); if(x) o.push(x); }
  for(const x of l) if(o.length<3&&!o.includes(x)) o.push(x);
  return o.sort((a,b)=>a.w-b.w).map(x=>x.id);
@@ -33,7 +33,7 @@ const tatariSum=()=>TATARI.reduce((t,x)=>t+tatariN(x.id),0);
 // 勝った直後に呼ぶ（n はもう増えている）。ヌシなら祟り、節目なら褒美
 function queueYako(){
  const y=RUN.yako;
- if(RUN.kind==='boss') y.q.push({k:'tatari',o:rollTatari(),f:y.n+1>=YK.forceFrom});
+ if(RUN.kind==='boss') y.q.push({k:'tatari',o:rollTatari()});
  if(y.n%YK.lap===YK.pickAt){ const o=new Set(); while(o.size<3) o.add(rollTier('boss')); y.q.push({k:'pick',o:[...o]}); }
  if(y.n%YK.lap===YK.rollAt) y.q.push({k:'reroll'});
  if(y.n%YK.kizami===0) y.q.push({k:'kizami'});
@@ -56,7 +56,7 @@ function drawStep(){
 const SKULL=`<img class="sk" src="img/fx/${FXIMG.skull}" alt="" draggable="false">`;
 function drawTatari(s){
  const rows=s.o.map(id=>{ const x=TATARI.find(x=>x.id===id),w=TATARI_W[x.w],on=stepSel.t===id; return `<button class="rel tat${on?' on':''}" data-step="t:${id}" aria-pressed="${on}"><span class="tw" aria-label="${w.n}">${SKULL.repeat(x.w)}</span><span><b>${x.n}${tatariN(id)?`（${tatariN(id)+1}つ目）`:''}</b><span>${x.d}</span><span class="gf">褒美：${w.r}</span></span></button>`; }).join('');
- showScreen(`<div class="wrap"><h2>祟りを選ぶ</h2><p class="lead">${s.f?'夜は深い。もう、祟りなしでは進めない。1つを引き受けよう。':'ヌシの面から、黒い影がのびてきた。引き受ければ、褒美がもらえる。'}祟りは、無限夜行が終わるまで続く。</p>${rows}<div class="btns"><button class="btn" data-go="tatari-ok" ${stepSel.t?'':'disabled'}>この祟りを引き受ける</button>${s.f?'':'<button class="btn ghost" data-go="step-skip">選ばずに進む</button>'}</div></div>`,'win');
+ showScreen(`<div class="wrap"><h2>祟りを選ぶ</h2><p class="lead">ヌシの面から、黒い影がのびてきた。引き受ければ、褒美がもらえる。祟りは、無限夜行が終わるまで続く。</p>${rows}<div class="btns"><button class="btn" data-go="tatari-ok" ${stepSel.t?'':'disabled'}>この祟りを引き受ける</button><button class="btn ghost" data-go="step-skip">選ばずに進む</button></div></div>`,'win');
 }
 function takeTatari(){
  const y=RUN.yako,s=y.q[0]; if(!s||s.k!=='tatari'||!s.o.includes(stepSel.t)) return;

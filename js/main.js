@@ -61,7 +61,7 @@ function onTap(t){
   else if(go==='pick-no') dropPick();
   else if(go==='tatari-ok') takeTatari();
   else if(go==='gift-ok') gainCard(RUN.yako.q[0].id,nextStep);
-  else if(go==='step-skip') confirmThen('受け取らずに進む？','ここでは何も起きません',nextStep,'進む');
+  else if(go==='step-skip') confirmThen(RUN.yako.q[0].k==='tatari'?'祟りを引き受けずに進む？':'受け取らずに進む？','ここでは何も起きません',nextStep,'進む');
   else if(go==='step-back'){ stepSel={}; scr.scrollTop=0; drawStep(); }
   else if(go==='kizami-ok') takeKizami();
   else if(go==='reroll-ok') confirmThen('引き直す？','今のキーワードか効果はなくなり、もとには戻せません',takeReroll,'引き直す');
