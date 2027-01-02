@@ -162,7 +162,7 @@ function enterNode(i){
  if(n.t==='event') return startEvent();
  if(n.t==='jinja') return startJinja();
  RUN.foe=n.t==='boss'?RUN.map.boss:n.t==='elite'?freshFoe(RUN.yako?ENC_YAKO.elite:ENC.elite[RUN.floor]):zakoFoe(n);
- RUN.job=n.t==='zako'?freshOf('jobs',Object.keys(JOBS)):null;
+ RUN.job=n.t==='zako'?RUN.yako&&pickGuest(yakoNo())||freshOf('jobs',Object.keys(JOBS)):null;
  startBattle();
 }
 

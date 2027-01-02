@@ -28,7 +28,10 @@ function onTap(t){
  if(ds.dsel!==undefined){ if(UI.mode==='disc') UI.data.at=+ds.dsel; return render(); }
  if(ds.step) return pickStep(ds.step);
  if(ds.look){ UI.look=ds.look; return renderModal(); }
- if(ds.copy) return copySpell(t,ds.copy);
+ if(ds.copy) return copySpell(t,ds.copy.split(' ').map(spellMemo).join('\n'));
+ if(ds.zcopy) return copySpell(t,zukanCopy());
+ if(ds.zgo) return castZukan($('#zspell').value);
+ if(ds.zk){ UI.menu.zk=ds.zk; UI.menu.zmsg=UI.menu.ztext=''; return render(); }
  if(ds.zoom){ UI.zoom={id:ds.zoom,v:+ds.zv,as:ds.zas}; return renderZoom(); }
  if(go){
   if(go==='new') newRun();
@@ -111,7 +114,7 @@ function onTap(t){
  }
 }
 
-const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-pg],[data-pace],[data-mi],[data-pin],[data-way],[data-starter],[data-node],[data-burn],[data-look],[data-step],[data-dsel],[data-zoom],[data-copy]';
+const TAPPABLE='[data-u],[data-a],[data-go],[data-pick],[data-charm],[data-drop],[data-tab],[data-pg],[data-pace],[data-mi],[data-pin],[data-way],[data-starter],[data-node],[data-burn],[data-look],[data-step],[data-dsel],[data-zoom],[data-copy],[data-zcopy],[data-zgo],[data-zk]';
 document.addEventListener('click',e=>{
  // 大きな表示は、どこをタップしても閉じる
  if(UI.zoom){ e.stopPropagation(); UI.zoom=null; return renderZoom(); }
@@ -130,7 +133,7 @@ document.addEventListener('click',e=>{
  if(UI.sel||UI.info){ UI.sel=null; UI.info=null; render(); }
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&e.target.id==='spell'){ e.preventDefault(); onTap(e.target.nextElementSibling); return; }
+ if(e.key==='Enter'&&(e.target.id==='spell'||e.target.id==='zspell')){ e.preventDefault(); onTap(e.target.nextElementSibling); return; }
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u],[data-starter]')){ e.preventDefault(); onTap(e.target); }
  if(e.key==='Escape'){
   if(UI.zoom){ UI.zoom=null; return renderZoom(); }

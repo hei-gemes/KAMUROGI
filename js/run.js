@@ -38,7 +38,7 @@ function showTitle(){
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
  const best=yakoBest(),info=(s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'')+(best?`<p class="sv">無限夜行 最高記録：${best}戦目</p>`:'');
- showScreen(`<div class="ttl"><div class="hd"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p></div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button>${best?'<button class="btn ghost" data-a="menu" data-t="rules" data-p="last">無限夜行の褒美</button>':''}</div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`,'pic top');
+ showScreen(`<div class="ttl"><div class="hd"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p></div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button>${zukanBtn()}${best?'<button class="btn ghost" data-a="menu" data-t="rules" data-p="last">無限夜行の褒美</button>':''}</div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`,'pic top');
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
@@ -47,7 +47,7 @@ function drawStarter(){
 }
 function startRun(){
  const s=STARTERS.find(x=>x.id===starterSel); if(!s) return;
- RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,carry:false,pins:[],foe:null,met:[],job:null,jobs:[],kind:null,yako:null,ev:null,lastEv:null,warm:false,found:[]};
+ RUN={floor:0,map:null,pos:null,path:[],deck:s.deck.slice(),charms:[],charmOpts:null,slot:false,carry:false,pins:[],foe:null,met:[],job:null,jobs:[],guests:[],kind:null,yako:null,ev:null,lastEv:null,warm:false,found:[]};
  newFloor(); showMap();
 }
 // 続きのデータを消して、はじめから（設定で確認をオフにしていても、ここだけは必ず確認する）
@@ -85,8 +85,8 @@ function battleDeck(){
 
 // 今の敵の名前と、短い物語の文。ザコは「面の肩書き」（肩書きのない古いセーブは、旅人にする）
 function foeWho(){
- const f=FOES[RUN.foe],j=JOBS[RUN.job]||JOBS.tabibito;
- return f.mask?{name:`${f.mask}の${j.n}`,tale:j.t}:{name:f.name,tale:f.desc+'。'};
+ const f=FOES[RUN.foe],j=JOBS[RUN.job]||JOBS.tabibito,q=f.mask&&GUESTS[RUN.job];
+ return q?{name:q.n,tale:q.t,g:q.g}:f.mask?{name:`${f.mask}の${j.n}`,tale:j.t}:{name:f.name,tale:f.desc+'。'};
 }
 // 戦いの始まりの状態（G）を作って、セーブする
 function setupBattle(saved){
@@ -101,7 +101,7 @@ function setupBattle(saved){
  const rest=RUN.deck.slice();
  for(const id of b.pDeck){ const i=rest.indexOf(id); if(i>=0) rest.splice(i,1); }
  // warm＝茶屋のぬくもりでライフが1多い。ライフが減ったら消える（core.js の hurt）
- G={rest,turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:st.g,
+ G={rest,turn:b.turn,over:false,loser:null,msg:'',log:[],pend:null,atk:null,hit:null,res:null,burst:null,flash:null,eg:who.g||st.g,
   p:{key:'p',name:'あなた',size:b.pDeck.length,life:pl,max:pl,up:charmOn('chochin')?1:0,warm:RUN.warm,carry,bugs:pb,bmax:pb,deck:b.pDeck.slice(),hand:[],field:[],disc:[],gone:[]},
   e:{key:'e',name:who.name,tale:who.tale,life:el,max:el,bugs:eb,bmax:eb,up:y?y.up:0,deck:b.eDeck.slice(),hand:[],field:[],disc:[],gone:[]}};
  refill(G.p); refill(G.e);
@@ -112,6 +112,7 @@ function setupBattle(saved){
   say(`お守り「天狗の団扇」：相手は${out.map(c=>`「${C[c.id].n}」`).join('')}を捨てた`);
  }
  if(y) yakoRecord(yakoNo());
+ meetFoe();
  return b;
 }
 // saved＝セーブから再開するときの、戦いの始まりの状態（山札の順番と先攻）
@@ -206,5 +207,5 @@ function showEnd(win,list){
  const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${foeWho().name}に敗れた…`,bg=win?'pic clr':'pic los';
  if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div>${win?'<div class="gate"><p>日が落ちて、道の先に、もうひとつの道があらわれた。負けるまで続く<b>無限夜行</b>。今の山札とお守りのまま挑める。</p><button class="btn yk" data-go="gate">無限夜行へ</button></div>':''}<div class="btns"><button class="btn${win?' ghost':''}" data-go="end-list">${win?'旅を終える':'旅をふりかえる'}</button></div></div>`,bg+' first');
  clearRun();
- showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
+ showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button>${zukanBtn()}<button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
 }

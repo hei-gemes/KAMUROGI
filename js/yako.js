@@ -72,7 +72,7 @@ function showYakoEnd(list,quit){
  const hd=`<div class="hd"><p class="big-r">無限夜行</p><p class="sub">${sub}</p>${rec&&!quit?`<p class="rec">最高記録！　${n}戦目</p>`:`<p class="sub">最高記録：${yakoBest()}戦目</p>`}`;
  if(!list) return showScreen(`<div class="ttl">${hd}</div><div class="btns"><button class="btn" data-go="end-list">旅をふりかえる</button></div></div>`,'pic los first');
  clearRun();
- showScreen(`<div class="ttl">${hd}${quit?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length}枚で挑戦</p></div>${spellListHTML()}${quit?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,'pic los');
+ showScreen(`<div class="ttl">${hd}${quit?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length}枚で挑戦</p></div>${spellListHTML()}${quit?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button>${zukanBtn()}<button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,'pic los');
 }
 
 // 夜行のごほうび。30戦を越えるごとに、次のヌシの札は必ずエピック

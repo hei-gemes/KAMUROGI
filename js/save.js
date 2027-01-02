@@ -56,7 +56,7 @@ function loadRun(){
  const path=Array.isArray(r.path)?r.path.filter(i=>okInt(i,L)):[];
  const pos=okInt(r.pos,L)?r.pos:null;
  const run={floor:r.floor,map:r.map,pos,path:pos==null?[]:path,deck:r.deck.slice(),charms:(Array.isArray(r.charms)?r.charms:[]).filter((id,i,a)=>CHARMS.some(x=>x.id===id)&&a.indexOf(id)===i).slice(0,CHARM_MAX+(r.slot===true?1:0)+(okYako(r.yako)?1:0)),yako:okYako(r.yako)?loadYako(r.yako):null,slot:r.slot===true,carry:r.carry===true,
-  foe:FOES[r.foe]?r.foe:null,met:Array.isArray(r.met)?r.met.filter(id=>FOES[id]):[],job:JOBS[r.job]?r.job:null,jobs:Array.isArray(r.jobs)?r.jobs.filter(id=>JOBS[id]):[],kind:NODE[r.kind]?r.kind:null,ev:null,warm:!!r.warm,lastEv:EV_KINDS.includes(r.lastEv)?r.lastEv:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
+  foe:FOES[r.foe]?r.foe:null,met:Array.isArray(r.met)?r.met.filter(id=>FOES[id]):[],job:JOBS[r.job]||GUESTS[r.job]?r.job:null,guests:Array.isArray(r.guests)?r.guests.filter(id=>GUESTS[id]):[],jobs:Array.isArray(r.jobs)?r.jobs.filter(id=>JOBS[id]):[],kind:NODE[r.kind]?r.kind:null,ev:null,warm:!!r.warm,lastEv:EV_KINDS.includes(r.lastEv)?r.lastEv:null,cleared:!!r.cleared&&d.phase==='reward',found:okIds(r.found)?r.found.filter(isRnd):r.deck.filter(isRnd)};
  const pmax=PIN_MAX+(run.charms.includes('enmusubi')?1:0);
  run.pins=okPins(r.pins,r.deck,pmax);
  const out={phase:d.phase,run,opts:null,battle:null,last:null};

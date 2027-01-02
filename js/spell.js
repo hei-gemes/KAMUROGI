@@ -91,8 +91,8 @@ function spellListHTML(){
 const spellForm=(go,msg)=>`<div class="spell"><input id="spell" type="text" inputmode="text" maxlength="60" placeholder="ひらがなで呪文を入力" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="呪文"><button class="btn" data-go="${go}">唱える</button></div>${msg?`<p class="hint" role="status">${msg}</p>`:''}`;
 
 // iPhoneなどで新しいコピーの機能が使えないときは、昔ながらの方法でコピーする
-async function copySpell(btn,ids){
- const t=ids.split(' ').map(spellMemo).join('\n'),label=btn.textContent;
+async function copySpell(btn,t){
+ const label=btn.textContent;
  let ok=false;
  btn.disabled=true;
  try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){

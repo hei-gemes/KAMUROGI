@@ -159,7 +159,7 @@ const navIcon=k=>`<img src="img/nav/${k}.webp" alt="" draggable="false">`;
 // 持ち物のタブ。記録は対戦の画面だけ、夜行（祟りと褒美の一覧）は無限夜行だけ
 const BAG=['deck','charm','log','yako'];
 // 開いている画面が、どのアイコンのものか
-const navOf=t=>['map','charm','foe'].includes(t)?t:BAG.includes(t)?'bag':'menu';
+const navOf=t=>['map','charm','foe','zukan'].includes(t)?t:BAG.includes(t)?'bag':'menu';
 function hereLabel(){
  if(RUN.yako) return `無限夜行・${yakoNo()}戦目`;
  const n=RUN.pos==null?null:RUN.map.nodes[RUN.pos];
@@ -181,6 +181,7 @@ const TABS={rules:'あそびかた',kw:'アイコン',set:'設定',deck:'デッ�
 const tabBar=(tabs,cur)=>`<div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab${t===cur?' on':''}" role="tab" aria-selected="${t===cur}" data-tab="${t}">${TABS[t]}</button>`).join('')}</div>`;
 function menuHTML(){
  const m=UI.menu;
+ if(m.tab==='zukan') return zukanHTML();
  // マップは、マップの画面と同じ全面の絵で見せる
  if(RUN&&m.tab==='map') return `<div class="box menu mapv" role="dialog" aria-modal="true" aria-label="マップ（${hereLabel()}）"><div class="mapw">${mapHTML(true)}<div class="mbar">${legendHTML()}<button class="btn" data-a="x">閉じる</button></div></div></div>`;
  // 持ち物：デッキ・お守り・記録
@@ -237,7 +238,7 @@ function deckTab(){
 // 相手の捨て札。手札と山札は枚数だけで、中身は見せない
 function foeTab(){
  const e=G.e,n=e.disc.length;
- return `${e.tale?`<h2 class="aura">${e.name}</h2><p class="note">${e.tale}</p>`:''}${tatariSum()?tatariBox():''}<h2>相手の捨て札（${n}）</h2><p class="note">${n?'新しい順。札をタップすると、説明が出ます。':'破壊された札や捨てた札が、ここにたまります。'}<br>残りは、手札${e.hand.length}枚・山札${e.deck.length}枚です。</p>${cardRow(e.disc.slice().reverse())}`;
+ return `${e.tale?`<h2 class="aura">${e.name}</h2><p class="note">${e.tale}</p><p class="zlk"><button class="btn ghost" data-a="menu" data-t="zukan">図鑑で読み返す</button></p>`:''}${tatariSum()?tatariBox():''}<h2>相手の捨て札（${n}）</h2><p class="note">${n?'新しい順。札をタップすると、説明が出ます。':'破壊された札や捨てた札が、ここにたまります。'}<br>残りは、手札${e.hand.length}枚・山札${e.deck.length}枚です。</p>${cardRow(e.disc.slice().reverse())}`;
 }
 // お守りと、茶屋のぬくもり
 function charmTab(){
@@ -265,7 +266,7 @@ function renderModal(){
  const m=$('#modal');
  let h='',k='';
  if(UI.confirm){ h=confirmHTML(); k='cf'; }
- else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab+(UI.menu.pg?':'+UI.menu.pg:''); }
+ else if(UI.menu){ h=menuHTML(); k='menu:'+UI.menu.tab+(UI.menu.pg?':'+UI.menu.pg:'')+(UI.menu.zk||''); }
  else if(G&&UI.mode==='steal'&&!UI.peek){ h=stealHTML(); k='steal'; }
  else if(G&&UI.mode==='disc'){ h=discHTML(); k='disc'; }
  else if(UI.learn){ h=learnHTML(); k='learn'; }

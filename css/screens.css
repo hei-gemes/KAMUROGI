@@ -304,3 +304,16 @@
 .gl p{margin:0;font-size:15px;line-height:1.6}
 .gl b{color:#ffe2a0}
 .gm{margin-bottom:18px}
+/* 図鑑（js/zukan.js） */
+.box.tx .zl{list-style:none;margin:0 0 12px;padding:0}
+.box.tx .zl li{margin:0;padding:11px 0;border-bottom:1px solid #ffffff17}
+.zl b{font:400 20px/1.3 "Yuji Syuku",serif}
+.box.tx .zl p{margin:4px 0 0;font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;line-height:1.8}
+.box.tx .zl .un{padding:5px 0}
+.zl .un b{font-size:15px;color:var(--dim);opacity:.6}
+.nw{display:inline-block;margin-left:5px;padding:0 5px;border-radius:7px;background:var(--shu);color:#fff;font:700 11px/16px "Zen Maru Gothic",sans-serif;vertical-align:2px}
+.box.tx .zc{margin:0 0 6px;color:#ffd45e;font-weight:700}
+.zk .btns{justify-content:center}
+.box.tx .zsp{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin:6px 0 12px;padding:12px 8px;border-radius:12px;background:#0a0807b8;border:1px solid #ffd45e66;font-size:22px;line-height:1.5;white-space:normal}
+.hint.ok{color:#ffd45e}
+.box.tx .zlk{margin:8px 0 14px}
