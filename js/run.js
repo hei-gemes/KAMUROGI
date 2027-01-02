@@ -124,7 +124,7 @@ function showReward(opts){
  rewardOpts=opts||makeReward(RUN.kind); rewardSel=null;
  saveRun('reward');
  drawReward();
- if(rewardOpts.length===1&&isJack(rewardOpts[0])) jackpot();
+ if(rewardOpts.length===1) gotFx(rewardOpts[0]);
 }
 // 勝ったときの場を見るボタン（報酬の画面の下）。古いセーブから再開したときは写しがないので出さない
 const reviewHTML=()=>lastG?`<div class="rvw"><p>決着：${endWhy(lastG)}</p><button class="btn ghost" data-go="review">勝ったときの場と記録を見る</button></div>`:'';

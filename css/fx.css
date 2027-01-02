@@ -19,7 +19,7 @@
 .flip-ray{background:repeating-conic-gradient(#ffe9a8cc 0 7deg,#ffd45e00 12deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 25%,#0000 70%);mask-image:radial-gradient(circle,#000 25%,#0000 70%)}
 .flip-glow{z-index:4;background:radial-gradient(circle,#fffdf2 0 18%,#ffe08acc 38%,#ffd45e00 70%)}
 
-/* 大当たり */
+/* エピック */
 #fxo.over{z-index:44}
 #mote.over{z-index:45}
 .jk-dark,.jk-flash,.jk-bolt{position:absolute;inset:0;pointer-events:none}
@@ -31,6 +31,11 @@
 .jk-bolt .w{stroke:#fff;stroke-width:3.5}
 .jk-bolt .m.s{stroke-width:5}
 .jk-bolt .w.s{stroke-width:1.8}
+/* レアの札の、青い放電 */
+.jk-bolt.ao .g{stroke:#2f9bff44;stroke-width:9}
+.jk-bolt.ao .m{stroke:#45b0ff;stroke-width:3.6}
+.jk-bolt.ao .w{stroke:#eaf7ff;stroke-width:1.5}
+.ao-gl{position:absolute;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,#bfe4ffcc 0 12%,#2f9bff88 38%,#0a3a8a00 70%)}
 .jk-aura{position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#e3c8ff 0 12%,#a04dff80 40%,#5b2f8600 70%)}
 
 /* ライフが減る：割れる勾玉と「-1」 */
@@ -92,18 +97,18 @@
 .kwball{position:absolute;display:grid;place-items:center;border-radius:50%;background:#f3e6cb;border:3px solid #922d29;color:#382d26;font:700 19px/1 "Noto Serif JP","Hiragino Mincho ProN",serif}
 .pillar{position:absolute;background:linear-gradient(90deg,#a5f0b800,#d6ffe0cc 30%,#fff 50%,#d6ffe0cc 70%,#a5f0b800);-webkit-mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000);mask-image:linear-gradient(#0000,#000 40%,#000 80%,#0000)}
 .ofuda{position:absolute;display:grid;place-items:center;background:#f3ebd9;border:2px solid var(--shu);color:var(--shu);font:400 24px/1 "Yuji Syuku","Hiragino Mincho ProN",serif;box-shadow:0 3px 8px #000a}
-/* 覚醒のオーラの演出（js/fx.js の auraFx）：黒い芯に赤紫のふちの雷 */
+/* 覚醒のオーラの演出（js/fx.js の auraFx）：黒い芯に赤のふちの雷 */
 .aufx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .aufx>i,.aufx>svg{position:absolute;opacity:0}
 .aufx>i{border-radius:50%}
 .aufx .nt{inset:0;border-radius:0}
-.aufx .gl{background:radial-gradient(circle,#f02c9c 0 8%,#b00d6eb0 30%,#5a053a60 52%,#0000 70%)}
+.aufx .gl{background:radial-gradient(circle,#ff2a3a 0 8%,#b80d1fb0 30%,#5a051060 52%,#0000 70%)}
 .aufx>svg{inset:0;width:100%;height:100%;overflow:visible}
 .aufx>svg path{stroke-miterlimit:3;stroke-linejoin:miter}
-.aufx .g{fill:#d4178a55;stroke:#d4178a55;stroke-width:12}
-.aufx .r{fill:#de1f90;stroke:#de1f90;stroke-width:4}
-.aufx .k{fill:#0a0108}
+.aufx .g{fill:#ff1f3355;stroke:#ff1f3355;stroke-width:12}
+.aufx .r{fill:#ff2c3e;stroke:#ff2c3e;stroke-width:4}
+.aufx .k{fill:#0a0106}
 /* 覚醒する瞬間（js/fx.js の awakenFx）：お札の封印がやぶれて、黒い雷がほとばしる */
 .aufx .seal-s{border-radius:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 5px #000a)}
-.aufx .wl{inset:0;border-radius:0;background:#ffe3f4}
+.aufx .wl{inset:0;border-radius:0;background:#ffe3e3}
 .aufx .gl.back{z-index:-1}

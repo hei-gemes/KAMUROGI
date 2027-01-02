@@ -51,7 +51,7 @@ STEP_JS = """
     if (q('[data-go=ev-flip]')) { q(Math.random() < 0.1 ? '[data-go=ev-leave]' : '[data-go=ev-flip]').click(); return 'ev-flip'; }
     // ui モード：ときどき報酬・敗北の画面から、決着したときの場と記録を開き、もとの画面に戻るかを確かめる
     if (window.__ui && q('[data-go=review]') && Math.random() < 0.3) {
-      scr.querySelectorAll('.jk-aura').forEach(x => x.remove()); // 大当たりの光が残っているあいだに開くと、比べる中身がちがって見えるため
+      scr.querySelectorAll('.jk-aura').forEach(x => x.remove()); // エピックの光が残っているあいだに開くと、比べる中身がちがって見えるため
       const before = scr.innerHTML, click = s => { const el = document.querySelector(s); if (el) el.click(); return !!el; };
       q('[data-go=review]').click();
       const card = document.querySelector('#pf .cd, #ef .cd, #hand .cd');

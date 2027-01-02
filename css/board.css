@@ -76,12 +76,12 @@
 /* 変わり札：札の外側に黄色のふち（選択中などの光る枠と重ならないよう outline で描く。札の中の配置は変えない） */
 .cd.rnd{outline:2px solid #ffd45e;outline-offset:0}
 .cd.big.rnd{outline-width:3px}
-/* 強い変わり札：青のふち */
+/* レアの変わり札：青のふち */
 .cd.tsuyo{outline-color:#45b0ff}
-/* 大当たり（キーワード3個）：紫のふちとオーラ */
+/* エピック（キーワード3個）：紫のふちとオーラ */
 .cd.jack{outline-color:#b06bff;box-shadow:0 0 0 3px #e3c8ff,0 0 14px 4px #8a4fe0}
 .cd.big.jack{box-shadow:0 0 0 5px #e3c8ff,0 0 30px 10px #8a4fe0}
-/* 覚醒のオーラ（無限夜行で力を刻んだ札）：「覚醒」のラベルと同じ、淡い虹色のふちと光。大きさは大当たりと同じくらい。絵 img/fx/aura-◯.webp を、札より外へはみ出して重ねる（札360×504に、まわり100ずつ） */
+/* 覚醒のオーラ（無限夜行で力を刻んだ札）：「覚醒」のラベルと同じ、淡い虹色のふちと光。大きさはエピックと同じくらい。絵 img/fx/aura-◯.webp を、札より外へはみ出して重ねる（札360×504に、まわり100ずつ） */
 .cd.haura,.cd.big.haura{outline:0;box-shadow:0 2px 0 #00000080,0 6px 12px #0007}
 .cd.haura::after{content:"";position:absolute;inset:-19.84% -27.78%;pointer-events:none;background:center/100% 100% no-repeat}
 .cd.au-awa::after{background-image:url(../img/fx/aura-awa.webp)}

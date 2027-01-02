@@ -91,7 +91,7 @@ async function charmAfter(){
  }
  if(G.p.life===1) await charmRevive('p','sanzu');
 }
-// 札が場に出る動き（move）を見せて、ms 待つ。大当たりの札なら、着いた瞬間（at）に雷が落ちるので、見せ終わるまで待つ
+// 札が場に出る動き（move）を見せて、ms 待つ。エピックの札なら、着いた瞬間（at）に雷が落ちるので、見せ終わるまで待つ
 // 雷は札の場所を測るので、札が動きだす前に呼ぶ
 async function land(c,move,at,ms){ const th=thunder(c,at); move(c.u); await wait(Math.max(ms,th||0)); }
 async function doPlay(sk,u){
