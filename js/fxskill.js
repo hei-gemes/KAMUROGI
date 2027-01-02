@@ -82,21 +82,21 @@ function smoke(el,s){
   play(bit('fog ash',s.x,s.y+s.h*.1,z,z),[{transform:go(0,0,.3),opacity:0},{transform:go(x*.5,y*.5,1),opacity:.9,offset:.25},{transform:go(x,y,1.5,40),opacity:0}],{duration:760+i*18,easing:'ease-out'},function(){ this.effect.target.remove(); });
  }
 }
-// 修羅：透き通った赤紫の炎が、札をつつんでボワッと燃えあがる。炎の中に札がすっぽり入る大きさ（このあとの攻撃は、js/fx.js の hitStop が赤い残像を引く）
+// 修羅：透き通った赤紫の炎が、札をつつんでボワッと燃えあがる。炎の中に札がすっぽり入る大きさで、札の絵が透けて見えるうすさ（このあとの攻撃は、js/fx.js の hitStop が赤い残像を引く）
 function asura(el){
  const g=grab(el),z=g.h*2.1,w=z;
- puffs('red',{...g,w:g.w*.7},8,g.w*.45,-g.h*.15);
+ puffs('red',{...g,w:g.w*.7},8,g.w*.45,-g.h*.15,0,.4);
  const e=bit('fire',g.x,g.y-g.h*.34,w,z,`<img src="img/fx/${FXIMG.fire}" alt="">`),f=(x,y,k)=>`skewX(${k}deg) scale(${x},${y})`;
  e.style.transformOrigin='50% 88%'; // 根もとを札の下のはしに置いたまま、上へ燃えあがる
- play(e,[{transform:f(.5,.15,0),opacity:0},{transform:f(1.08,1.12,-5),opacity:.74,offset:.22},{transform:f(.96,.98,4),opacity:.68,offset:.38},{transform:f(1.05,1.08,-3),opacity:.74,offset:.54},{transform:f(.98,1.02,3),opacity:.66,offset:.7,easing:'ease-in'},{transform:f(1.08,1.25,0),opacity:0}],{duration:900,easing:'ease-out'},gone(e));
+ play(e,[{transform:f(.5,.15,0),opacity:0},{transform:f(1.08,1.12,-5),opacity:.48,offset:.22},{transform:f(.96,.98,4),opacity:.43,offset:.38},{transform:f(1.05,1.08,-3),opacity:.48,offset:.54},{transform:f(.98,1.02,3),opacity:.42,offset:.7,easing:'ease-in'},{transform:f(1.08,1.25,0),opacity:0}],{duration:900,easing:'ease-out'},gone(e));
  play(el,[{transform:'none'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{}],{duration:300,delay:170});
  shake(4,220);
 }
-// 気のかたまり（cls＝ red 赤 / ink 黒）が n こ、g のまわりからふくらんで消える。r＝広がり、up＝のぼる高さ
-function puffs(cls,g,n,r,up,delay=0){
+// 気のかたまり（cls＝ red 赤 / ink 黒）が n こ、g のまわりからふくらんで消える。r＝広がり、up＝のぼる高さ、o＝濃さ
+function puffs(cls,g,n,r,up,delay=0,o=1){
  for(let i=0;i<n;i++){
   const a=(i+Math.random()*.6)/n*6.283,z=g.w*(.75+Math.random()*.55),x=Math.cos(a),y=Math.sin(a),e=bit('fog '+cls,g.x+x*g.w*.3,g.y+y*g.h*.3,z,z);
-  play(e,[{transform:go(0,0,.25),opacity:0},{transform:go(x*r*.5,y*r*.5+up*.4,1.1),opacity:1,offset:.3},{transform:go(x*r,y*r+up,1.6,50),opacity:0}],{duration:560+i*22,delay:delay+i*10,fill:'both',easing:'ease-out'},gone(e));
+  play(e,[{transform:go(0,0,.25),opacity:0},{transform:go(x*r*.5,y*r*.5+up*.4,1.1),opacity:o,offset:.3},{transform:go(x*r,y*r+up,1.6,50),opacity:0}],{duration:560+i*22,delay:delay+i*10,fill:'both',easing:'ease-out'},gone(e));
  }
 }
 // 奇襲：札が黒い気にのまれ、影が黒い尾を引いて駆けぬける。すれちがいざまに十字に斬り、黒い気がはじける
