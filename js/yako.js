@@ -14,7 +14,8 @@ const YK={
  lap:40,pickAt:10,rollAt:20, // 40戦でひとまわり：10戦目で札を選ぶ、20戦目で力を引き直す（次は50戦目・60戦目…）
  kizami:40,                 // 何戦越えるごとに、力を刻めるか（刻んだ札は、覚醒のオーラをまとう）
  life:{zako:3,elite:4,boss:4},bugs:2, // 敵の、はじめのライフと憑依の回数
- lifeEvery:6,bugEvery:12,bugMax:5,    // 何戦ごとに、敵のライフと憑依が1ふえるか
+ lifeEvery:6,bugEvery:12,    // 何戦ごとに、敵のライフと憑依が1ふえるか
+ bugMax:4,                  // 敵の憑依の上限（祟り「群がる人魂」の分もふくむ）
  rare:2,rareEvery:2.5,      // 敵の山札に入る変わり札の枚数（はじめの枚数と、何戦ごとに1枚ふえるか。10枚まで）
  jack:0.05,jackUp:0.02,jackMax:0.8,   // そのうちエピックの割合（はじめ・1戦ごとの増え方・上限）
  upFrom:20,upEvery:8,       // 何戦目をこえたら、何戦ごとに、敵の札のパワーが1ふえるか
@@ -33,7 +34,7 @@ function jackRate(){
 // n 戦をこえた先は、ひとりでに強くなるのを止める（YK.flat）。そこからは、引き受けた祟りの分だけ強くなる
 function yakoPower(kind,n){
  n=Math.min(n,YK.flat);
- return {life:YK.life[kind]+Math.floor(n/YK.lifeEvery)+tatariN('life'),bugs:Math.min(YK.bugMax,YK.bugs+Math.floor(n/YK.bugEvery))+tatariN('bug'),
+ return {life:YK.life[kind]+Math.floor(n/YK.lifeEvery)+tatariN('life'),bugs:Math.min(YK.bugMax,YK.bugs+Math.floor(n/YK.bugEvery)+tatariN('bug')),
   up:Math.max(0,Math.ceil((n-YK.upFrom)/YK.upEvery))+tatariN('up'),rare:Math.min(10,Math.floor(YK.rare+n/YK.rareEvery)+2*tatariN('rare')),jack:Math.min(.95,Math.min(YK.jackMax,YK.jack+YK.jackUp*n)+.15*tatariN('jack'))};
 }
 // 敵の山札：弱い札から順に、変わり札に入れかえる
@@ -49,7 +50,13 @@ function yakoBest(){ try{ const n=JSON.parse(localStorage.getItem(YAKO_KEY)||'0'
 function yakoRecord(n){ if(n>yakoBest()) try{ localStorage.setItem(YAKO_KEY,JSON.stringify(n)); }catch(e){} }
 
 /* ---------- 入り口と終わり ---------- */
-// 百鬼踏破の画面から。まず、夜行のお守りを1つ選ぶ
+// 百鬼踏破の画面から。入る前に、どんな旅かを短く見せる（くわしい説明は、あそびかたのページ）
+function showGate(){
+ if(!RUN||!RUN.cleared||RUN.yako) return;
+ const row=(ic,t)=>`<li><span aria-hidden="true">${ic}</span><p>${t}</p></li>`;
+ showScreen(`<div class="wrap gt"><h2>無限夜行</h2><p class="lead">負けるまで続く、夜の旅。何戦目まで進めたかが、記録に残る。</p><ul class="gl">${row(navIcon('bag'),'今の山札とお守りのまま挑む。お守りの枠は1つ増える。')}${row(nodePic('boss'),'短いマップが続き、進むほど敵は強くなる。')}${row(SKULL,'ヌシに勝つたび、<b>祟り</b>という不利を選べる。引き受ければ、変わり札が手に入る。')}</ul><div class="btns gm"><button class="btn ghost" data-a="menu" data-t="rules" data-p="yako">くわしく</button><button class="btn ghost" data-a="menu" data-t="rules" data-p="last">褒美を見る</button></div><div class="btns"><button class="btn yk" data-go="yako">夜の道へ進む</button><button class="btn ghost" data-go="gate-back">戻る</button></div></div>`,'pic clr');
+}
+// まず、夜行のお守りを1つ選ぶ
 function startYako(){
  if(!RUN||!RUN.cleared||RUN.yako) return;
  RUN.yako={s:0,n:0,best:yakoBest(),j:0,sure:false,q:[],t:{}};

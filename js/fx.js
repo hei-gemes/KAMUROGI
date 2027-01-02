@@ -280,10 +280,12 @@ function auraFx(g,a,land){
  return end-150;
 }
 
+// 覚醒のときの御札の場所。横4枚×縦3段で札ぜんたいをおおい、まん中の継ぎ目を最後の3枚でふさぐ
+const SEALS=[[-.38,-.34,-9],[.37,.35,8],[.13,-.32,5],[-.13,.34,-6],[.38,-.01,-7],[-.37,.02,7],[.38,-.35,10],[-.38,.36,-10],[-.12,-.36,-4],[.13,.33,4],[-.12,.01,5],[.13,-.02,-5],[-.24,-.17,8],[.25,.17,-8],[0,0,-3]];
 // 覚醒する瞬間（無限夜行で力を刻んだとき）：札がお札で封じられ、ふるえ、封印がやぶれて、黒い雷とともにオーラが目を覚ます
 // g＝今の札の場所と写し el＝覚醒した札（画面にはまだ出していない要素）。返すのは、終わるまでの時間
 function awakenFx(g,el){
- const W=$('#app').clientWidth,H=$('#app').clientHeight,box=document.createElement('div'),hit=1750,hit2=hit+300,end=hit+1500,k=g.w/190;
+ const W=$('#app').clientWidth,H=$('#app').clientHeight,box=document.createElement('div'),hit=2300,hit2=hit+300,end=hit+1500,k=g.w/190;
  box.className='aufx'; fxo.append(box);
  const add=(cls,w,h,x=g.x,y=g.y,t='')=>{ const e=document.createElement('i'); e.className=cls; e.textContent=t; if(w) e.style.cssText=`left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px`; box.append(e); return e; };
  const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#3f0a14e6 0,#170307f5 ${W*.7}px,#080102fa ${H*.8}px)`;
@@ -298,18 +300,20 @@ function awakenFx(g,el){
  const old=ghost({...g,el:g.el.cloneNode(true)},'risen'); box.append(old);
  play(old,[{opacity:1,filter:'none'},{opacity:1,filter:'brightness(.4)',offset:.3},{opacity:1,filter:'brightness(.3)',offset:.99},{opacity:0}],{duration:hit,fill:'forwards'});
  play(old,jit,{duration:900,delay:hit-900});
- // 御札が3枚、ぴしゃりと貼りつく。やぶれるときは、上下2つに裂けて飛ぶ（x・y は札の幅と高さに対する割合）
- [[-.27,-.25,-24,.94],[.28,.24,19,.94],[0,0,-3,1.16]].forEach(([fx,fy,deg,z],i)=>{
-  const at=260+i*200,h=150*k*z,w=h*.506,T=(x,yy,r,s)=>`translate(${x}px,${yy}px) rotate(${r}deg) scale(${s})`;
+ // 御札が次々に貼りつき、札をおおいかくす（はしから順ではなく、ばらばらに。だんだん速く）。やぶれるときは、上下2つに裂けて飛ぶ
+ //   SEALS は貼る順に [横, 縦, 傾き]。横・縦は札の幅と高さに対する割合
+ const sh=112*k,sw=sh*.537;
+ SEALS.forEach(([fx,fy,deg],i)=>{
+  const at=240+900*(1-(1-i/(SEALS.length-1))**1.6)*.5+i*36,T=(x,yy,r,s)=>`translate(${x}px,${yy}px) rotate(${r}deg) scale(${s})`;
   for(const sd of [-1,1]){
-   const e=add('seal-s',w,h,g.x+g.w*fx,g.y+g.h*fy); e.style.backgroundImage=`url(img/fx/${FXIMG.seal})`;
+   const e=add('seal-s',sw,sh,g.x+g.w*fx,g.y+g.h*fy); e.style.backgroundImage=`url(img/fx/${FXIMG.seal})`;
    e.style.clipPath=sd<0?'polygon(-20% -20%,120% -20%,120% 46%,78% 53%,55% 45%,30% 55%,-20% 48%)':'polygon(-20% 47%,30% 54%,55% 44%,78% 52%,120% 45%,120% 120%,-20% 120%)';
-   play(e,[{transform:T(0,-40*k,deg+12,2.1),opacity:0},{transform:T(0,0,deg,.96),opacity:1,offset:.75},{transform:T(0,0,deg,1),opacity:1}],{duration:190,delay:at,easing:'ease-in',fill:'forwards'});
+   play(e,[{transform:T(0,-30*k,deg+12,1.9),opacity:0},{transform:T(0,0,deg,.96),opacity:1,offset:.75},{transform:T(0,0,deg,1),opacity:1}],{duration:170,delay:at,easing:'ease-in',fill:'forwards'});
    play(e,jit.map(f=>({transform:f.transform+` rotate(${deg}deg)`,opacity:1})),{duration:900,delay:hit-900});
-   const a=((fx||.12*sd)*3+(Math.random()-.5)*.5)*g.w,b=sd*g.h*(.45+Math.random()*.3);
+   const a=((fx||.12*sd)*3+(Math.random()-.5)*.5)*g.w,b=(sd*.35+fy*1.2)*g.h*(.7+Math.random()*.5);
    play(e,[{transform:T(0,0,deg,1),opacity:1},{transform:T(a*.8,b,deg+sd*45,1.05),opacity:1,offset:.4,easing:'ease-in'},{transform:T(a*1.5,b+g.h*.8,deg+sd*170,.8),opacity:0}],{duration:850,delay:hit,easing:'cubic-bezier(.1,.8,.5,1)',fill:'forwards'});
   }
-  shake(4,at+140);
+  if(i%3===0) shake(3,at+125);
  });
  // はじけた瞬間に、オーラをまとった札に入れかわる
  const neu=ghost({...g,el},'risen'); neu.style.opacity=0; box.append(neu);

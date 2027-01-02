@@ -4,13 +4,32 @@
 const scr=$('#scr');
 // bg＝背景の絵のクラス。何も書かなければ、どの画面にも合う汎用の絵（組紐と紅葉）。'pic ◯'＝タイトル・全クリア・敗北の絵、'win'＝戦いに勝ったあと（報酬・呪文・お守り）のしめ縄の絵、'evbg ev-◯'＝「？」マスのできごとの絵
 function showScreen(html,bg='pic cmn'){
+ shutPick();
  UI.mode='none'; UI.sel=null; UI.info=null; UI.menu=null; UI.confirm=null; UI.peek=false; UI.look=null; UI.zoom=null; UI.learn=null;
  $('#sheet').classList.remove('on');
  $('#fxl').innerHTML=''; $('#fxl').dataset.t='';
  scr.innerHTML=html; scr.className='on '+bg; scr.scrollTop=0;
  renderModal();
 }
-function hideScreen(){ scr.classList.remove('on'); scr.innerHTML=''; }
+function hideScreen(){ shutPick(); scr.classList.remove('on'); scr.innerHTML=''; }
+/* ---------- 3枚から1枚選ぶところ（勝ったあと・無限夜行の10戦目） ---------- */
+// 札にさわると、戦いのときと同じ説明（#sheet）が下から出て、大きな札とくわしい説明を見てから決められる
+// attr＝押したときの印（'pick="' か 'step="id:'）
+const picksHTML=(ids,sel,attr)=>`<div class="picks">${ids.map(id=>{ const d=C[id],on=sel===id; return `<button class="pick${on?' on':''}" data-${attr}${id}" aria-pressed="${on}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`; }).join('')}</div><p class="note pkn">札をタップすると、大きく見られます。</p>`;
+// go＝「この札を加える」を押したときの行き先。id がなければ何も出さない
+function pickSheet(id,go){
+ if(!id) return;
+ const s=$('#sheet');
+ s.innerHTML=`${zoomCardHTML(def(id))}<div class="sx"><h3>${C[id].n}</h3>${infoHTML(def(id),true)}<div class="btns"><button class="btn" data-go="${go}">この札を加える</button><button class="btn ghost" data-go="pick-no">閉じる</button></div></div>`;
+ s.classList.remove('up'); s.classList.add('pk','on'); s.scrollTop=0;
+}
+const shutPick=()=>$('#sheet').classList.remove('pk','on');
+// 選ぶのをやめる（閉じる・外側をタップ）
+function dropPick(){
+ const y=scr.scrollTop;
+ if(RUN.yako&&RUN.yako.q.length&&RUN.yako.q[0].k==='pick'&&stepSel.id){ stepSel={}; drawStep(); } else { rewardSel=null; drawReward(); }
+ scr.scrollTop=y;
+}
 const def=id=>({u:0,id,ex:false,t:0});
 
 function showTitle(){
@@ -117,7 +136,7 @@ function startBattle(saved){
 // エリートと1・2階のボスは、そのあと呪文を唱えて、お守りを1つ選べる
 const pickRewardOpts=()=>shuffle(Object.keys(C)).slice(0,3);
 const makeReward=kind=>kind==='boss'?[rollCard(kind)]:pickRewardOpts();
-const RARE_LEAD={boss:'ヌシが、強い力を宿した札を落とした！',last:'最後のヌシの面が割れ、強い力を宿した札が残されていた！',event:'札をめくると、妖しい光とともに姿をあらわした。',prank:'座敷童子は笑いながら消えた。手もとの札が、妖しい光をおびている！',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた！'};
+const RARE_LEAD={boss:'ヌシが、強い力を宿した札を落とした。',last:'最後のヌシの面が割れ、強い力を宿した札が残されていた。',event:'札をめくると、妖しい光とともに姿をあらわした。',prank:'座敷童子は笑いながら消えた。手もとの札が、妖しい光をおびている。',shrine:'呪文にこたえて祠の扉がひらき、中から札があらわれた。'};
 // opts＝先に決めておいた札（なければここで選ぶ）
 function showReward(opts){
  G=null;
@@ -136,13 +155,14 @@ function drawReward(){
  // 変わり札は1枚だけなので、選ばせずにそのまま見せる
  if(rewardOpts.length===1){
   rewardSel=rewardOpts[0];
-  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RUN.yako&&RUN.yako.sure?`${RUN.yako.j*YK.jackEvery}戦を越えたしるしに、ヌシがとっておきの札を残した！`:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div>${reviewHTML()}</div>`,'win');
+  return showScreen(`<div class="wrap">${rareHTML(rewardSel,RUN.cleared?RARE_LEAD.last:RUN.yako&&RUN.yako.sure?`${RUN.yako.j*YK.jackEvery}戦を越えたしるしに、ヌシが並外れた力の札を残した。`:RARE_LEAD.boss)}<div class="btns"><button class="btn" data-go="take">この札をもらう</button><button class="btn ghost" data-go="skip">もらわない</button></div>${reviewHTML()}</div>`,'win');
  }
- showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝利のごほうび。選んだ札がデッキに加わります。</p><div class="picks">${rewardOpts.map(id=>{const d=C[id];return `<button class="pick${rewardSel===id?' on':''}" data-pick="${id}" aria-pressed="${rewardSel===id}">${cardHTML(def(id),'big',true)}<small>${d.k.length?d.k.join('・')+'<br>':''}${d.fx?fxText(d.fx):(d.k.length?'':'効果なし')}</small></button>`;}).join('')}</div><div class="btns"><button class="btn" data-go="take" ${rewardSel?'':'disabled'}>この札を加える</button><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`,'win');
+ showScreen(`<div class="wrap"><h2>札をひとつ選ぶ</h2><p class="lead">勝ち取った札から1枚を、デッキに加えられる。</p>${picksHTML(rewardOpts,rewardSel,'pick="')}<div class="btns"><button class="btn ghost" data-go="skip">加えない</button></div>${reviewHTML()}</div>`,'win');
+ pickSheet(rewardSel,'take');
 }
 // 変わり札を1枚、大きく見せる（ごほうび・「？」マス・祠で共通）
 function rareHTML(id,lead){
- return `<div class="rare ${rankOf(id)}"><div class="pn"><h2>${isJack(id)?`${RANK_N.jack}！`:RANK_N[rankOf(id)]}</h2><p class="lead">${lead}</p></div>${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div></div>`;
+ return `<div class="rare ${rankOf(id)}"><div class="pn"><h2>${RANK_N[rankOf(id)]}</h2><p class="lead">${lead}</p></div>${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div></div>`;
 }
 // 裏向きの変わり札（「？」マス）。札かボタンを押すとめくれる
 function rareBackHTML(lead,go){
@@ -184,7 +204,7 @@ function showEnd(win,list){
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）
  // 先に、絵と「百鬼踏破」「敗北」だけを見せる。全クリアは、ここで閉じても呪文をなくさないように、セーブは一覧を出すときに消す（敗北は、決着したときにもう消してある）
  const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${foeWho().name}に敗れた…`,bg=win?'pic clr':'pic los';
- if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div>${win?'<div class="gate"><p>日が落ちて、道の先に、もうひとつの道があらわれた。負けるまで続く<b>無限夜行</b>。今の山札とお守りのまま挑める。</p><button class="btn yk" data-go="yako">無限夜行へ進む</button><button class="btn ghost" data-a="menu" data-t="rules" data-p="last">無限夜行の褒美を見る</button></div>':''}<div class="btns"><button class="btn${win?' ghost':''}" data-go="end-list">${win?'旅を終える':'旅をふりかえる'}</button></div></div>`,bg+' first');
+ if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div>${win?'<div class="gate"><p>日が落ちて、道の先に、もうひとつの道があらわれた。負けるまで続く<b>無限夜行</b>。今の山札とお守りのまま挑める。</p><button class="btn yk" data-go="gate">無限夜行へ</button></div>':''}<div class="btns"><button class="btn${win?' ghost':''}" data-go="end-list">${win?'旅を終える':'旅をふりかえる'}</button></div></div>`,bg+' first');
  clearRun();
  showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
 }

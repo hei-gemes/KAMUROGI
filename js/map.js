@@ -259,7 +259,7 @@ function drawEvent(){
   const show=id=>`${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div>`;
   body=!ev.open?`<div class="rare plain"><div class="pn"><h2>座敷童子のいたずら</h2><p class="lead">座敷童子が「${C[RUN.deck[ev.at]].n}」を指さして笑っている。いたずらさせると、この札が別の札に変わる。何になるかは、変わるまでわからない。${RUN.pins.includes(ev.at)?'固定も外れる。':''}</p></div>${show(RUN.deck[ev.at])}</div><div class="btns"><button class="btn" data-go="prank-ok">いたずらさせる</button><button class="btn ghost" data-go="ev-leave">断って進む</button></div>`
    :isRnd(ev.to)?`${rareHTML(ev.to,RARE_LEAD.prank)}<div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`
-   :`<div class="rare plain"><div class="pn"><h2>札が変わった！</h2><p class="lead">座敷童子は笑いながら消えた。手もとには「${C[ev.to].n}」が残っている。</p></div>${show(ev.to)}</div><div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`;
+   :`<div class="rare plain"><div class="pn"><h2>札が変わった</h2><p class="lead">座敷童子は笑いながら消えた。手もとには「${C[ev.to].n}」が残っている。</p></div>${show(ev.to)}</div><div class="btns"><button class="btn" data-go="ev-next">進む</button></div>`;
  } else if(ev.k==='tea'){
   body=`<div class="pn"><h2>茶屋でひと休み</h2><p class="lead">温かいお茶をごちそうになった。</p><p class="hint">次の戦いから、ライフが1多い状態で始まる。戦いに勝っても、ライフが減らないかぎり続く。1つでも減ったら、そこで終わり。</p></div><div class="btns"><button class="btn" data-go="tea-ok">お茶を飲んで進む</button></div>`;
  } else {

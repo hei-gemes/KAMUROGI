@@ -19,7 +19,7 @@ function onTap(t){
  // マップ・「？」マス・報酬・お守り・神社
  if(ds.node!==undefined) return selectNode(+ds.node);
  if(ds.burn!==undefined){ evSel=evSel===ds.burn?null:ds.burn; const y=scr.scrollTop; drawEvent(); scr.scrollTop=y; return; }
- if(ds.pick){ rewardSel=ds.pick; return drawReward(); }
+ if(ds.pick){ const y=scr.scrollTop; rewardSel=rewardSel===ds.pick?null:ds.pick; drawReward(); scr.scrollTop=y; return; }
  if(ds.starter){ starterSel=ds.starter; const y=scr.scrollTop; drawStarter(); scr.scrollTop=y; return; }
  if(ds.charm){ charmSel=ds.charm; return drawCharm(); }
  if(ds.drop){ charmDrop=ds.drop; return drawCharm(); }
@@ -49,13 +49,16 @@ function onTap(t){
   else if(go==='way-ok') takeWay();
   else if(go==='way-back') backWay();
   else if(go==='take'){ if(rewardSel){ if(RUN.cleared) RUN.prize=rewardSel; gainCard(rewardSel,afterReward); } }
-  else if(go==='skip') confirmThen('札を加えない？','今回のごほうびは受け取りません',afterReward,'加えない');
+  else if(go==='skip') confirmThen('札を加えない？','今回は、札を受け取らずに進みます',afterReward,'加えない');
   else if(go==='review') openReview();
   else if(go==='review-end') closeReview();
   else if(go==='starter-ok') startRun();
   else if(go==='charm-ok') takeCharm();
   else if(go==='charm-no') endCharm();
+  else if(go==='gate') showGate();
+  else if(go==='gate-back') showEnd(true);
   else if(go==='yako') startYako();
+  else if(go==='pick-no') dropPick();
   else if(go==='tatari-ok') takeTatari();
   else if(go==='gift-ok') gainCard(RUN.yako.q[0].id,nextStep);
   else if(go==='step-skip') confirmThen('受け取らずに進む？','ここでは何も起きません',nextStep,'進む');
@@ -77,7 +80,7 @@ function onTap(t){
     // 右上のアイコン：同じものをもう一度押したら閉じる。マップの画面では、今いるところへスクロール
     if(ds.nav&&UI.menu&&navOf(UI.menu.tab)===ds.nav) UI.menu=null;
     else if(ds.nav==='map'&&!G&&scr.querySelector('.map')){ UI.menu=null; render(); return scrollToHere(scr); }
-    else UI.menu={tab:ds.t||'rules',pg:ds.p==='last'?HELP.rules.length-1:0,pick:null};
+    else UI.menu={tab:ds.t||'rules',pg:ds.p==='last'?HELP.rules.length-1:ds.p==='yako'?HELP.rules.findIndex(x=>x[0]==='無限夜行'):0,pick:null};
     return render();
    case 'x': closeTop(); return render();
    case 'cf-ok': { const f=UI.confirm&&UI.confirm.fn; UI.confirm=null; if(f) f(); return render(); }
@@ -123,6 +126,7 @@ document.addEventListener('click',e=>{
  }
  // 詳細シートの外側をタップ → シートを閉じる
  if(e.target.closest('#sheet,#modal')) return;
+ if($('#sheet').classList.contains('pk')) return dropPick();
  if(UI.sel||UI.info){ UI.sel=null; UI.info=null; render(); }
 });
 document.addEventListener('keydown',e=>{
@@ -130,7 +134,7 @@ document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-u],[data-starter]')){ e.preventDefault(); onTap(e.target); }
  if(e.key==='Escape'){
   if(UI.zoom){ UI.zoom=null; return renderZoom(); }
-  if(UI.confirm) UI.confirm=null; else if(!closeTop()) { UI.sel=null; UI.info=null; }
+  if(UI.confirm) UI.confirm=null; else if(closeTop()); else if($('#sheet').classList.contains('pk')) dropPick(); else { UI.sel=null; UI.info=null; }
   render();
  }
 });
