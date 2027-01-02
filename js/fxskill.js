@@ -82,13 +82,13 @@ function smoke(el,s){
   play(bit('fog ash',s.x,s.y+s.h*.1,z,z),[{transform:go(0,0,.3),opacity:0},{transform:go(x*.5,y*.5,1),opacity:.9,offset:.25},{transform:go(x,y,1.5,40),opacity:0}],{duration:760+i*18,easing:'ease-out'},function(){ this.effect.target.remove(); });
  }
 }
-// 修羅：透き通った赤紫の炎が、札をつつんでボワッと燃えあがる（このあとの攻撃は、js/fx.js の hitStop が赤い残像を引く）
+// 修羅：透き通った赤紫の炎が、札をつつんでボワッと燃えあがる。炎の中に札がすっぽり入る大きさ（このあとの攻撃は、js/fx.js の hitStop が赤い残像を引く）
 function asura(el){
- const g=grab(el),z=g.h*1.7,w=z*.96;
- puffs('red',g,8,g.w*1.1,-g.h*.35);
- const e=bit('fire',g.x,g.y-g.h*.24,w,z,`<img src="img/fx/${FXIMG.fire}" alt="">`),f=(x,y,k)=>`skewX(${k}deg) scale(${x},${y})`;
+ const g=grab(el),z=g.h*2.1,w=z;
+ puffs('red',{...g,w:g.w*.7},8,g.w*.45,-g.h*.15);
+ const e=bit('fire',g.x,g.y-g.h*.34,w,z,`<img src="img/fx/${FXIMG.fire}" alt="">`),f=(x,y,k)=>`skewX(${k}deg) scale(${x},${y})`;
  e.style.transformOrigin='50% 88%'; // 根もとを札の下のはしに置いたまま、上へ燃えあがる
- play(e,[{transform:f(.5,.15,0),opacity:0},{transform:f(1.08,1.12,-5),opacity:.74,offset:.22},{transform:f(.96,.98,4),opacity:.68,offset:.38},{transform:f(1.05,1.08,-3),opacity:.74,offset:.54},{transform:f(.98,1.02,3),opacity:.66,offset:.7,easing:'ease-in'},{transform:f(1.12,1.5,0),opacity:0}],{duration:900,easing:'ease-out'},gone(e));
+ play(e,[{transform:f(.5,.15,0),opacity:0},{transform:f(1.08,1.12,-5),opacity:.74,offset:.22},{transform:f(.96,.98,4),opacity:.68,offset:.38},{transform:f(1.05,1.08,-3),opacity:.74,offset:.54},{transform:f(.98,1.02,3),opacity:.66,offset:.7,easing:'ease-in'},{transform:f(1.08,1.25,0),opacity:0}],{duration:900,easing:'ease-out'},gone(e));
  play(el,[{transform:'none'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{}],{duration:300,delay:170});
  shake(4,220);
 }

@@ -77,14 +77,15 @@ STEP_JS = """
     if (q('[data-go=kizami-ok]')) { const os=[...scr.querySelectorAll('[data-step]')]; if (!os.length) { q('[data-go=step-back]').click(); return 'kizami-back'; } os[Math.floor(Math.random()*os.length)].click(); q('[data-go=kizami-ok]').click(); return 'kizami'; }
     if (q('[data-go=rolled-ok]')) { q('[data-go=rolled-ok]').click(); return 'rolled'; }
     if (q('[data-go=reroll-ok]')) { if (scr.inert) return 'wait'; const os=[...scr.querySelectorAll('[data-step]:not([disabled])')]; if (!os.length) { q('[data-go=step-skip],[data-go=step-back]').click(); return 'reroll-back'; } os[Math.floor(Math.random()*os.length)].click(); q('[data-go=reroll-ok]').click(); return 'reroll'; }
-    for (const k of ['pick']) if (q(`[data-go=${k}-ok]`)) { const os=[...scr.querySelectorAll('[data-step]')]; os[Math.floor(Math.random()*os.length)].click(); q(`[data-go=${k}-ok]`).click(); return 'step-' + k; }
+    if (q('.pick[data-step]')) { const os=[...scr.querySelectorAll('.pick')]; os[Math.floor(Math.random()*os.length)].click(); document.querySelector('#sheet.on [data-go=pick-ok]').click(); return 'step-pick'; }
     if (q('[data-go=gift-ok]')) { q('[data-go=gift-ok]').click(); return 'gift'; }
     if (q('[data-go=tatari-ok]')) { const sk=q('[data-go=step-skip]'); if (sk && Math.random() < 0.3) { sk.click(); return 'tatari-skip'; } const os=[...scr.querySelectorAll('[data-step]')]; os[Math.floor(Math.random()*os.length)].click(); q('[data-go=tatari-ok]').click(); return sk ? 'tatari' : 'tatari-force'; }
     if (!q('[data-step]') && q('[data-go=step-skip]')) { q('[data-go=step-skip]').click(); return 'step-none'; }
     if (q('[data-step]')) { const os=[...scr.querySelectorAll('[data-step]')]; os[Math.floor(Math.random()*os.length)].click(); return 'step'; }
-    if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); q('[data-go=take]').click(); return 'reward'; }
+    if (q('[data-pick]')) { if (window.__ui && Math.random() < 0.2) { q('[data-go=skip]').click(); return 'skip'; } const ps = scr.querySelectorAll('[data-pick]'); ps[Math.floor(Math.random()*ps.length)].click(); document.querySelector('#sheet.on [data-go=take]').click(); return 'reward'; }
     if (q('[data-charm]')) { const rs = scr.querySelectorAll('[data-charm]'); rs[Math.floor(Math.random()*rs.length)].click(); const dr = scr.querySelectorAll('[data-drop]'); if (dr.length) dr[Math.floor(Math.random()*dr.length)].click(); scr.querySelector(Math.random() < 0.1 ? '[data-go=charm-no]' : '[data-go=charm-ok]').click(); return dr.length ? 'charm-swap' : 'charm'; }
-    if (q('[data-go=yako]') && (window.__yako || Math.random() < 0.7)) { q('[data-go=yako]').click(); return 'yako'; }
+    if (q('[data-go=yako]')) { q('[data-go=yako]').click(); return 'yako'; }
+    if (q('[data-go=gate]') && (window.__yako || Math.random() < 0.7)) { q('[data-go=gate]').click(); return 'yako-gate'; }
     if (q('[data-go=end-list]')) { q('[data-go=end-list]').click(); return 'end-list'; }
     const big = q('.big-r');
     if (big) { const r = big.textContent; const R = d.RUN; const st = R ? R.floor : '?'; const foe = R ? R.foe : '?'; let r2; if (window.__toYako) { r2 = R.yako ? 'yako' + (R.yako.n + 1) : st; window.__toYako(); return 'end:' + r + ':' + r2 + ':' + foe; } q('[data-go=new]').click(); return 'end:' + r + ':' + st + ':' + foe; }

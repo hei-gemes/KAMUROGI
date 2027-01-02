@@ -49,7 +49,13 @@ function yakoBest(){ try{ const n=JSON.parse(localStorage.getItem(YAKO_KEY)||'0'
 function yakoRecord(n){ if(n>yakoBest()) try{ localStorage.setItem(YAKO_KEY,JSON.stringify(n)); }catch(e){} }
 
 /* ---------- 入り口と終わり ---------- */
-// 百鬼踏破の画面から。まず、夜行のお守りを1つ選ぶ
+// 百鬼踏破の画面から。入る前に、どんな旅かを短く見せる（くわしい説明は、あそびかたのページ）
+function showGate(){
+ if(!RUN||!RUN.cleared||RUN.yako) return;
+ const row=(ic,t)=>`<li><span aria-hidden="true">${ic}</span><p>${t}</p></li>`;
+ showScreen(`<div class="wrap gt"><h2>無限夜行</h2><p class="lead">負けるまで続く、夜の旅。何戦目まで進めたかが、記録に残る。</p><ul class="gl">${row(navIcon('bag'),'今の山札とお守りのまま挑む。お守りの枠は1つ増える。')}${row(nodePic('boss'),'短いマップが続き、進むほど敵は強くなる。')}${row(SKULL,'ヌシに勝つたび、<b>祟り</b>という不利を選べる。引き受ければ、変わり札が手に入る。')}</ul><div class="btns gm"><button class="btn ghost" data-a="menu" data-t="rules" data-p="yako">くわしく</button><button class="btn ghost" data-a="menu" data-t="rules" data-p="last">褒美を見る</button></div><div class="btns"><button class="btn yk" data-go="yako">夜の道へ進む</button><button class="btn ghost" data-go="gate-back">戻る</button></div></div>`,'pic clr');
+}
+// まず、夜行のお守りを1つ選ぶ
 function startYako(){
  if(!RUN||!RUN.cleared||RUN.yako) return;
  RUN.yako={s:0,n:0,best:yakoBest(),j:0,sure:false,q:[],t:{}};

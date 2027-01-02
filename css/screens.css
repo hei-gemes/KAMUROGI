@@ -290,3 +290,17 @@
 .rn.rn.tsuyo{background:#45b0ff;color:#04203a}.rn.rn.jack{background:#d9b8ff;color:#2a1140}
 .rns{display:flex;flex-wrap:wrap;gap:8px}
 .rn.rn.awa{position:relative;z-index:1;background:linear-gradient(90deg,#c8bcbe,#dccf9c,#a2e8a8,#a0d4fb,#d0a8f8);color:#1a1020}
+/* 3枚から選ぶところの、大きな札と説明（js/run.js の pickSheet）。見た目は戦いのときの #sheet と同じで、報酬の画面より手前に出す */
+.sheet.pk{z-index:45;max-height:calc(100% - var(--nav,0px) - env(safe-area-inset-top,0px) - 8px);overflow-y:auto}
+.pkn{margin:-4px 0 14px;text-align:center}
+#app:has(.sheet.pk) #scr{padding-bottom:60vh}
+/* 無限夜行に入る前の短い説明（js/yako.js の showGate） */
+.gt{min-height:100%;display:flex;flex-direction:column;justify-content:center;text-align:left}
+.gl{list-style:none;margin:0 0 14px;padding:4px 14px;border-radius:14px;background:#0a0f26d9;border:1px solid #8f9bea}
+.gl li{display:flex;align-items:center;gap:14px;padding:12px 0}
+.gl li+li{border-top:1px solid #ffffff1c}
+.gl span{flex:none;width:40px;display:grid;place-items:center}
+.gl img{width:auto;height:36px;max-width:40px;object-fit:contain}
+.gl p{margin:0;font-size:15px;line-height:1.6}
+.gl b{color:#ffe2a0}
+.gm{margin-bottom:18px}
