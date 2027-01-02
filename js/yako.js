@@ -14,8 +14,7 @@ const YK={
  lap:40,pickAt:10,rollAt:20, // 40戦でひとまわり：10戦目で札を選ぶ、20戦目で力を引き直す（次は50戦目・60戦目…）
  kizami:40,                 // 何戦越えるごとに、力を刻めるか（刻んだ札は、覚醒のオーラをまとう）
  life:{zako:3,elite:4,boss:4},bugs:2, // 敵の、はじめのライフと憑依の回数
- lifeEvery:6,bugEvery:12,    // 何戦ごとに、敵のライフと憑依が1ふえるか
- bugMax:4,                  // 敵の憑依の上限（祟り「群がる人魂」の分もふくむ）
+ lifeEvery:6,bugEvery:12,bugMax:5,    // 何戦ごとに、敵のライフと憑依が1ふえるか
  rare:2,rareEvery:2.5,      // 敵の山札に入る変わり札の枚数（はじめの枚数と、何戦ごとに1枚ふえるか。10枚まで）
  jack:0.05,jackUp:0.02,jackMax:0.8,   // そのうちエピックの割合（はじめ・1戦ごとの増え方・上限）
  upFrom:20,upEvery:8,       // 何戦目をこえたら、何戦ごとに、敵の札のパワーが1ふえるか
@@ -34,7 +33,7 @@ function jackRate(){
 // n 戦をこえた先は、ひとりでに強くなるのを止める（YK.flat）。そこからは、引き受けた祟りの分だけ強くなる
 function yakoPower(kind,n){
  n=Math.min(n,YK.flat);
- return {life:YK.life[kind]+Math.floor(n/YK.lifeEvery)+tatariN('life'),bugs:Math.min(YK.bugMax,YK.bugs+Math.floor(n/YK.bugEvery)+tatariN('bug')),
+ return {life:YK.life[kind]+Math.floor(n/YK.lifeEvery)+tatariN('life'),bugs:Math.min(YK.bugMax,YK.bugs+Math.floor(n/YK.bugEvery))+tatariN('bug'),
   up:Math.max(0,Math.ceil((n-YK.upFrom)/YK.upEvery))+tatariN('up'),rare:Math.min(10,Math.floor(YK.rare+n/YK.rareEvery)+2*tatariN('rare')),jack:Math.min(.95,Math.min(YK.jackMax,YK.jack+YK.jackUp*n)+.15*tatariN('jack'))};
 }
 // 敵の山札：弱い札から順に、変わり札に入れかえる

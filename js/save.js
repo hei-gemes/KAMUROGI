@@ -33,9 +33,8 @@ const okYako=y=>!!y&&okInt(y.s,1e6)&&okInt(y.n,1e6);
 function loadYako(y){
  const n=(x,d=0)=>okInt(x,1e6)?x:d,t={};
  for(const x of TATARI) if(y.t&&okInt(y.t[x.id],1000)) t[x.id]=Math.min(x.max,y.t[x.id]);
- const left=s=>({...s,o:s.o.filter(id=>!(t[id]>=TATARI.find(x=>x.id===id).max))}); // 候補のうち、もう重ねられない祟りは外す
  const okStep=s=>s&&({tatari:()=>Array.isArray(s.o)&&s.o.length>0&&s.o.every(id=>TATARI.some(x=>x.id===id)),gift:()=>regCard(s.id),pick:()=>okIds(s.o),kizami:()=>true,reroll:()=>true,rolled:()=>regCard(s.id)}[s.k]||(()=>false))();
- return {s:y.s,n:y.n,best:n(y.best),j:n(y.j),sure:y.sure===true,q:Array.isArray(y.q)?y.q.filter(okStep).map(s=>s.k==='tatari'?left(s):s).filter(s=>s.k!=='tatari'||s.o.length):[],t};
+ return {s:y.s,n:y.n,best:n(y.best),j:n(y.j),sure:y.sure===true,q:Array.isArray(y.q)?y.q.filter(okStep):[],t};
 }
 const okPins=(p,deck,max)=>(Array.isArray(p)?p:[]).filter((i,k,a)=>okInt(i,deck.length)&&a.indexOf(i)===k).slice(0,max);
 function okMap(m){

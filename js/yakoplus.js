@@ -10,7 +10,7 @@ const TATARI=[
  {id:'life',w:1,max:99,n:'肥えた影',d:'敵のライフが1多い'},
  {id:'first',w:1,max:1,n:'先走る影',d:'戦いは、必ず相手の先攻で始まる'},
  {id:'rare',w:1,max:3,n:'集まる札',d:'敵の山札の変わり札が2枚多い'},
- {id:'bug',w:2,max:1,n:'群がる人魂',d:'敵の憑依が1回多い'},
+ {id:'bug',w:2,max:3,n:'群がる人魂',d:'敵の憑依が1回多い'},
  {id:'jack',w:2,max:3,n:'荒ぶる札',d:'敵の変わり札が、エピックになりやすい'},
  {id:'up',w:3,max:99,n:'深まる闇',d:'敵の札は、すべてパワー+1'},
  {id:'mybug',w:3,max:1,n:'細る灯火',d:'自分の憑依が1回少ない'},
@@ -61,7 +61,7 @@ function drawTatari(s){
 function takeTatari(){
  const y=RUN.yako,s=y.q[0]; if(!s||s.k!=='tatari'||!s.o.includes(stepSel.t)) return;
  const x=TATARI.find(x=>x.id===stepSel.t);
- y.t[x.id]=Math.min(x.max,tatariN(x.id)+1);
+ y.t[x.id]=tatariN(x.id)+1;
  y.q[0]={k:'gift',id:rollTier(TATARI_W[x.w].tier)};
  stepSel={}; saveRun('yako'); drawStep();
  gotFx(y.q[0].id);
