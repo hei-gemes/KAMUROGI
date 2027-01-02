@@ -1,4 +1,4 @@
-// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、大当たり（もらうとき・場に出たとき）、ライフが割れる、体当たり
+// 「ここぞ」の演出：ドンと置く、憑依で奪う、倒れて散る、ボス登場、変わり札をめくる、エピック（もらうとき・場に出たとき）、ライフが割れる、体当たり
 // キーワードと、札の効果の演出は js/fxskill.js
 // 決まり：どれも1〜2秒で必ず終わる。終わったら要素を消し、画面の描き直しを残さない（スマホが熱くならないように）
 // ・動かすのは、なるべく transform と opacity だけ（GPUだけで動くので軽い）。ずっと続く動きは作らない
@@ -116,7 +116,7 @@ function flipWith(draw){
  play(ray,[{opacity:0,transform:'rotate(0) scale(.4)'},{opacity:1,transform:'rotate(25deg) scale(1)',offset:.35},{opacity:0,transform:'rotate(70deg) scale(1.15)'}],{duration:total-half,delay:half-100,fill:'both'},()=>ray.remove());
 }
 
-/* ---------- 5b. 大当たり（キーワード3個の変わり札）：暗くなって、紫の雷が札に2回落ち、火の粉が散る ---------- */
+/* ---------- 5b. エピック（キーワード3個の変わり札）：暗くなって、紫の雷が札に2回落ち、火の粉が散る ---------- */
 // 稲妻の折れ線。(x0,y0) から (x1,y1) まで、少しずつ左右にずれながら落ちる
 function boltPath(x0,y0,x1,y1,wob,n=9){
  let d=`M${x0} ${y0}`;
@@ -129,9 +129,9 @@ function bolt(x0,x1,y1,at,wob=56){
  zap(`<path class="g" d="${d}"/><path class="m" d="${d}"/><path class="m s" d="${b}"/><path class="w" d="${d}"/><path class="w s" d="${b}"/>`,at,380);
 }
 // 稲妻の線を、at ミリ秒後に ms のあいだ光らせる
-function zap(paths,at,ms){
+function zap(paths,at,ms,cls=''){
  const s=document.createElement('div');
- s.className='jk-bolt';
+ s.className='jk-bolt '+cls;
  s.innerHTML=`<svg width="100%" height="100%" aria-hidden="true">${paths}</svg>`;
  fxo.append(s);
  play(s,[{opacity:1},{opacity:1,offset:.3},{opacity:.35,offset:.42},{opacity:.9,offset:.55},{opacity:0}],{duration:ms,delay:at,fill:'both'},()=>s.remove());
@@ -162,13 +162,15 @@ function jackpot(delay=0){
  setTimeout(()=>{ if(cd.isConnected&&fxOn()) flameOn(cd,.9); },hit);
 }
 
-/* ---------- 5c. 大当たりの札が場に出る：場が暗くなり、札が着いた瞬間に紫の雷が2回落ちて、札のまわりに電気が走る ---------- */
-// c＝場に出た札 land＝札が場に着くまでの時間（ミリ秒）。返すのは、見せ終わるまでの時間（大当たりでないとき・演出オフのときは 0）
+/* ---------- 5c. エピックの札が場に出る：場が暗くなり、札が着いた瞬間に紫の雷が2回落ちて、札のまわりに電気が走る ---------- */
+// レアの札なら、控えめな青い放電（rareFx）
+// c＝場に出た札 land＝札が場に着くまでの時間（ミリ秒）。返すのは、見せ終わるまでの時間（エピックでないとき・演出オフのときは 0）
 // 覚醒のオーラの札なら、雷の代わりに専用の演出（auraFx）
 function thunder(c,land){
  if(C[c.id].aura&&fxOn()){ const g=grab(fieldEl(c.u)); return g?auraFx(g,C[c.id].aura,land):0; }
- const g=isJack(c.id)&&fxOn()&&grab(fieldEl(c.u));
+ const g=rankOf(c.id)&&fxOn()&&grab(fieldEl(c.u));
  if(!g) return 0;
+ if(!isJack(c.id)) return rareFx(g,land);
  const W=$('#app').clientWidth,hit=land,hit2=land+260,top=g.y-g.h*.35;
  // 上の場（相手）は雷が短いので、折れ曲がりを小さくする
  const wob=Math.max(22,Math.min(56,top*.16)),side=g.x<W/2?1:-1;
@@ -195,9 +197,43 @@ function thunder(c,land){
  return hit2+560;
 }
 
-// 覚醒のオーラ：場が赤黒くそまり、札から黒い雷（赤紫のふち）が、パッパッと2回、四方八方へ走って場がふるえる
-//   光り方の間合いは大当たりの雷と同じ。向こうは空から落ちる紫、こちらは札から外へ走る黒で見分ける
-// 先の細い稲妻の形（中を黒、まわりを赤紫で塗る）。(x,y) から角度 a へ、長さ len。w＝根もとの太さ
+/* ---------- 5d. レアの札：札のふちを青い電気が走り、まわりへ小さく放電する（暗転や落雷はなしで、エピックより控えめに） ---------- */
+// g＝札の場所と大きさ at＝始まるまでの時間。返すのは、見せ終わるまでの時間
+function rareFx(g,at){
+ const gl=document.createElement('i'),z=g.w*2.9;
+ gl.className='ao-gl'; gl.style.cssText=`left:${g.x-z/2}px;top:${g.y-z/2}px;width:${z}px;height:${z}px`; fxo.append(gl);
+ play(gl,[{opacity:0,transform:'scale(.6)'},{opacity:.6,transform:'scale(1)',offset:.15},{opacity:.25,offset:.4},{opacity:.5,offset:.5},{opacity:0,transform:'scale(1.12)'}],{duration:720,delay:at,fill:'both',easing:'ease-out'},()=>gl.remove());
+ // 札のふちの上の点。t＝0〜4（上・右・下・左の順に1周）
+ const edgeAt=(t,o=1)=>{ t=(t%4+4)%4; const s=Math.floor(t),f=(t-s)*2-1,[u,v]=[[f,-1],[1,f],[-f,1],[-1,-f]][s]; return [g.x+u*g.w*.5*o,g.y+v*g.h*.5*o]; };
+ const line=(d,s='')=>`<path class="g" d="${d}"/><path class="m${s}" d="${d}"/><path class="w${s}" d="${d}"/>`,k=g.w/68;
+ [0,130,290].forEach((dt,n)=>{
+  let p='';
+  const turn=Math.random()*4;
+  for(let i=0;i<3;i++){ // ふちに沿って走る電気
+   const t=turn+i*1.33,pts=[0,.3,.6,.9].map(q=>edgeAt(t+q,1.04+Math.random()*.12));
+   p+=line(pts.slice(1).map((b,j)=>boltPath(...pts[j],...b,7*k,3)).join('').replace(/(?!^)M/g,'L'));
+  }
+  for(let i=0;i<5-n;i++){ // 外へのびる、短い放電
+   const t=turn+.5+i*4/(5-n)+Math.random()*.4,[x,y]=edgeAt(t),a=Math.atan2(y-g.y,x-g.x)+(Math.random()-.5)*.8,l=g.w*(.35+Math.random()*.4);
+   p+=line(boltPath(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,13*k,5));
+  }
+  zap(p,at+dt,230,'ao');
+ });
+ shake(3,at); spark('rare',g,at/1000);
+ return at+520;
+}
+// もらった札の演出。エピックは紫の雷、レアは青い放電
+function gotFx(id,delay=0){
+ if(isJack(id)) return jackpot(delay);
+ const cd=rankOf(id)&&!C[id].aura&&fxOn()&&scr.querySelector('.rare .zw .cd'); if(!cd) return;
+ const lay=[fxo,sparkCv]; lay.forEach(e=>e.classList.add('over'));
+ rareFx(grab(cd),delay+250);
+ setTimeout(()=>lay.forEach(e=>e.classList.remove('over')),delay+1300);
+}
+
+// 覚醒のオーラ：場が赤黒くそまり、札から黒い雷（赤のふち）が、パッパッと2回、四方八方へ走って場がふるえる
+//   光り方の間合いはエピックの雷と同じ。向こうは空から落ちる紫、こちらは札から外へ走る黒で見分ける
+// 先の細い稲妻の形（中を黒、まわりを赤で塗る）。(x,y) から角度 a へ、長さ len。w＝根もとの太さ
 function boltShape(x,y,a,len,w){
  // 真ん中をずらすのをくり返して、ふぞろいに折れ曲がった線にする（すすんだ割合 k と、横へのずれ j の並び）
  let m=[[0,0],[1,0]];
@@ -221,7 +257,7 @@ function boltWave(box,g,n,len,w,at){
   put(b);
   for(const f of [.25,.55]){ const p=b.at[Math.floor(b.at.length*(f+Math.random()*.15))]; put(boltShape(p[0],p[1],an+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),l*(.5-f*.4),w*.45)); }
  }
- s.innerHTML=`<svg aria-hidden="true">${g1}${r1}${k1}</svg>`; // 重なったところの赤紫のふちが、黒の上に出ないように、色ごとにまとめる
+ s.innerHTML=`<svg aria-hidden="true">${g1}${r1}${k1}</svg>`; // 重なったところの赤のふちが、黒の上に出ないように、色ごとにまとめる
  const e=s.firstChild; box.append(e);
  play(e,BOLT_ON,{duration:380,delay:at});
 }
@@ -233,7 +269,7 @@ function auraFx(g,a,land){
  // 黒い雷が見えるように、場は真っ暗にせず、赤黒くそめる
  const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#5c0a18b0 0,#22040dd0 ${W*.7}px,#0a0206e6 ${H*.8}px)`;
  play(nt,[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:end,fill:'both'},()=>box.remove());
- for(const at of [hit,hit2]) play(add('gl',g.w*5.4),BOLT_ON,{duration:420,delay:at}); // 雷が走る瞬間だけ、札のうしろが赤紫に光る
+ for(const at of [hit,hit2]) play(add('gl',g.w*5.4),BOLT_ON,{duration:420,delay:at}); // 雷が走る瞬間だけ、札のうしろが赤に光る
  const far=Math.max(W*.66,H*.38);
  boltWave(box,g,11,far,g.w*.17,hit); boltWave(box,g,12,far*.95,g.w*.15,hit2);
  // 札は雷の手前。沈んで力をため、雷といっしょに浮かびあがる
@@ -250,7 +286,7 @@ function awakenFx(g,el){
  const W=$('#app').clientWidth,H=$('#app').clientHeight,box=document.createElement('div'),hit=1750,hit2=hit+300,end=hit+1500,k=g.w/190;
  box.className='aufx'; fxo.append(box);
  const add=(cls,w,h,x=g.x,y=g.y,t='')=>{ const e=document.createElement('i'); e.className=cls; e.textContent=t; if(w) e.style.cssText=`left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px`; box.append(e); return e; };
- const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#3a0a22e6 0,#14030cf5 ${W*.7}px,#070104fa ${H*.8}px)`;
+ const nt=add('nt'); nt.style.background=`radial-gradient(circle at ${g.x}px ${g.y}px,#3f0a14e6 0,#170307f5 ${W*.7}px,#080102fa ${H*.8}px)`;
  play(nt,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.84},{opacity:0}],{duration:end,fill:'both'},()=>box.remove());
  for(const at of [hit,hit2]) play(add('gl',g.w*3.4,g.w*3.4),BOLT_ON,{duration:420,delay:at});
  // 封印の下で、力が脈うつ（だんだん強く）

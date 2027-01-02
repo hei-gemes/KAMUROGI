@@ -6,24 +6,26 @@
 // 'big' の札だけ名前や効果の文字まで出す。それ以外（手札・場・一覧）は小さい表示
 // st＝札に直接つける style（手札の扇の位置）
 const auraCls=d=>d.aura?` haura au-${d.aura.id}`:''; // 覚醒のオーラ（css/board.css の .haura）
+// 変わり札のふちの色（js/rnd.js の rankOf）。c.as＝ふちだけ別の札に合わせる（力を刻む前の見本。決まるまで、色を変えないため）
+const rndCls=id=>isRnd(id)?` rnd ${rankOf(id)}`:'';
 function cardHTML(c,x,noTap,st){
  const b=C[c.id],inF=ctrlOf(c),v=inF?pw(c):b.p,d=inF?{...b,k:kwOf(c),fx:c.nul||spent(c,b.fx)?undefined:b.fx,off:!c.nul&&!!b.fx&&b.fx.t[0]==='S'&&!fxOf(c)}:spent(c,b.fx)?{...b,fx:undefined}:b;
  const fresh=c.t&&Date.now()-c.t<300?' fresh':'';
- return `<div class="cd ${x||''}${d.rnd?' rnd':''}${isJack(c.id)?' jack':''}${auraCls(d)}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">復活済</u>':''}</div>`;
+ return `<div class="cd ${x||''}${rndCls(c.as||c.id)}${auraCls(d)}${fresh}"${st?` style="${st}"`:''} ${noTap?'':`data-u="${c.u}" role="button" tabindex="0"`} aria-label="${d.n} パワー${v}">${cardFace(c.id,d,v,v>d.p,!/\bbig\b/.test(x||''))}${c.ex?'<u class="exs">復活済</u>':''}</div>`;
 }
 // くわしく見る札：右下に虫眼鏡。押すと札を画面いっぱいに表示（鑑賞用）
 const ZOOM_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
 function zoomCardHTML(c){
  const d=C[c.id],v=ctrlOf(c)?pw(c):d.p;
- return `<div class="zw">${cardHTML(c,'big',true)}<button class="zm" data-zoom="${c.id}" data-zv="${v}" aria-label="${d.n}を大きく見る">${ZOOM_ICON}</button></div>`;
+ return `<div class="zw">${cardHTML(c,'big',true)}<button class="zm" data-zoom="${c.id}" data-zv="${v}"${c.as?` data-zas="${c.as}"`:''} aria-label="${d.n}を大きく見る">${ZOOM_ICON}</button></div>`;
 }
 function renderZoom(){
  const z=$('#zoom'),k=UI.zoom?UI.zoom.id+'|'+UI.zoom.v:'';
  if(z.dataset.k===k) return;
  z.dataset.k=k;
  if(!UI.zoom){ z.innerHTML=''; z.classList.remove('on'); return; }
- const {id,v}=UI.zoom,d=C[id];
- z.innerHTML=`<div class="cd big zoomed${d.rnd?' rnd':''}${isJack(id)?' jack':''}${auraCls(d)}" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
+ const {id,v,as}=UI.zoom,d=C[id];
+ z.innerHTML=`<div class="cd big zoomed${rndCls(as||id)}${auraCls(d)}" role="img" aria-label="${d.n} パワー${v}">${cardFace(id,d,v,v>d.p,false)}</div><p class="zh">タップで閉じる</p>`;
  z.classList.add('on');
 }
 function cls(c){
@@ -58,7 +60,7 @@ function barHTML(sk,g=G){
  const dots=slots>LIFE_DOTS?`<i></i><b>×${s.life}</b>`:Array.from({length:slots},(_,i)=>`<i class="${i>=s.life?'off':s.warm&&i===s.life-1?'warm':''}"></i>`).join('');
  const bugs=Array.from({length:s.bmax},(_,i)=>`<i class="${i>=s.bugs?'off':s.carry&&i===s.bmax-1?'warm':''}"></i>`).join('');
  const left=sk==='e'?`<span class="who"><span class="seal">${g.eg}</span><b class="aura">${s.name.replace("面の","面の<wbr>")}</b></span>`:`<span class="who"><span class="seal">我</span>あなた</span>`;
- const extra=sk==='e'?`<span class="st cnt"><span>手札${s.hand.length}</span><span>山札${s.deck.length}</span></span><button class="nv pile" data-a="menu" data-t="foe" aria-label="相手の捨て札を見る（${s.disc.length}枚）">${navIcon('pile')}<i>${s.disc.length}</i></button>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
+ const extra=sk==='e'?`<span class="st cnt"><span>手札${s.hand.length}</span><span>山札${s.deck.length}</span></span><button class="nv pile" data-a="menu" data-t="foe" aria-label="相手の捨て札${tatariSum()&&g===G?'と祟り':''}を見る（${s.disc.length}枚）">${navIcon('pile')}<i>${s.disc.length}</i>${tatariSum()&&g===G?`<u>${SKULL}</u>`:''}</button>`:`<span class="st">山札${s.deck.length}</span><button class="nv bag" data-a="menu" data-t="deck" aria-label="持ち物を見る（デッキ・お守り・記録）">${navIcon('bag')}</button>`;
  return `${left}<span class="st" title="ライフ"><span class="lb">ライフ</span><span class="dots">${dots}</span></span><span class="st" title="憑依の残り回数"><span class="lb">憑依</span><span class="bugs">${bugs}</span></span>${extra}`;
 }
 function midHTML(){
@@ -85,7 +87,7 @@ function findU(u){
 function rndNote(id){
  if(!isRnd(id)) return '';
  const b=C[baseId(id)],a=C[id].aura;
- return `${a?'<p class="rk au"><b>覚醒</b>無限夜行で、新しい力に目覚めた札</p>':''}<p class="rk${isJack(id)?' jk':''}"><b>${isJack(id)?'大当たり':'変わり札'}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
+ return `${a?'<p class="rk au"><b>覚醒</b>無限夜行で、新しい力に目覚めた札</p>':''}<p class="rk ${rankOf(id)}"><b>${RANK_N[rankOf(id)]}</b>ふだんは パワー${b.p}${b.k.length?'・'+b.k.join('・'):''}${b.fx?'／'+fxText(b.fx):''}</p>`;
 }
 // plain＝呪文を出さない（まだもらっていない札）
 function infoHTML(c,plain){
@@ -152,10 +154,10 @@ function confirmHTML(){
 }
 /* ---------- 右上のアイコン（マップ・持ち物・メニュー） ---------- */
 // 旅のあいだは、どの画面でも上に出す（対戦中は、持ち物だけ山札の横に出す）。開いた画面を閉じると、もとの画面にそのまま戻る
-// 絵は img/nav/：map＝地図 bag＝巾着袋（持ち物：デッキ・お守り・記録） menu＝歯車 pile＝重なった札（相手の捨て札）
+// 絵は img/nav/：map＝地図 bag＝巾着袋（持ち物：デッキ・お守り・記録・夜行） menu＝歯車 pile＝重なった札（相手の捨て札）
 const navIcon=k=>`<img src="img/nav/${k}.webp" alt="" draggable="false">`;
-// 持ち物のタブ。記録は対戦の画面だけ
-const BAG=['deck','charm','log'];
+// 持ち物のタブ。記録は対戦の画面だけ、夜行（祟りと褒美の一覧）は無限夜行だけ
+const BAG=['deck','charm','log','yako'];
 // 開いている画面が、どのアイコンのものか
 const navOf=t=>['map','charm','foe'].includes(t)?t:BAG.includes(t)?'bag':'menu';
 function hereLabel(){
@@ -175,7 +177,7 @@ function renderNav(){
  const h=on?`<span class="here" role="img" aria-label="今いるところ：${hereLabel()}"><span class="crw"><img src="img/map/crow.webp" alt="" draggable="false"></span>${RUN.yako?`${yakoNo()}戦目`:`${RUN.floor+1}-${RUN.pos==null?0:RUN.map.nodes[RUN.pos].r+1}`}</span>${chb}${b('map','map','マップを見る')}${G?'':b('bag','deck',`持ち物を見る（デッキ${RUN.deck.length}枚・お守り）`,RUN.deck.length)}${b('menu','rules','メニュー（あそびかた・設定・中断）')}`:'';
  if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; }
 }
-const TABS={rules:'あそびかた',kw:'アイコン',set:'設定',deck:'デッキ',charm:'お守り',log:'記録'};
+const TABS={rules:'あそびかた',kw:'アイコン',set:'設定',deck:'デッキ',charm:'お守り',log:'記録',yako:'夜行'};
 const tabBar=(tabs,cur)=>`<div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab${t===cur?' on':''}" role="tab" aria-selected="${t===cur}" data-tab="${t}">${TABS[t]}</button>`).join('')}</div>`;
 function menuHTML(){
  const m=UI.menu;
@@ -183,9 +185,9 @@ function menuHTML(){
  if(RUN&&m.tab==='map') return `<div class="box menu mapv" role="dialog" aria-modal="true" aria-label="マップ（${hereLabel()}）"><div class="mapw">${mapHTML(true)}<div class="mbar">${legendHTML()}<button class="btn" data-a="x">閉じる</button></div></div></div>`;
  // 持ち物：デッキ・お守り・記録
  if(RUN&&BAG.includes(m.tab)){
-  const tabs=G?BAG:BAG.filter(t=>t!=='log');
+  const tabs=BAG.filter(t=>(G||t!=='log')&&(RUN.yako||t!=='yako'));
   if(!tabs.includes(m.tab)) m.tab='deck';
-  const body={deck:deckTab,charm:charmTab,log:logTab}[m.tab]();
+  const body={deck:deckTab,charm:charmTab,log:logTab,yako:yakoTab}[m.tab]();
   return `<div class="box tx menu" role="dialog" aria-modal="true">${tabBar(tabs,m.tab)}${body}<div class="mfoot">${pickHTML()}<div class="btns"><button class="btn" data-a="x">閉じる</button></div></div></div>`;
  }
  if(G&&m.tab==='foe') return `<div class="box tx menu" role="dialog" aria-modal="true">${foeTab()}<div class="mfoot">${pickHTML()}<div class="btns"><button class="btn" data-a="x">閉じる</button></div></div></div>`;
@@ -235,12 +237,12 @@ function deckTab(){
 // 相手の捨て札。手札と山札は枚数だけで、中身は見せない
 function foeTab(){
  const e=G.e,n=e.disc.length;
- return `${e.tale?`<h2 class="aura">${e.name}</h2><p class="note">${e.tale}</p>`:''}<h2>相手の捨て札（${n}）</h2><p class="note">${n?'新しい順。札をタップすると、説明が出ます。':'破壊された札や捨てた札が、ここにたまります。'}<br>残りは、手札${e.hand.length}枚・山札${e.deck.length}枚です。</p>${cardRow(e.disc.slice().reverse())}`;
+ return `${e.tale?`<h2 class="aura">${e.name}</h2><p class="note">${e.tale}</p>`:''}${tatariSum()?tatariBox():''}<h2>相手の捨て札（${n}）</h2><p class="note">${n?'新しい順。札をタップすると、説明が出ます。':'破壊された札や捨てた札が、ここにたまります。'}<br>残りは、手札${e.hand.length}枚・山札${e.deck.length}枚です。</p>${cardRow(e.disc.slice().reverse())}`;
 }
 // お守りと、茶屋のぬくもり
 function charmTab(){
  const l=myCharms();
- return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}${RUN.yako?'（無限夜行で枠が1つ増えた）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のヌシに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}${!G&&RUN.carry&&charmOn('hyotan')?'<p class="note">人魂の瓢箪：次の戦いは、憑依が1回多い</p>':''}${RUN.yako&&tatariList()?`<h3>かかっている祟り</h3>${tatariList()}`:''}`;
+ return `<p class="note">お守り ${l.length} / ${charmMax()}${RUN.slot?'（神社で枠を1つ増やした）':''}${RUN.yako?'（無限夜行で枠が1つ増えた）':''}</p>${l.map(x=>`<div class="chd">${charmIcon(x.id)}<div><b>${x.n}</b><p>${x.d}</p></div></div>`).join('')||'<p class="note">お守りは、まだ持っていません。強敵か、1・2階のヌシに勝つと1つ選べます。</p>'}${RUN.warm?'<p class="note">茶屋のぬくもり：ライフが減るまで、ライフ+1</p>':''}${!G&&RUN.carry&&charmOn('hyotan')?'<p class="note">人魂の瓢箪：次の戦いは、憑依が1回多い</p>':''}`;
 }
 function logTab(){
  // 手番ごとのかたまりに分ける。古いセーブの記録は、ただの文字の並び

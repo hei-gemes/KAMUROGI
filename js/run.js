@@ -19,7 +19,7 @@ function showTitle(){
  // セーブがあれば「つづきから」を出す。「はじめから」は続きのデータを消すので、確認してから
  const btns=s?`<button class="btn" data-go="cont">つづきから</button><button class="btn ghost" data-go="restart">はじめから</button>`:`<button class="btn" data-go="new">はじめる</button>`;
  const best=yakoBest(),info=(s?`<p class="sv">前回の続き：${saveLabel(s)}</p>`:'')+(best?`<p class="sv">無限夜行 最高記録：${best}戦目</p>`:'');
- showScreen(`<div class="ttl"><div class="hd"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p></div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button></div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`,'pic top');
+ showScreen(`<div class="ttl"><div class="hd"><h1>あやかし札</h1><p class="sub">憑依カードバトル　デモ版</p></div>${info}<div class="btns">${btns}<button class="btn ghost" data-a="menu" data-t="rules">あそびかた</button>${best?'<button class="btn ghost" data-a="menu" data-t="rules" data-p="last">無限夜行の褒美</button>':''}</div><p class="note">デモ版：カードの数値はすべて仮のものです<br>進み具合は、このブラウザに自動でセーブされます</p></div>`,'pic top');
 }
 // はじめる → まずデッキを3つから選ぶ（選ぶまではセーブしない）
 function newRun(){ G=null; RUN=null; starterSel=null; drawStarter(); }
@@ -124,7 +124,7 @@ function showReward(opts){
  rewardOpts=opts||makeReward(RUN.kind); rewardSel=null;
  saveRun('reward');
  drawReward();
- if(rewardOpts.length===1&&isJack(rewardOpts[0])) jackpot();
+ if(rewardOpts.length===1) gotFx(rewardOpts[0]);
 }
 // 勝ったときの場を見るボタン（報酬の画面の下）。古いセーブから再開したときは写しがないので出さない
 const reviewHTML=()=>lastG?`<div class="rvw"><p>決着：${endWhy(lastG)}</p><button class="btn ghost" data-go="review">勝ったときの場と記録を見る</button></div>`:'';
@@ -142,7 +142,7 @@ function drawReward(){
 }
 // 変わり札を1枚、大きく見せる（ごほうび・「？」マス・祠で共通）
 function rareHTML(id,lead){
- return `<div class="rare${isJack(id)?' jk':''}"><div class="pn"><h2>${isJack(id)?'大当たり！':'変わり札'}</h2><p class="lead">${lead}</p></div>${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div></div>`;
+ return `<div class="rare ${rankOf(id)}"><div class="pn"><h2>${isJack(id)?`${RANK_N.jack}！`:RANK_N[rankOf(id)]}</h2><p class="lead">${lead}</p></div>${zoomCardHTML(def(id))}<div class="pn"><h3>${C[id].n}</h3><div class="sx look">${infoHTML(def(id),true)}</div></div></div>`;
 }
 // 裏向きの変わり札（「？」マス）。札かボタンを押すとめくれる
 function rareBackHTML(lead,go){
@@ -184,7 +184,7 @@ function showEnd(win,list){
  G=null; RUN.done=true; // 旅は終わり（右上のアイコンを消す）
  // 先に、絵と「百鬼踏破」「敗北」だけを見せる。全クリアは、ここで閉じても呪文をなくさないように、セーブは一覧を出すときに消す（敗北は、決着したときにもう消してある）
  const big=win?'百鬼踏破':'敗北',sub=win?`${FLOORS}つの階をすべて踏破した！`:`${RUN.floor+1}階で${foeWho().name}に敗れた…`,bg=win?'pic clr':'pic los';
- if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div>${win?'<div class="gate"><p>日が落ちて、道の先に、もうひとつの道があらわれた。負けるまで続く<b>無限夜行</b>。今の山札とお守りのまま挑める。</p><button class="btn yk" data-go="yako">無限夜行へ進む</button></div>':''}<div class="btns"><button class="btn${win?' ghost':''}" data-go="end-list">${win?'旅を終える':'旅をふりかえる'}</button></div></div>`,bg+' first');
+ if(!list) return showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p></div>${win?'<div class="gate"><p>日が落ちて、道の先に、もうひとつの道があらわれた。負けるまで続く<b>無限夜行</b>。今の山札とお守りのまま挑める。</p><button class="btn yk" data-go="yako">無限夜行へ進む</button><button class="btn ghost" data-a="menu" data-t="rules" data-p="last">無限夜行の褒美を見る</button></div>':''}<div class="btns"><button class="btn${win?' ghost':''}" data-go="end-list">${win?'旅を終える':'旅をふりかえる'}</button></div></div>`,bg+' first');
  clearRun();
  showScreen(`<div class="ttl"><div class="hd"><p class="big-r">${big}</p><p class="sub">${sub}</p>${win?'':`<p class="sub">決着：${endWhy(lastG)}</p>`}<p class="sub">デッキ ${RUN.deck.length-(RUN.prize?1:0)}枚で挑戦</p></div>${win&&RUN.prize?`<p class="sub">最後に手に入れた変わり札</p>${zoomCardHTML(def(RUN.prize))}`:''}${spellListHTML()}${win?'':'<button class="btn ghost" data-go="review">負けたときの場と記録を見る</button>'}<div class="btns"><button class="btn" data-go="new">もう一度あそぶ</button><button class="btn ghost" data-go="title">タイトルへ</button></div></div>`,bg);
 }

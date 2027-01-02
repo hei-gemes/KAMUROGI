@@ -89,7 +89,7 @@ const RFX={
  68:{fx:{t:'P_STEAL_LE',n:6},p:[1,6],v:6},
  69:{fx:{t:'S_GRAVE',n:2},p:[1,8],v:2}
 };
-// 変わり札になるキャラ → no=番号 p=パワーの候補 k=付くかもしれないキーワード f=付くかもしれない効果（RFX の番号） j=大当たりのときのキーワード3個
+// 変わり札になるキャラ → no=番号 p=パワーの候補 k=付くかもしれないキーワード f=付くかもしれない効果（RFX の番号） j=エピックのときのキーワード3個
 //   f から外した番号も RFX には残す（前に配った呪文が使えなくなるため）
 //   そのキャラらしい候補だけを書き、その中から抽選する。パワーは、候補のうち効果ごとの範囲（RFX の p）にも入るものだけが出る
 //   今は42キャラ全員。右の説明は、候補を選んだ理由
@@ -137,18 +137,18 @@ const RND={
  sunekosuri:{no:41,p:[1,2,3],k:['幻影','幻影+修羅','幻影+回生'],f:[62,25,57,26,59,55,56,5,60,50,52],j:['幻影+修羅+回生']}, // 足もとをすりぬけて転ばせる
  gaki:{no:42,p:[1,2,3,4],k:['','祟り','修羅','祟り+回生','修羅+回生'],f:[13,57,29,26,54,47,50,52],j:['祟り+回生+修羅','祟り+回生+幻影']} // いつも腹ぺこで、何でもうばう
 };
-// 強さの段階（点数の範囲）。weak=弱い mid=それなり boss=強い odd=癖あり jack=大当たり（キーワード3個）。点数の目安：普通の札だと酒呑童子が8.3、ツクヨミが10、河童が5.5
+// 強さの段階（点数の範囲）。weak=弱い mid=それなり boss=強い odd=癖あり jack=エピック（キーワード3個）。点数の目安：普通の札だと酒呑童子が8.3、ツクヨミが10、河童が5.5
 const RND_TIER={weak:[3,6],mid:[7,9],boss:[10,13],odd:[3,11.5],jack:[12,16]};
 // ボスの札だけ、効果ごとのパワーの上限をこれだけ超えられる
 const BOSS_UP=2;
-// 回生+祟り（大当たりの中のものもふくむ）を抽選で引いたとき、そのまま出す割合。外れたら、キャラから引き直す
+// 回生+祟り（エピックの中のものもふくむ）を抽選で引いたとき、そのまま出す割合。外れたら、キャラから引き直す
 //   ここに書いたキャラは祟りの本家で、出やすくて強い。ほかのキャラは VENOM_REST で、めったに出ない
 const VENOM={omukade:1,orochi:0.6,tsuchigumo:0.6,ushioni:0.6,yato:0.6},VENOM_REST=0.15;
 // 「？」マスで出る強さの割合（重み）
 const RND_EVENT_W={weak:28,mid:30,boss:15,odd:23,jack:4};
-// ボスの札が、大当たりになる割合（無限夜行では、進むほど上がる。js/yako.js の jackRate）
+// ボスの札が、エピックになる割合（無限夜行では、進むほど上がる。js/yako.js の jackRate）
 const JACK_BOSS=0.2;
-// 座敷童子のいたずらで、変わり札に変わる割合。変わるときの中身は、ボスの札と同じ（強いものだけ。JACK_BOSS の割合で大当たり）
+// 座敷童子のいたずらで、変わり札に変わる割合。変わるときの中身は、ボスの札と同じ（強いものだけ。JACK_BOSS の割合でエピック）
 const PRANK_RARE=0.1;
 
 // 「？」マスで、札をめくる前に出る文（どれかひとつ）。強いか弱いか、めくるまでわからないことを伝える
@@ -160,7 +160,7 @@ const RND_TALES=[
 ];
 
 const kwList=s=>s?s.split('+'):[];
-// キーワードで下がるパワーの上限。回生+祟りは目玉の組み合わせなので、あまり下げない。3個（大当たり）も同じ
+// キーワードで下がるパワーの上限。回生+祟りは目玉の組み合わせなので、あまり下げない。3個（エピック）も同じ
 const kwDown=ks=>{ const d=ks.reduce((t,k)=>t+KW_DOWN[k],0); return ks.length>2||ks.includes('祟り')&&ks.includes('回生')?Math.min(d,2):d; };
 const kwNo=ks=>ks.reduce((t,k)=>t+KW_BIT[k],0);
 const isRnd=id=>typeof id==='string'&&id.includes('~');
@@ -221,8 +221,18 @@ function rndPool(ch,tier){
  }
  return rndCache[key]=out;
 }
-// 大当たりの変わり札か（呪文で手に入れたものもふくむ）
+// エピックの変わり札か（呪文で手に入れたものもふくむ）
 const isJack=id=>isRnd(id)&&C[id].k.length>=3;
+// 変わり札の段階：''＝普通（黄色） tsuyo＝レア（青。点数がボスの札の範囲から上で、癖ありでない） jack＝エピック（紫）。札の中身だけで決まる
+function rankOf(id){
+ if(!isRnd(id)) return '';
+ if(isJack(id)) return 'jack';
+ const [ch,r]=id.split('~'),[,,f,p]=r.split('.').map(Number),ks=C[id].k;
+ return !rndOdd(p,ks,f)&&rndScore(p,ks,f)+kwCombo(ch,ks)>=RND_TIER.boss[0]?'tsuyo':'';
+}
+// 段階の呼び名（画面に出る言葉は、ここを変える）
+const RANK_N={'':'変わり札',tsuyo:'レア',jack:'エピック'};
+const rankTag=k=>`<span class="rn ${k}">${RANK_N[k]}</span>`; // ふちと同じ色の、小さな札の名前
 // 1枚つくる：キャラ → 能力 → パワー の順に抽選。where＝boss / event（強さの名前をそのまま渡してもよい）
 function rollCard(where){
  return rollTier(where==='event'?wpick(RND_EVENT_W):where==='boss'&&Math.random()<jackRate()?'jack':where);

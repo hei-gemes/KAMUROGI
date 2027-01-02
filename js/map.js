@@ -270,7 +270,7 @@ function drawEvent(){
  }
  showScreen(`<div class="wrap ev"><p class="evk">${ev.from?NODE[ev.from].n+'に勝利':'「？」のマス'}</p>${body}</div>`,bg);
 }
-function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); flipWith(drawEvent); if(isJack(RUN.ev.opts[0])) jackpot(550); } }
+function flipCard(){ if(RUN.ev&&RUN.ev.k==='rare'){ RUN.ev.open=true; saveRun('event'); flipWith(drawEvent); gotFx(RUN.ev.opts[0],550); } }
 function chant(){
  const v=($('#spell')||{}).value||'',r=readSpell(v);
  // 同じ札は、1回の旅で1枚まで（強い札1枚の使い回しより、いろいろ集めた人が得をするように）
@@ -286,7 +286,7 @@ function prank(){
  if(!ev||ev.k!=='prank'||ev.open) return;
  RUN.deck[ev.at]=ev.to; addFound(ev.to); RUN.pins=RUN.pins.filter(x=>x!==ev.at); ev.open=true;
  saveRun('event'); drawEvent();
- if(isJack(ev.to)) jackpot();
+ gotFx(ev.to);
 }
 // いたずらのあと。変わり札になっていたら、マップのうえに呪文を見せる
 function prankDone(){ const id=RUN.ev.to; eventDone(); showSpell(id); }

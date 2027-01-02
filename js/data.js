@@ -189,7 +189,7 @@ const NODE={
  event:{n:'「？」',m:'できごと',d:'何が起きるかわからない'},
  jinja:{n:'神社',d:'戦いで必ず使う札を決めるか、お守りの枠を増やすか、どちらかを選べる'},
  elite:{n:'強敵',d:'強い札使いと戦う。勝つと札を1枚とお守りを1つ選べて、呪文も唱えられる'},
- boss:{n:'ヌシ',d:'強い札に取り憑かれた、この階のヌシ。勝つと強い「変わり札」が1枚もらえて、1・2階ではお守りも選べる'}
+ boss:{n:'ヌシ',d:'強い札に取り憑かれた、この階のヌシ。勝つとレアかエピックの「変わり札」が1枚もらえて、1・2階ではお守りも選べる'}
 };
 // マスの種類の出やすさ（重み）。1マス目は必ずザコ戦、ボスの1つ手前は必ず神社。エリートは ELITE_FROM マス目から
 // 神社は、途中にも JINJA_FROM マス目から出る（神社が2つ続くことはない）
@@ -226,7 +226,7 @@ const CHARMS=[
  {id:'koro',yako:true,g:'炉',n:'狐火の香炉',d:'戦いのたびに、憑依が1回多い'},
  {id:'kagami',yako:true,g:'鏡',n:'魔封じの鏡',d:'戦いのたびに、相手の憑依が1回少ない'},
  {id:'uchiwa',yako:true,g:'扇',n:'天狗の団扇',d:'戦いの始まりに、相手は手札をランダムに2枚捨てる'},
- {id:'kozuchi',yako:true,g:'槌',n:'打ち出の小槌',d:'ヌシの落とす変わり札が、2倍大当たりになりやすい'}
+ {id:'kozuchi',yako:true,g:'槌',n:'打ち出の小槌',d:'ヌシの落とす変わり札が、2倍エピックになりやすい'}
 ];
 const TRG={P:'召',A:'攻',D:'討',S:'常'};
 
@@ -312,6 +312,6 @@ function fxNote(f){
 }
 
 // 演出に使う絵（img/fx/）。差し替えるときは、画像を置いて、ここの名前を変える（背景は透明にする）
-// nail＝祟りの五寸釘（縦長、頭が上） oni＝修羅の鬼の面（正面向き） kw＝キーワードの筆文字（1語1枚、横長） skull＝祟りの重さ seal＝覚醒の御札。kw にない言葉は、文字のフォントで出す
+// nail＝祟りの五寸釘（縦長、頭が上） fire＝修羅の赤紫の炎 kw＝キーワードの筆文字（1語1枚、横長） skull＝祟りの重さ seal＝覚醒の御札。kw にない言葉は、文字のフォントで出す
 // 筆文字のまわりの色のにじみは、動かすたびに計算しないよう、絵に焼きこんである
-const FXIMG={nail:'nail.webp',oni:'oni.webp',skull:'dokuro.webp',seal:'fuu.webp',kw:{'祟り':'kw-tatari.webp','回生':'kw-kaisei.webp','幻影':'kw-genei.webp','修羅':'kw-shura.webp','奇襲':'kw-kishu.webp'}};
+const FXIMG={nail:'nail.webp',fire:'honoo.webp',skull:'dokuro.webp',seal:'fuu.webp',kw:{'祟り':'kw-tatari.webp','回生':'kw-kaisei.webp','幻影':'kw-genei.webp','修羅':'kw-shura.webp','奇襲':'kw-kishu.webp'}};
